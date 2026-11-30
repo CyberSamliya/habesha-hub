@@ -28,6 +28,7 @@
   let uploaded = [];
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const mail = (subject, body) => 'mailto:' + D.contactEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const paras = t => String(t || '').split(/\n\s*\n/).map(x => el('p', '', x.trim())).filter(x => x.textContent);
   const place = m => [m.city, m.state, m.country].filter(Boolean).join(', ');
   const who = () => member.name + ' (' + member.family + '), ' + place(member) + (member.parish ? '\nParish: ' + member.parish : '');
 
@@ -170,7 +171,7 @@
     if (!D.introductions.length) { box.append(el('p', 'fh-empty', 'No introductions are published yet. Be the first family to introduce yourselves below.')); return; }
     for (const x of D.introductions) {
       const c = el('article', 'fh-card fh-family');
-      c.append(el('h3', '', x.family), el('p', 'fh-meta', place(x) + (x.parish ? ' · ' + x.parish : '')), el('p', '', x.text));
+      c.append(el('h3', '', x.family), el('p', 'fh-meta', place(x) + (x.parish ? ' · ' + x.parish : '')), ...paras(x.text));
       box.append(c);
     }
   }
@@ -195,7 +196,7 @@
     if (!posts.length) { box.append(el('p', 'fh-empty', 'No posts yet.')); return; }
     for (const p of posts) {
       const c = el('article', 'fh-card fh-post');
-      c.append(el('h3', '', p.title), el('p', 'fh-meta', (p.from || 'Habesha Hub') + (p.date ? ' · ' + p.date : '')), el('p', '', p.text));
+      c.append(el('h3', '', p.title), el('p', 'fh-meta', (p.from || 'Habesha Hub') + (p.date ? ' · ' + p.date : '')), ...paras(p.text));
       box.append(c);
     }
   }

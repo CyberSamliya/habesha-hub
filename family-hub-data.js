@@ -18,14 +18,14 @@ window.FAMILY_HUB = {
   // {family:'Tesfaye family', city:'Columbus', state:'Ohio', country:'United States', parish:'Holy Trinity EOTC', text:'...', added:'2026-11-25'}
   introductions: [
     { family: 'Samra Ayele and family', city: '', state: 'Ohio', country: 'United States', parish: 'Ethiopian Orthodox Tewahedo Church', added: '2026-11-30',
-      text: 'Selam, family! I am Samra Ayele, the founder of Habesha Hub. I was born in Ethiopia and now live in Ohio. As a father and an Ethiopian Orthodox Christian, I built this Family Hub so our families can know one another, stay in touch and learn our faith together, wherever in the world we live. By profession I work in operational excellence and cybersecurity, and I hold a Bachelor of Science in Cybersecurity from Franklin University. Please introduce your family below. Welcome home.' }
+      text: 'Selam, family! I am Samra Ayele, the founder of Habesha Hub. I was born in Ethiopia and now live in Ohio. As a father and an Ethiopian Orthodox Christian, I started this Family Hub so our families can know one another, stay in touch and learn our faith together, wherever in the world we live.\n\nThe Family Hub is owned and run by my brother Biruk. Biruk manages the Church lessons and coordinates our family activities, so please reach out to Biruk with questions about the teaching or family gatherings.\n\nPlease introduce your family below. Welcome home.' }
   ],
 
   // Announcements shown on the family board, newest first.
   // {title:'...', text:'...', from:'Habesha Hub', date:'2026-11-25'}
   announcements: [
     { title: 'Welcome to the Family Hub', from: 'Samra Ayele, founder of Habesha Hub', date: '2026-11-30',
-      text: 'This is our family space: introduce your family, share news and prayer requests, and learn the teaching of the Church together from beginning to end, Part 1 to 10. Every post is reviewed before it appears here.' }
+      text: 'This is our family space: introduce your family, share news and prayer requests, and learn the teaching of the Church together from beginning to end, Part 1 to 10. My brother Biruk owns the Family Hub, manages the Church lessons and coordinates our family activities. Every post is reviewed before it appears here.' }
   ],
 
   // Church teaching from beginning to end, in ten parts. Each part may also list
