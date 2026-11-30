@@ -37,7 +37,7 @@
    <button class="btn primary" type="submit">Join and enter the hub</button>
   </form>
   <p id="joinUpdate" class="fh-note fh-update" role="status" hidden></p>
-  <p class="fh-note">Your membership is saved on this device. You can also send it to Habesha Hub so we can welcome you and include you in family news.</p>
+  <p class="fh-note">When you join, your details are sent to Habesha Hub so the Family Hub owner can approve your membership. They are also saved on this device.</p>
  </div>
  <div id="guidelines" class="fh-card fh-guidelines">
   <h3>Family guidelines</h3>
@@ -46,7 +46,7 @@
 </div></section>
 
 <div id="hub" hidden>
- <div class="wrap"><nav class="fh-tabs" aria-label="Family Hub sections"><a href="#intro">Our families</a><a href="#board">Family board</a><a href="#teaching">Church teaching</a><a href="#member">My membership</a></nav></div>
+ <div class="wrap"><nav class="fh-tabs" aria-label="Family Hub sections"><a href="#intro">Our families</a><a href="#board">Family board</a><a href="#teaching">Church teaching</a><a href="#member">My membership</a><a href="#adminArea">Admin</a></nav></div>
 
  <section id="intro" aria-labelledby="introH"><div class="wrap">
   <h2 id="introH">Our families</h2>
@@ -86,8 +86,21 @@
   <div id="parts" class="fh-parts" role="list"></div>
   <article id="lesson" class="fh-card fh-lesson" aria-live="polite"></article>
   <p class="fh-note">These lessons are an introduction for families. For deeper teaching, ask your parish priest or Sunday school (Sembete Timhirt Bet).</p>
+  <p class="fh-note">Admins upload new lessons in the <a href="#adminArea">Admin</a> area at the bottom of this page.</p>
+ </div></section>
+
+ <section id="member" aria-labelledby="memberH"><div class="wrap fh-narrow">
+  <div class="fh-card">
+   <h2 id="memberH">My membership</h2>
+   <dl id="memberInfo" class="fh-dl"></dl>
+   <p id="memberStatus" class="fh-status" role="status"></p>
+   <p id="memberSendRow" hidden><button id="memberRequest" class="btn primary" type="button">Send my membership request</button> <a id="memberSend" class="btn secondary" href="#">Email it instead</a></p>
+   <p><button id="leaveBtn" class="btn fh-quiet" type="button">Leave the hub on this device</button></p>
+  </div>
+ </div></section>
+ <section id="adminArea" aria-label="Admin"><div class="wrap fh-narrow">
   <details id="admin" class="fh-card fh-admin">
-   <summary>Upload lessons (admins only)</summary>
+   <summary>Admin: lessons and members (admins only)</summary>
    <p id="adminStatus" class="fh-note" role="status"></p>
    <form id="adminLogin" hidden>
     <p>Sign in with the admin account Habesha Hub created for you.</p>
@@ -102,7 +115,28 @@
     <div class="fh-row"><label for="rPass2">Type the new password again</label><input id="rPass2" type="password" autocomplete="new-password" minlength="8" required></div>
     <button class="btn primary" type="submit">Save new password</button>
    </form>
+   <div id="membersAdmin" class="fh-members" hidden>
+    <h3>Family members</h3>
+    <div class="fh-row"><label for="mFilter">Show</label><select id="mFilter"><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="declined">Declined</option></select></div>
+    <p id="mCount" class="fh-note" role="status"></p>
+    <ul id="mList" class="fh-mlist"></ul>
+    <details class="fh-addm">
+     <summary>Add a member yourself (for requests received by email, phone or in person)</summary>
+     <form id="addMember" novalidate>
+      <div class="fh-row"><label for="amName">Full name</label><input id="amName" maxlength="80" required></div>
+      <div class="fh-row"><label for="amFamily">Family name</label><input id="amFamily" maxlength="80" required></div>
+      <div class="fh-row"><label for="amCountry">Country</label><select id="amCountry" required><option value="">Choose country</option></select></div>
+      <div class="fh-row" id="amStateRow"><label for="amState">State, province or region</label><select id="amState" required disabled><option value="">Choose country first</option></select></div>
+      <div class="fh-row"><label for="amCity">City or town</label><select id="amCity" required disabled><option value="">Choose state or region first</option></select></div>
+      <div class="fh-row"><label for="amParish">Church or parish (optional)</label><input id="amParish" maxlength="100"></div>
+      <div class="fh-row"><label for="amEmail">Email (optional)</label><input id="amEmail" type="email" maxlength="120"></div>
+      <p id="amMsg" class="fh-note" role="status"></p>
+      <button class="btn primary" type="submit">Add to waiting for approval</button>
+     </form>
+    </details>
+   </div>
    <form id="uploadForm" hidden>
+    <h3>Upload a lesson</h3>
     <div class="fh-row"><label for="uPart">Add to</label><select id="uPart"></select></div>
     <div class="fh-row"><label for="uTitle">Lesson title</label><input id="uTitle" maxlength="200" required placeholder="e.g. Sunday school lesson: the Holy Trinity"></div>
     <fieldset class="fh-choice"><legend>What are you uploading?</legend>
@@ -115,15 +149,6 @@
     <button id="adminOut" class="btn fh-quiet" type="button">Sign out</button>
    </form>
   </details>
- </div></section>
-
- <section id="member" aria-labelledby="memberH"><div class="wrap fh-narrow">
-  <div class="fh-card">
-   <h2 id="memberH">My membership</h2>
-   <dl id="memberInfo" class="fh-dl"></dl>
-   <p><a id="memberSend" class="btn secondary" href="#">Send my membership to Habesha Hub</a></p>
-   <p><button id="leaveBtn" class="btn fh-quiet" type="button">Leave the hub on this device</button></p>
-  </div>
  </div></section>
 </div>
 </main>

@@ -1,0 +1,22 @@
+name: Keep Family Hub database awake
+# Supabase pauses free projects after about a week of low activity, which would stop
+# Family Hub lesson uploads and membership requests. This makes one small read a day,
+# with the same publishable key the website uses (no secrets).
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the public lesson list
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'apikey: sb_publishable_IgrQc77kE1x_vQan5lLUyg_gCGkLdq3' \
+            'https://yfzydixypuronzoeargv.supabase.co/rest/v1/lesson_uploads?select=id&limit=1')
+          echo "Supabase answered HTTP $code"
+          test "$code" = 200

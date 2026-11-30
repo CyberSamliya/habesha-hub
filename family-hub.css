@@ -74,3 +74,12 @@ body.fh .fh-preview{background:#e3f3ec;color:#0a5e42;border-radius:10px;padding:
 body.fh .fh-update{background:#fbf6e8;color:#5c430b;border-radius:10px;padding:10px 12px}
 body.fh [hidden]{display:none !important}
 body.fh .fh-note.fh-error{color:#b3261e;font-weight:700}
+body.fh .fh-status{background:#e3f3ec;color:#0a5e42;border-radius:10px;padding:10px 12px;font-weight:600}
+body.fh .fh-members{border-top:1px solid var(--line,#e5e8ee);border-bottom:1px solid var(--line,#e5e8ee);padding:6px 0 14px;margin:0 0 18px}
+body.fh .fh-mlist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+body.fh .fh-mrow{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line,#e5e8ee);border-radius:10px;padding:10px 12px}
+body.fh .fh-mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+body.fh .fh-mact .btn{margin:0;padding:6px 14px}
+body.fh .fh-addm{margin-top:14px}
+body.fh .fh-addm summary{cursor:pointer;font-weight:700}
+body.fh .fh-addm form{margin-top:10px}

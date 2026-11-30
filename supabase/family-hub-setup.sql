@@ -57,3 +57,38 @@ create policy "Admins can read lesson file records" on storage.objects
 create policy "Admins can delete lesson files" on storage.objects
   for delete to authenticated
   using (bucket_id = 'lessons' and (select app_private.is_admin()));
+
+-- Family members: joining the Family Hub sends a request (always pending); admins approve,
+-- decline or remove. Nobody else can read the list.
+create table if not exists public.family_members (
+  id bigint generated always as identity primary key,
+  name text not null check (char_length(name) between 1 and 80),
+  family text not null check (char_length(family) between 1 and 80),
+  city text not null check (char_length(city) between 1 and 100),
+  state text not null default '' check (char_length(state) <= 100),
+  country text not null check (char_length(country) between 2 and 80),
+  country_code text not null check (country_code ~ '^[A-Z]{2}$'),
+  parish text not null default '' check (char_length(parish) <= 100),
+  email text not null default '' check (char_length(email) <= 120),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'declined')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users (id) on delete set null
+);
+create index if not exists family_members_status_idx on public.family_members (status, created_at desc);
+create index if not exists family_members_reviewed_by_idx on public.family_members (reviewed_by);
+alter table public.family_members enable row level security;
+create policy "Anyone can request membership" on public.family_members
+  for insert to anon, authenticated
+  with check (status = 'pending' and reviewed_at is null and reviewed_by is null);
+create policy "Admins can view members" on public.family_members
+  for select to authenticated using ((select app_private.is_admin()));
+create policy "Admins can review members" on public.family_members
+  for update to authenticated
+  using ((select app_private.is_admin()))
+  with check ((select app_private.is_admin()));
+create policy "Admins can remove members" on public.family_members
+  for delete to authenticated using ((select app_private.is_admin()));
+revoke all on public.family_members from anon, authenticated;
+grant insert on public.family_members to anon, authenticated;
+grant select, update, delete on public.family_members to authenticated;

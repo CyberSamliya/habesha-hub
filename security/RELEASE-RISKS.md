@@ -42,3 +42,7 @@ Review performed before accepting the exception (project restored from paused fo
 - Changes made: granted `authenticated` usage on `app_private` and execute on `is_admin()` (revoked from anon and public) so admin-only policies can be evaluated; before this, signed-in users could not evaluate them at all. Reset lesson_uploads to least-privilege grants (anon: select; authenticated: select, insert, delete). Supabase security advisors: no findings except leaked-password protection being off (enable it under Authentication).
 
 Item 1 above is resolved for the tables and storage listed here, as of this date. Re-run this review whenever tables, policies or functions change. The Supabase admin interface (admin.html) remains retired.
+
+## Family Hub member list: November 30, 2026
+
+Added `public.family_members` for membership requests from the Family Hub join form (name, family, city, state or region, country, optional parish and email). Rules, tested before release with all changes rolled back: anonymous visitors can only insert a request, always as `pending`, and cannot read, approve or change any row; ordinary signed-in users see nothing and cannot approve; admins (`app_private.is_admin()`) can read, approve, decline and remove. Grants are least privilege (anon: insert; authenticated: insert, select, update, delete, limited by those rules). The privacy page now describes this data. A daily GitHub Actions job (`keep-supabase-awake.yml`) reads the public lesson list with the publishable key so the free project is not paused for inactivity.

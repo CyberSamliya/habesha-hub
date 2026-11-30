@@ -148,6 +148,7 @@
     member = { name: v('name'), family: v('family'), city, state: st, country, countryCode, locVer: 2, parish: v('parish'), email: v('email'), joined: new Date().toISOString().slice(0, 10) };
     store.set(KEY, member);
     showHub();
+    sendRequest();
     $('hub').querySelector('h2').focus({ preventScroll: true });
     if (recovery) openRecovery(); else $('intro').scrollIntoView();
   });
@@ -159,7 +160,26 @@
     }
     dl.append(el('dt', '', 'Teaching'), el('dd', '', done.size + ' of ' + D.parts.length + ' parts complete'));
     $('memberSend').href = mail('Family Hub membership: ' + member.family, 'Please add me to the Habesha Hub Family Hub.\n\n' + who() + (member.email ? '\nEmail: ' + member.email : '') + '\nJoined: ' + member.joined);
+    const sent = member.request === 'sent';
+    $('memberStatus').textContent = sent ? 'Your membership request was sent on ' + (member.requested || member.joined) + '. The Family Hub owner will review it.'
+      : member.request === 'sending' ? 'Sending your membership request…'
+      : member.request === 'failed' ? 'Your membership request could not be sent. Please try again, or email it instead.'
+      : 'Your membership request has not been sent yet.';
+    $('memberSendRow').hidden = sent || member.request === 'sending';
   }
+  // Sends this member's details to the Family Hub member list (always as "pending").
+  async function sendRequest() {
+    if (!member || member.request === 'sent' || member.request === 'sending') return;
+    if (!connected) { member.request = 'failed'; renderMember(); return; }
+    member.request = 'sending'; renderMember();
+    const row = { name: member.name, family: member.family, city: member.city, state: member.state || '', country: member.country, country_code: member.countryCode, parish: member.parish || '', email: member.email || '' };
+    try {
+      await api('/rest/v1/family_members', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      member.request = 'sent'; member.requested = new Date().toISOString().slice(0, 10);
+    } catch (e) { member.request = 'failed'; }
+    store.set(KEY, member); renderMember();
+  }
+  $('memberRequest').addEventListener('click', () => { if (member && member.request !== 'sending') { member.request = ''; sendRequest(); } });
   $('leaveBtn').addEventListener('click', () => {
     if (!confirm('Leave the Family Hub on this device? Your teaching progress here will also be cleared.')) return;
     store.del(KEY); store.del(PKEY); member = null; done = new Set(); renderParts(); showHub(); $('jName').focus();
@@ -302,18 +322,100 @@
     if (recovery && !recovery.done && !recovery.error) return;
     $('adminLogin').hidden = !!admin.isAdmin;
     $('uploadForm').hidden = !admin.isAdmin;
+    $('membersAdmin').hidden = !admin.isAdmin;
+    if (admin.isAdmin) loadMembers();
     if (admin.session && !admin.isAdmin) status('You are signed in as ' + admin.session.user.email + ', but this account is not an admin. Ask Habesha Hub to make you an admin.');
-    else if (admin.isAdmin) status('Signed in as ' + admin.session.user.email + '. Uploads appear in the chosen part right away.');
-    else status('Only admins can upload lessons.');
+    else if (admin.isAdmin) status('Signed in as ' + admin.session.user.email + '. Review members and upload lessons below.');
+    else status('Only admins can review members and upload lessons.');
     renderPart();
   }
-  function signOut() { admin.session = null; admin.isAdmin = false; store.del(SKEY, sessionStorage); }
+  function signOut() { admin.session = null; admin.isAdmin = false; store.del(SKEY, sessionStorage); $('membersAdmin').hidden = true; $('mList').textContent = ''; }
+
+  // Admin: review membership requests.
+  const STATUS_TEXT = { pending: 'waiting for approval', approved: 'approved', declined: 'declined' };
+  async function loadMembers() {
+    if (!admin.isAdmin) return;
+    const f = $('mFilter').value, list = $('mList');
+    $('mCount').textContent = 'Loading…';
+    try {
+      const rows = await api('/rest/v1/family_members?select=id,name,family,city,state,country,parish,email,status,created_at&status=eq.' + f + '&order=created_at.desc', { auth: true });
+      list.textContent = '';
+      $('mCount').textContent = rows.length + ' ' + (rows.length === 1 ? 'member' : 'members') + ' ' + STATUS_TEXT[f] + '.';
+      for (const m of rows) {
+        const li = el('li', 'fh-mrow');
+        li.append(el('strong', '', m.name + ' (' + m.family + ')'), el('span', 'fh-meta', place(m) + (m.parish ? ' · ' + m.parish : '') + ' · requested ' + String(m.created_at).slice(0, 10)));
+        if (m.email) { const a = el('a', '', m.email); a.href = 'mailto:' + m.email; li.append(a); }
+        const acts = el('div', 'fh-mact');
+        const btn = (label, cls, fn) => { const b = el('button', 'btn ' + cls, label); b.type = 'button'; b.setAttribute('aria-label', label + ' ' + m.name); b.addEventListener('click', fn); acts.append(b); };
+        if (f !== 'approved') btn('Approve', 'primary', () => reviewMember(m, 'approved'));
+        if (f === 'pending') btn('Decline', 'fh-quiet', () => reviewMember(m, 'declined'));
+        if (f !== 'pending') btn('Remove', 'fh-quiet', () => removeMember(m));
+        li.append(acts); list.append(li);
+      }
+    } catch (e) { $('mCount').textContent = 'Could not load members: ' + e.message; }
+  }
+  // Admin: add a member received by email, phone or in person (joins the pending list).
+  (function setupAddMember() {
+    const c = $('amCountry'), st = $('amState'), city = $('amCity'), msg = t => { $('amMsg').textContent = t; };
+    let places = null;
+    const reset = (sel, text) => { sel.textContent = ''; const o = el('option', '', text); o.value = ''; sel.append(o); sel.disabled = true; };
+    const fillCity = () => {
+      const r = places && places.regions.find(([n]) => n === st.value);
+      reset(city, r ? 'Choose city or town' : 'Choose state or region first');
+      if (r) { r[1].forEach(n => { const o = el('option', '', n); o.value = n; city.append(o); }); city.disabled = false; }
+    };
+    $('admin').addEventListener('toggle', async function once() {
+      if (c.options.length > 1) return;
+      try {
+        const list = await loadCountries(), common = (D.commonCountries || []);
+        const byCode = new Map(list);
+        [...common.filter(cc => byCode.has(cc)), ...list.map(([cc]) => cc)].forEach(cc => { const o = el('option', '', byCode.get(cc)); o.value = cc; c.append(o); });
+      } catch (e) { msg('Could not load the list of countries.'); }
+    });
+    c.addEventListener('change', async () => {
+      places = null; reset(st, c.value ? 'Loading…' : 'Choose country first'); fillCity();
+      if (!c.value) return;
+      try { places = await loadPlaces(c.value); } catch (e) { msg('Could not load places for this country.'); return; }
+      reset(st, 'Choose state or region');
+      places.regions.forEach(([n]) => { const o = el('option', '', n); o.value = n; st.append(o); }); st.disabled = false;
+      $('amStateRow').hidden = places.regions.length === 1 && places.regions[0][0] === 'Other areas';
+      if ($('amStateRow').hidden) { st.value = places.regions[0][0]; fillCity(); }
+    });
+    st.addEventListener('change', fillCity);
+    $('addMember').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = $('amName').value.trim(), family = $('amFamily').value.trim(), email = $('amEmail').value.trim();
+      if (!name || !family) { msg('Please fill in the full name and family name.'); return; }
+      const r = places && places.regions.find(([n]) => n === st.value);
+      if (!c.value || !r || !r[1].includes(city.value)) { msg('Please choose the country, state or region, and city from the lists.'); return; }
+      if (email && !$('amEmail').checkValidity()) { msg('Please check the email address.'); return; }
+      try {
+        await api('/rest/v1/family_members', { method: 'POST', auth: true, headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ name, family, city: city.value, state: st.value === 'Other areas' ? '' : st.value, country: c.options[c.selectedIndex].text, country_code: c.value, parish: $('amParish').value.trim(), email }) });
+        msg('Added ' + name + '. Approve them in the list above.');
+        ['amName', 'amFamily', 'amParish', 'amEmail'].forEach(id => { $(id).value = ''; });
+        $('mFilter').value = 'pending'; loadMembers();
+      } catch (err) { msg('Could not add ' + name + ': ' + err.message); }
+    });
+  })();
+  async function reviewMember(m, st) {
+    try {
+      await api('/rest/v1/family_members?id=eq.' + m.id, { method: 'PATCH', auth: true, headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ status: st, reviewed_at: new Date().toISOString(), reviewed_by: admin.session.user.id }) });
+      status((st === 'approved' ? 'Approved ' : 'Declined ') + m.name + '.'); loadMembers();
+    } catch (e) { status('Could not update ' + m.name + ': ' + e.message); }
+  }
+  async function removeMember(m) {
+    if (!confirm('Remove ' + m.name + ' from the member list? This cannot be undone.')) return;
+    try { await api('/rest/v1/family_members?id=eq.' + m.id, { method: 'DELETE', auth: true }); status('Removed ' + m.name + '.'); loadMembers(); }
+    catch (e) { status('Could not remove ' + m.name + ': ' + e.message); }
+  }
 
   function setupAdmin() {
     const sel = $('uPart');
     D.parts.forEach(p => { const o = el('option', '', 'Part ' + p.part + ': ' + p.title); o.value = p.part; sel.append(o); });
     if (!connected) { status('Lesson uploads are being set up and will be available soon.'); return; }
     checkAdmin();
+    $('mFilter').addEventListener('change', loadMembers);
     $('adminLogin').addEventListener('submit', async e => {
       e.preventDefault(); status('Signing in…');
       try {
@@ -377,9 +479,9 @@
         }
         await api('/rest/v1/lesson_uploads', { method: 'POST', auth: true, headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
         $('uTitle').value = ''; $('uFile').value = ''; $('uLink').value = '';
-        status('Uploaded "' + title + '" to Part ' + part + '.');
         current = D.parts.findIndex(p => p.part === part);
         await loadUploads(); renderParts();
+        status('Uploaded "' + title + '" to Part ' + part + '.');
       } catch (err) { status('Upload failed: ' + err.message); }
     });
   }
@@ -395,7 +497,7 @@
     try {
       if (m.file_path) await api('/storage/v1/object/lessons/' + m.file_path, { method: 'DELETE', auth: true });
       await api('/rest/v1/lesson_uploads?id=eq.' + m.id, { method: 'DELETE', auth: true });
-      status('Removed "' + m.title + '".'); await loadUploads();
+      await loadUploads(); status('Removed "' + m.title + '".');
     } catch (err) { status('Could not remove: ' + err.message); }
   }
 
@@ -404,6 +506,8 @@
   current = firstOpen < 0 ? 0 : firstOpen;
   document.querySelectorAll('#hub h2').forEach(h => { h.tabIndex = -1; });
   renderIntros(); renderBoard(); renderParts(); setupAdmin(); loadUploads(); showHub();
+  // Members who joined before requests were sent to Habesha Hub send theirs automatically.
+  if (member && !member.request) sendRequest();
   if (member && recovery) openRecovery();
   // A link such as family-hub.html#teaching opens that section once the hub is unlocked.
   if (member && !recovery && location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t && $('hub').contains(t)) t.scrollIntoView(); }
