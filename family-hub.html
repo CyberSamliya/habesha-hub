@@ -1,69 +1,220 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://yfzydixypuronzoeargv.supabase.co; media-src https://yfzydixypuronzoeargv.supabase.co; connect-src 'self' https://yfzydixypuronzoeargv.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
-<title>Family Hub | Habesha Hub</title><meta name="description" content="The Habesha Hub Family Hub: introduce your family, share news and prayer requests, and learn the teaching of the Ethiopian Orthodox Tewahedo Church from beginning to end in ten parts.">
-<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261125-parts"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
+<title>Family Hub | Habesha Hub</title><meta name="description" content="The Habesha Hub Family Hub: a private space for each family. Heads of family invite relatives to keep in touch, share news and prayer requests, and learn the teaching of the Ethiopian Orthodox Tewahedo Church from beginning to end in ten parts.">
+<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261202-families"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
 <body class="hh-shell fh">
 <header class="hh-header"><div class="hh-nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a><button class="hh-menu" id="shellMenu" type="button" aria-expanded="false" aria-controls="shellNav">Menu</button><nav id="shellNav" aria-label="Main navigation"><a href="index.html#directory">Directory</a><a href="index.html#states">Explore states</a><a href="family-hub.html" aria-current="page">Family Hub</a><a href="events.html">Events</a><a href="daily-tools.html">Daily Life Tools</a><a href="resume.html">Free Resume Builder</a><a href="saved.html">Saved places</a><a href="contact.html">Contact</a><a class="hh-add-m" href="submission.html">+ Add a listing</a></nav><button type="button" class="lang" data-language-toggle>Switch to አማርኛ</button><a class="hh-add" href="submission.html">Add a listing</a></div></header>
 <main id="main">
 <section class="hero fh-hero"><div class="wrap">
  <div class="eyebrow">Family Hub · <span lang="am">የቤተሰብ ማዕከል</span></div>
  <h1>One family, one faith, one hub</h1>
- <p class="fh-lede">Introduce your family, keep in touch, share news and prayer requests, and learn the teaching of the Church together, from beginning to end.</p>
+ <p class="fh-lede">Each family has its own private space. The head of the family invites relatives, and together you keep in touch, share news and learn the teaching of the Church.</p>
  <p id="fhWelcome" class="fh-welcome" hidden></p>
 </div></section>
 
-<!-- Membership is required: everything below the join form stays hidden until a visitor joins. -->
-<section id="join" class="fh-join" aria-labelledby="joinH"><div class="wrap fh-narrow">
+<p id="fhLoading" class="wrap fh-note" role="status">Loading the Family Hub…</p>
+
+<!-- Front door: shown when signed out. Nothing about any family is shown without signing in. -->
+<section id="door" class="fh-door" aria-labelledby="doorH" hidden><div class="wrap fh-narrow">
  <div class="fh-card">
-  <h2 id="joinH">Join the Family Hub</h2>
-  <p>Membership is required to enter the Family Hub. It is free and takes one minute.</p>
-  <form id="joinForm" novalidate>
-   <div class="fh-row"><label for="jName">Full name <span aria-hidden="true">*</span></label><input id="jName" name="name" autocomplete="name" required maxlength="80"></div>
-   <div class="fh-row"><label for="jFamily">Family name <span aria-hidden="true">*</span></label><input id="jFamily" name="family" required maxlength="80" placeholder="e.g. Tesfaye family"></div>
-   <fieldset class="fh-where" aria-describedby="whereHelp">
-    <legend>Where do you live? <span aria-hidden="true">*</span></legend>
-    <p id="whereHelp" class="fh-note">Our family lives all over the world. Choose your country, then your state or region, then your city from the lists. If your town is small and not listed, choose the nearest city that is.</p>
-    <div class="fh-row"><label for="jCountry">Country <span aria-hidden="true">*</span></label><select id="jCountry" name="country" required><option value="">Choose your country</option></select></div>
-    <div class="fh-row" id="stateRow"><label for="jState"><span id="stateLabel">State, province or region</span> <span aria-hidden="true">*</span></label><select id="jState" name="state" required disabled><option value="">Choose your country first</option></select></div>
-    <div class="fh-row"><label for="jCity">City or town <span aria-hidden="true">*</span></label><select id="jCity" name="city" required disabled><option value="">Choose your state or region first</option></select></div>
-    <p id="whereMsg" class="fh-note" role="alert"></p>
-    <p id="wherePreview" class="fh-preview" aria-live="polite" hidden></p>
-    <div class="fh-check"><input id="jWhere" name="whereOk" type="checkbox" required><label for="jWhere">I checked: my city, state or region, and country are correct.</label></div>
-   </fieldset>
-   <div class="fh-row"><label for="jParish">Church or parish (optional)</label><input id="jParish" name="parish" maxlength="100"></div>
-   <div class="fh-row"><label for="jEmail">Email (optional, for family news)</label><input id="jEmail" name="email" type="email" autocomplete="email" maxlength="120"></div>
-   <div class="fh-check"><input id="jAgree" name="agree" type="checkbox" required><label for="jAgree">I agree to the <a href="#guidelines">family guidelines</a>: respect, honesty, and no selling or politics.</label></div>
-   <p id="joinError" class="fh-error" role="alert"></p>
-   <button class="btn primary" type="submit">Join and enter the hub</button>
-  </form>
-  <p id="joinUpdate" class="fh-note fh-update" role="status" hidden></p>
-  <p class="fh-note">When you join, your details are sent to Habesha Hub so the Family Hub owner can approve your membership. They are also saved on this device.</p>
+  <h2 id="doorH">Welcome to the Family Hub</h2>
+  <p>Membership is required. Choose what fits you:</p>
+  <div class="fh-doors">
+   <button class="fh-doorbtn" type="button" data-go="invite"><strong>I have an invite</strong><span>A relative sent me a link or code</span></button>
+   <button class="fh-doorbtn" type="button" data-go="start"><strong>Start my family</strong><span>I will be the Head of my family</span></button>
+   <button class="fh-doorbtn" type="button" data-go="signin"><strong>Sign in</strong><span>I already have an account</span></button>
+  </div>
+  <p id="oldMember" class="fh-update" hidden>The Family Hub now gives every member their own login. If you joined before, ask the head of your family for an invite link, or start your family.</p>
  </div>
- <div id="guidelines" class="fh-card fh-guidelines">
+ <div class="fh-card fh-guidelines" id="guidelines">
   <h3>Family guidelines</h3>
-  <ul><li>Treat every member as family, with respect and kindness.</li><li>Share only what is true, and only your own family's information.</li><li>No selling, advertising, politics or arguments about other churches.</li><li>Every introduction, announcement and prayer request is reviewed before it is published.</li></ul>
+  <ul><li>Treat every member as family, with respect and kindness.</li><li>Share only what is true, and only your own family's information.</li><li>No selling, advertising, politics or arguments about other churches.</li><li>Habesha Hub reviews every new family and can remove anything that breaks these guidelines.</li></ul>
  </div>
 </div></section>
 
-<div id="hub" hidden>
- <div class="wrap"><nav class="fh-tabs" aria-label="Family Hub sections"><a href="#intro">Our families</a><a href="#board">Family board</a><a href="#teaching">Church teaching</a><a href="#member">My membership</a><a href="#adminArea">Admin</a></nav></div>
+<!-- Start my family, Join with an invite, Sign in: one card, one step at a time. -->
+<section id="flow" aria-labelledby="flowH" hidden><div class="wrap fh-narrow">
+ <div class="fh-card">
+  <p id="flowSteps" class="fh-steps" aria-live="polite"></p>
+  <div class="fh-bar fh-stepbar" aria-hidden="true"><span id="flowFill"></span></div>
+  <h2 id="flowH" tabindex="-1"></h2>
 
- <section id="intro" aria-labelledby="introH"><div class="wrap">
-  <h2 id="introH">Our families</h2>
-  <p>Get to know the families of the hub. Introductions are published after review.</p>
-  <div id="introList" class="fh-grid"></div>
-  <div class="fh-card fh-compose">
-   <h3>Introduce your family</h3>
-   <form id="introForm">
-    <div class="fh-row"><label for="iText">Tell the family who you are: members, where you are from, your parish, what you love</label><textarea id="iText" rows="5" maxlength="1200" required></textarea></div>
-    <p id="introError" class="fh-error" role="alert"></p>
-    <button class="btn primary" type="submit">Prepare my introduction</button>
-   </form>
-   <div id="introReady" class="fh-ready" hidden><p>Your introduction is ready. Send it to Habesha Hub for review:</p><a id="introSend" class="btn secondary" href="#">Send introduction by email</a></div>
+  <!-- Start: before you begin -->
+  <div id="stepRole" class="fh-step" hidden>
+   <p>You are about to create your family's private space on the Habesha Hub Family Hub, for example "Ayele family". As <strong>Head of Family</strong>, you will:</p>
+   <ul class="fh-duties">
+    <li><strong>Invite your own relatives only:</strong> people you personally know are family. Share your invite link only with them, never publicly.</li>
+    <li><strong>Welcome your relatives:</strong> anyone with your invite link joins your family straight away, so keep the link private.</li>
+    <li><strong>Keep your family's information correct:</strong> real names, and the right city, state and country.</li>
+    <li><strong>Add young children yourself,</strong> by first name only, to protect their privacy.</li>
+    <li><strong>Remove anyone who should not be in your family,</strong> and update the family if things change.</li>
+    <li><strong>Follow the family guidelines:</strong> respect, honesty, no selling, no politics.</li>
+   </ul>
+   <p class="fh-note"><strong>Good to know:</strong> it is free and needs no technical skills. You can choose a co-head to help you, and you can hand the role to another adult at any time. Habesha Hub reviews every new family before it goes live.</p>
+   <div class="fh-check"><input id="rAccept" type="checkbox"><label for="rAccept">I understand and accept these responsibilities.</label></div>
+   <p id="roleErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn fh-quiet" type="button" data-back>Back</button><button id="roleNext" class="btn primary" type="button">Continue</button></div>
+  </div>
+
+  <!-- Invite: preview -->
+  <div id="stepPreview" class="fh-step" hidden>
+   <div id="invCodeRow">
+    <div class="fh-row"><label for="invCode">Invite code (for example AYELE-7K3P9Q)</label><input id="invCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></div>
+    <button id="invCheck" class="btn primary" type="button">Check my invite</button>
+   </div>
+   <div id="invInfo" class="fh-invite" hidden></div>
+   <p id="invErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn fh-quiet" type="button" data-back>Back</button><button id="invNext" class="btn primary" type="button" hidden>Accept and continue</button></div>
+  </div>
+
+  <!-- Account: shared by start and invite -->
+  <form id="stepAccount" class="fh-step" hidden novalidate>
+   <p id="accHave" class="fh-note"></p>
+   <div class="fh-row"><label for="acName">Full name</label><input id="acName" autocomplete="name" maxlength="80" required></div>
+   <div class="fh-row"><label for="acEmail">Email</label><input id="acEmail" type="email" autocomplete="email" maxlength="120" required></div>
+   <div class="fh-row"><label for="acPass">Choose a password (at least 8 characters)</label><input id="acPass" type="password" autocomplete="new-password" minlength="8" required></div>
+   <p id="accErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn fh-quiet" type="button" data-back>Back</button><button class="btn primary" type="submit">Create my account</button></div>
+  </form>
+
+  <!-- Check your email -->
+  <div id="stepEmail" class="fh-step" hidden>
+   <p class="fh-status">We sent an email to <strong id="sentTo"></strong>.</p>
+   <p>Open it and tap the confirmation link. It brings you back here to finish. Check your spam folder if you don't see it within a few minutes.</p>
+   <p class="fh-note">Open the link on any device: your progress is saved with your account.</p>
+  </div>
+
+  <!-- Start: your family -->
+  <form id="stepFamily" class="fh-step" hidden novalidate>
+   <div class="fh-row"><label for="fName">Family name</label><input id="fName" maxlength="60" required placeholder="e.g. Ayele"><span class="fh-note">Shown as "<span id="fNameShow">Ayele</span> family".</span></div>
+   <fieldset class="fh-where" id="fWhere"><legend>Where does your family live?</legend>
+    <p class="fh-note">Choose your country, then your state or region, then your city. If your town is small and not listed, choose the nearest city.</p>
+    <div class="fh-row"><label for="fCountry">Country</label><select id="fCountry" required><option value="">Choose your country</option></select></div>
+    <div class="fh-row" id="fStateRow"><label for="fState" id="fStateLabel">State, province or region</label><select id="fState" required disabled><option value="">Choose your country first</option></select></div>
+    <div class="fh-row"><label for="fCity">City or town</label><select id="fCity" required disabled><option value="">Choose your state or region first</option></select></div>
+   </fieldset>
+   <div class="fh-row"><label for="fParish">Church or parish (optional)</label><input id="fParish" maxlength="100"></div>
+   <div id="dupWarn" class="fh-update" hidden><p>A family with this name is already registered in this city. <strong>Is this your family?</strong> Ask its head for an invite instead.</p><div class="fh-check"><input id="dupOk" type="checkbox"><label for="dupOk">This is a different family. Register it anyway.</label></div></div>
+   <p id="famErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn primary" type="submit">Register my family</button></div>
+  </form>
+
+  <!-- Invite: about you -->
+  <form id="stepAbout" class="fh-step" hidden novalidate>
+   <div class="fh-row"><label for="abName">Full name</label><input id="abName" autocomplete="name" maxlength="80" required></div>
+   <div class="fh-row"><label for="abRel">How are you related to the family?</label><select id="abRel" required>
+    <option value="">Choose one</option><option value="spouse">Spouse</option><option value="son">Son</option><option value="daughter">Daughter</option><option value="brother">Brother</option><option value="sister">Sister</option><option value="parent">Parent</option><option value="grandparent">Grandparent</option><option value="grandchild">Grandchild</option><option value="cousin">Cousin</option><option value="aunt">Aunt</option><option value="uncle">Uncle</option><option value="niece">Niece</option><option value="nephew">Nephew</option><option value="in-law">In-law</option><option value="other">Other relative</option></select></div>
+   <fieldset class="fh-where"><legend>Where do you live?</legend>
+    <div class="fh-row"><label for="abCountry">Country</label><select id="abCountry" required><option value="">Choose your country</option></select></div>
+    <div class="fh-row" id="abStateRow"><label for="abState" id="abStateLabel">State, province or region</label><select id="abState" required disabled><option value="">Choose your country first</option></select></div>
+    <div class="fh-row"><label for="abCity">City or town</label><select id="abCity" required disabled><option value="">Choose your state or region first</option></select></div>
+   </fieldset>
+   <p id="abErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn primary" type="submit">Join the family</button></div>
+  </form>
+
+  <!-- Sign in -->
+  <form id="stepSignin" class="fh-step" hidden novalidate>
+   <div class="fh-row"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="username" required></div>
+   <div class="fh-row"><label for="siPass">Password</label><input id="siPass" type="password" autocomplete="current-password" required></div>
+   <p id="siErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn fh-quiet" type="button" data-back>Back</button><button id="forgotBtn" class="btn fh-quiet" type="button">Forgot password?</button><button class="btn primary" type="submit">Sign in</button></div>
+  </form>
+
+  <!-- New password (from a reset email) -->
+  <form id="stepReset" class="fh-step" hidden novalidate>
+   <div class="fh-row"><label for="rPass">New password (at least 8 characters)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" required></div>
+   <div class="fh-row"><label for="rPass2">Type the new password again</label><input id="rPass2" type="password" autocomplete="new-password" minlength="8" required></div>
+   <p id="rErr" class="fh-error" role="alert"></p>
+   <div class="fh-actions"><button class="btn primary" type="submit">Save new password</button></div>
+  </form>
+
+  <!-- Signed in, no family yet -->
+  <div id="stepNoFamily" class="fh-step" hidden>
+   <p>You are signed in, but you are not in a family yet.</p>
+   <div class="fh-doors">
+    <button class="fh-doorbtn" type="button" data-go="invite"><strong>I have an invite</strong><span>Enter the code a relative sent you</span></button>
+    <button class="fh-doorbtn" type="button" data-go="start"><strong>Start my family</strong><span>I will be the Head of my family</span></button>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<!-- Signed in and in a family (or an admin) -->
+<div id="hub" hidden>
+ <div class="wrap"><nav class="fh-tabs" id="tabs" aria-label="Family Hub sections"><a href="#myfamily">My family</a><a href="#dashboard" data-lead>Family dashboard</a><a href="#intro" data-approved>Our families</a><a href="#board" data-approved>Family board</a><a href="#teaching" data-approved>Church teaching</a><a href="#adminArea" data-admin>Admin</a></nav></div>
+
+ <section id="pendingBox" hidden><div class="wrap fh-narrow"><div class="fh-card fh-status-card">
+  <h2>Your family is waiting for approval</h2>
+  <p id="pendingText"></p>
+ </div></div></section>
+
+ <section id="myfamily" aria-labelledby="myfH"><div class="wrap">
+  <h2 id="myfH">My family</h2>
+  <p id="myfMeta" class="fh-meta"></p>
+  <p id="myfIntro" class="fh-family-intro"></p>
+  <ul id="people" class="fh-people"></ul>
+  <p class="fh-note">Only members of your family can see this list.</p>
+  <p><button id="leaveBtn" class="btn fh-quiet" type="button" hidden>Leave this family</button> <button id="signOut" class="btn fh-quiet" type="button">Sign out</button></p>
+  <p id="myfMsg" class="fh-note" role="status"></p>
+ </div></section>
+
+ <section id="dashboard" aria-labelledby="dashH" hidden><div class="wrap">
+  <h2 id="dashH">Family dashboard</h2>
+  <p class="fh-note">Only you<span id="dashCo"></span> can see this.</p>
+  <div class="fh-dash">
+   <div class="fh-card" id="inviteCard">
+    <h3>Invite your family</h3>
+    <div id="inviteLocked" class="fh-note" hidden>You can invite relatives once Habesha Hub approves your family.</div>
+    <div id="inviteBox" hidden>
+     <p>Share this link with your relatives on WhatsApp, Telegram or by text. Anyone with the link joins your family straight away, so share it only with family.</p>
+     <p class="fh-code"><span id="invLink"></span></p>
+     <p class="fh-meta">Code <strong id="invCodeShow"></strong> · works until <span id="invUntil"></span></p>
+     <div class="fh-share">
+      <a id="shWa" class="btn primary" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="shTg" class="btn primary" target="_blank" rel="noopener">Telegram</a>
+      <a id="shSms" class="btn secondary">Text message</a>
+      <button id="shCopy" class="btn fh-quiet" type="button">Copy link</button>
+     </div>
+     <p><button id="invRenew" class="btn fh-quiet" type="button">Make a new link</button> <span class="fh-note">The old link stops working.</span></p>
+    </div>
+    <p id="invMsg" class="fh-note" role="status"></p>
+   </div>
+   <div class="fh-card">
+    <h3>Add a child</h3>
+    <p class="fh-note">Children are listed by first name only, with no login, email or location.</p>
+    <form id="childForm" class="fh-inline" novalidate><label for="childName" class="fh-sr">Child's first name</label><input id="childName" maxlength="40" placeholder="First name"><button class="btn primary" type="submit">Add</button></form>
+    <p id="childMsg" class="fh-note" role="status"></p>
+   </div>
+   <div class="fh-card">
+    <h3>Family introduction</h3>
+    <p class="fh-note">Shown to members of every family in "Our families". Tell them who you are, where you are from and what you love.</p>
+    <form id="introForm" novalidate>
+     <div class="fh-row"><label for="iText">Introduction</label><textarea id="iText" rows="5" maxlength="1200"></textarea></div>
+     <div class="fh-row"><label for="iParish">Church or parish</label><input id="iParish" maxlength="100"></div>
+     <button class="btn primary" type="submit">Save</button>
+    </form>
+    <p id="introMsg" class="fh-note" role="status"></p>
+   </div>
+   <div class="fh-card" id="headTools" hidden>
+    <h3>Settings</h3>
+    <div class="fh-row"><label for="coSel">Co-head (an adult who helps you invite and manage the family)</label><select id="coSel"></select></div>
+    <button id="coSave" class="btn primary" type="button">Save co-head</button>
+    <hr>
+    <div class="fh-row"><label for="hoSel">Hand the Head of Family role to</label><select id="hoSel"></select></div>
+    <button id="hoSave" class="btn fh-quiet" type="button">Hand over the role</button>
+    <p id="setMsg" class="fh-note" role="status"></p>
+   </div>
   </div>
  </div></section>
 
- <section id="board" aria-labelledby="boardH"><div class="wrap">
+ <section id="intro" aria-labelledby="introH" data-approved><div class="wrap">
+  <h2 id="introH">Our families</h2>
+  <p>Get to know the families of the hub.</p>
+  <div id="introList" class="fh-grid"></div>
+ </div></section>
+
+ <section id="board" aria-labelledby="boardH" data-approved><div class="wrap">
   <h2 id="boardH">Family board</h2>
   <p>News, announcements and prayer requests for the whole family.</p>
   <div id="boardList" class="fh-board"></div>
@@ -79,82 +230,53 @@
   </div>
  </div></section>
 
- <section id="teaching" aria-labelledby="teachH"><div class="wrap">
+ <section id="teaching" aria-labelledby="teachH" data-approved><div class="wrap">
   <h2 id="teachH">Church teaching: Part 1 to 10</h2>
   <p>The faith of the Ethiopian Orthodox Tewahedo Church from beginning to end, in ten parts for adults and children to learn together. Go in order: read each part, open its lesson materials, talk about the questions, then mark it complete.</p>
   <div class="fh-progress"><div class="fh-bar" aria-hidden="true"><span id="progressFill"></span></div><p id="progressText" aria-live="polite"></p></div>
   <div id="parts" class="fh-parts" role="list"></div>
   <article id="lesson" class="fh-card fh-lesson" aria-live="polite"></article>
   <p class="fh-note">These lessons are an introduction for families. For deeper teaching, ask your parish priest or Sunday school (Sembete Timhirt Bet).</p>
-  <p class="fh-note">Admins upload new lessons in the <a href="#adminArea">Admin</a> area at the bottom of this page.</p>
  </div></section>
 
- <section id="member" aria-labelledby="memberH"><div class="wrap fh-narrow">
+ <section id="adminArea" aria-labelledby="adminH" data-admin hidden><div class="wrap">
+  <h2 id="adminH">Admin</h2>
+  <p id="adminStatus" class="fh-note" role="status"></p>
   <div class="fh-card">
-   <h2 id="memberH">My membership</h2>
-   <dl id="memberInfo" class="fh-dl"></dl>
-   <p id="memberStatus" class="fh-status" role="status"></p>
-   <p id="memberSendRow" hidden><button id="memberRequest" class="btn primary" type="button">Send my membership request</button> <a id="memberSend" class="btn secondary" href="#">Email it instead</a></p>
-   <p><button id="leaveBtn" class="btn fh-quiet" type="button">Leave the hub on this device</button></p>
-  </div>
- </div></section>
- <section id="adminArea" aria-label="Admin"><div class="wrap fh-narrow">
-  <details id="admin" class="fh-card fh-admin">
-   <summary>Admin: lessons and members (admins only)</summary>
-   <p id="adminStatus" class="fh-note" role="status"></p>
-   <form id="adminLogin" hidden>
-    <p>Sign in with the admin account Habesha Hub created for you.</p>
-    <div class="fh-row"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" required></div>
-    <div class="fh-row"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required></div>
-    <button class="btn primary" type="submit">Sign in</button>
-    <button id="forgotBtn" class="btn fh-quiet" type="button">Forgot password?</button>
-   </form>
-   <form id="resetForm" hidden novalidate>
-    <p>Choose a new password for your admin account.</p>
-    <div class="fh-row"><label for="rPass">New password (at least 8 characters)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" required></div>
-    <div class="fh-row"><label for="rPass2">Type the new password again</label><input id="rPass2" type="password" autocomplete="new-password" minlength="8" required></div>
-    <button class="btn primary" type="submit">Save new password</button>
-   </form>
-   <div id="membersAdmin" class="fh-members" hidden>
-    <h3>Family members</h3>
-    <div class="fh-row"><label for="mFilter">Show</label><select id="mFilter"><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="declined">Declined</option></select></div>
-    <p id="mCount" class="fh-note" role="status"></p>
-    <ul id="mList" class="fh-mlist"></ul>
-    <details class="fh-addm">
-     <summary>Add a member yourself (for requests received by email, phone or in person)</summary>
-     <form id="addMember" novalidate>
-      <div class="fh-row"><label for="amName">Full name</label><input id="amName" maxlength="80" required></div>
-      <div class="fh-row"><label for="amFamily">Family name</label><input id="amFamily" maxlength="80" required></div>
-      <div class="fh-row"><label for="amCountry">Country</label><select id="amCountry" required><option value="">Choose country</option></select></div>
-      <div class="fh-row" id="amStateRow"><label for="amState">State, province or region</label><select id="amState" required disabled><option value="">Choose country first</option></select></div>
-      <div class="fh-row"><label for="amCity">City or town</label><select id="amCity" required disabled><option value="">Choose state or region first</option></select></div>
-      <div class="fh-row"><label for="amParish">Church or parish (optional)</label><input id="amParish" maxlength="100"></div>
-      <div class="fh-row"><label for="amEmail">Email (optional)</label><input id="amEmail" type="email" maxlength="120"></div>
-      <p id="amMsg" class="fh-note" role="status"></p>
-      <button class="btn primary" type="submit">Add to waiting for approval</button>
-     </form>
-    </details>
+   <h3>Families</h3>
+   <p id="famStats" class="fh-meta"></p>
+   <div class="fh-two">
+    <div class="fh-row"><label for="afFilter">Show</label><select id="afFilter"><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="paused">Paused</option><option value="declined">Declined</option><option value="all">All families</option></select></div>
+    <div class="fh-row"><label for="afSearch">Search by family, head, city or country</label><input id="afSearch" type="search"></div>
    </div>
-   <form id="uploadForm" hidden>
-    <h3>Upload a lesson</h3>
-    <div class="fh-row"><label for="uPart">Add to</label><select id="uPart"></select></div>
-    <div class="fh-row"><label for="uTitle">Lesson title</label><input id="uTitle" maxlength="200" required placeholder="e.g. Sunday school lesson: the Holy Trinity"></div>
-    <fieldset class="fh-choice"><legend>What are you uploading?</legend>
-     <label><input type="radio" name="uWhat" value="file" checked> A file (PDF, audio, video, picture, Word or PowerPoint, up to 50 MB)</label>
-     <label><input type="radio" name="uWhat" value="link"> A link (for example a YouTube video)</label>
-    </fieldset>
-    <div class="fh-row" id="uFileRow"><label for="uFile">Choose file</label><input id="uFile" type="file" accept=".pdf,audio/*,video/*,image/*,.doc,.docx,.ppt,.pptx"></div>
-    <div class="fh-row" id="uLinkRow" hidden><label for="uLink">Link (must start with https://)</label><input id="uLink" type="url" placeholder="https://"></div>
-    <button class="btn primary" type="submit">Upload lesson</button>
-    <button id="adminOut" class="btn fh-quiet" type="button">Sign out</button>
-   </form>
-  </details>
+   <p id="afCount" class="fh-note" role="status"></p>
+   <ul id="afList" class="fh-mlist"></ul>
+  </div>
+  <div class="fh-card">
+   <h3>Make someone an admin</h3>
+   <p class="fh-note">The person must have signed up first. Admins can approve families and upload lessons.</p>
+   <form id="mkAdmin" class="fh-inline" novalidate><label for="mkEmail" class="fh-sr">Their email</label><input id="mkEmail" type="email" placeholder="Their email"><button class="btn primary" type="submit">Make admin</button></form>
+   <p id="mkMsg" class="fh-note" role="status"></p>
+  </div>
+  <form id="uploadForm" class="fh-card">
+   <h3>Upload a lesson</h3>
+   <div class="fh-row"><label for="uPart">Add to</label><select id="uPart"></select></div>
+   <div class="fh-row"><label for="uTitle">Lesson title</label><input id="uTitle" maxlength="200" required placeholder="e.g. Sunday school lesson: the Holy Trinity"></div>
+   <fieldset class="fh-choice"><legend>What are you uploading?</legend>
+    <label><input type="radio" name="uWhat" value="file" checked> A file (PDF, audio, video, picture, Word or PowerPoint, up to 50 MB)</label>
+    <label><input type="radio" name="uWhat" value="link"> A link (for example a YouTube video)</label>
+   </fieldset>
+   <div class="fh-row" id="uFileRow"><label for="uFile">Choose file</label><input id="uFile" type="file" accept=".pdf,audio/*,video/*,image/*,.doc,.docx,.ppt,.pptx"></div>
+   <div class="fh-row" id="uLinkRow" hidden><label for="uLink">Link (must start with https://)</label><input id="uLink" type="url" placeholder="https://"></div>
+   <button class="btn primary" type="submit">Upload lesson</button>
+   <p id="uMsg" class="fh-note" role="status"></p>
+  </form>
  </div></section>
 </div>
 </main>
 <footer><div class="wrap foot"><p>Habesha Hub Family Hub · Every post is reviewed before publication. Place names from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p></div></footer>
-<script src="family-hub-data.js?v=20261125-parts" defer></script>
-<script src="family-hub.js?v=20261125-parts" defer></script>
+<script src="family-hub-data.js?v=20261202-families" defer></script>
+<script src="family-hub.js?v=20261202-families" defer></script>
 <script src="site-shell.js?v=20261116-shell2" defer></script>
 <script src="quality-i18n.js?v=20261027-resume" defer></script>
 <script src="bilingual.js?v=20261022-quality" defer></script>
