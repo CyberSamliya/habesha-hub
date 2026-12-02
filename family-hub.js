@@ -136,6 +136,7 @@
   function screen(name) {
     $('fhLoading').hidden = true;
     $('door').hidden = name !== 'door'; $('flow').hidden = name !== 'flow'; $('hub').hidden = name !== 'hub';
+    document.body.classList.toggle('fh-in', name === 'hub');
   }
   function step(id, title, n, total) {
     screen('flow');
@@ -344,27 +345,113 @@
   }
 
   let fam = null, people = [];
+  // ---------------------------------------------------------------- one section at a time
+  // The signed-in hub shows one view at a time. Each view is a set of sections; the address
+  // ends in #home, #family, #learn, #live, #community or #admin, so the back button works and
+  // links to a section inside a view (for example #howto) open that view first.
+  const VIEWS = { home: ['pendingBox', 'liveBanner', 'home'], family: ['myfamily', 'dashboard'], learn: ['teaching'], live: ['live'], community: ['intro', 'board'], admin: ['adminArea'] };
+  const VIEW_OF = { howto: 'admin' };
+  Object.keys(VIEWS).forEach(v => { VIEW_OF[v] = v; VIEWS[v].forEach(id => { VIEW_OF[id] = v; }); });
+  let view = '';
+  const allowed = v => v === 'home' || v === 'family' || (v === 'admin' ? !!(me && me.is_admin) : !!(me && (me.status === 'approved' || me.is_admin)));
+  function showView(v, target, quiet) {
+    if (!VIEWS[v] || !allowed(v)) v = 'home';
+    const changed = v !== view; view = v;
+    Object.entries(VIEWS).forEach(([k, ids]) => ids.forEach(id => $(id).classList.toggle('fh-off', k !== v)));
+    document.querySelectorAll('#tabs [data-view]').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const t = target && document.getElementById(target);
+    if (t && !VIEWS[v].includes(target) && target !== v) { t.scrollIntoView({ block: 'start' }); requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); return; }
+    if (!quiet) { window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }
+    if (changed && !quiet) {
+      const h = v === 'home' ? $('homeH') : $(VIEWS[v].find(id => !$(id).hidden) || VIEWS[v][0]).querySelector('h2');
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }
+  }
+  function route(quiet) {
+    if ($('hub').hidden) return;
+    const id = decodeURIComponent(location.hash.slice(1)), t = id && document.getElementById(id);
+    // Any element inside a view (for example #inviteCard) opens the view that contains it.
+    const owner = VIEW_OF[id] || (t && Object.keys(VIEWS).find(v => VIEWS[v].some(sid => $(sid).contains(t))));
+    showView(owner || 'home', id, quiet);
+  }
+  // Moves to a view from code (for example "Edit" on a session opens the admin form).
+  function go(v, target) { if (location.hash !== '#' + (target || v)) history.pushState(null, '', '#' + (target || v)); showView(v, target); }
+  window.addEventListener('popstate', () => route());
+  window.addEventListener('hashchange', () => { if (!/access_token=|error_description=/.test(location.hash)) route(); });
+  // Links inside the hub change the section without the browser's own jump down the page.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || $('hub').hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1)), t = id && document.getElementById(id);
+    const v = VIEW_OF[id] || (t && Object.keys(VIEWS).find(k => VIEWS[k].some(sid => $(sid).contains(t))));
+    if (!v) return;
+    e.preventDefault(); go(v, id);
+  });
+  // The tab bar sits just below the site header, whose height changes with the screen width.
+  const headerHeight = () => { const h = document.querySelector('.hh-header'); if (h) document.documentElement.style.setProperty('--fh-head', h.offsetHeight + 'px'); };
+  headerHeight(); window.addEventListener('resize', headerHeight);
+
+  function todo(text, href) { const li = el('li'), a = el('a', '', text); a.href = href; li.append(a); $('todo').append(li); }
+  function renderHome() {
+    if (!me) return;
+    const approved = me.status === 'approved' || me.is_admin, leads = me.role === 'head' || me.role === 'co-head';
+    $('todo').textContent = '';
+    const waiting = families.filter(f => f.status === 'pending').length;
+    if (me.is_admin && waiting) todo(waiting + (waiting === 1 ? ' new family is' : ' new families are') + ' waiting for your approval', '#admin');
+    if (leads && me.status === 'approved' && people.length && !people.some(p => p.user_id && p.user_id !== me.user_id)) todo('Invite your relatives to the ' + famName(me.family), '#inviteCard');
+    if (leads && fam && !fam.intro) todo('Write a short introduction for your family', '#introForm');
+    if (!me.family_id) todo('Start your family, or join with an invite', '#family');
+    $('adminBadge').textContent = waiting; $('adminBadge').hidden = !waiting;
+    $('adminBadge').setAttribute('aria-label', waiting + ' waiting');
+    // My family
+    if (me.family_id) {
+      $('tfTitle').textContent = 'The ' + famName(me.family);
+      const adults = people.filter(p => !p.is_child).length, kids = people.length - adults;
+      $('tfMeta').textContent = people.length ? adults + (adults === 1 ? ' adult' : ' adults') + (kids ? ', ' + kids + (kids === 1 ? ' child' : ' children') : '') + (fam ? ' · ' + place(fam) : '') : '';
+    } else { $('tfTitle').textContent = 'You are not in a family yet'; $('tfMeta').textContent = 'Start your family, or join with an invite.'; }
+    if (!approved) return;
+    // Church teaching: where to continue
+    const next = D.parts.find(p => !done.has(p.part));
+    $('tlTitle').textContent = !done.size ? 'Start Part 1: ' + D.parts[0].title : next ? 'Continue with Part ' + next.part + ': ' + next.title : 'All ten parts complete';
+    $('tlFill').style.width = Math.round(done.size / (D.parts.length || 1) * 100) + '%';
+    $('tlMeta').textContent = done.size + ' of ' + D.parts.length + ' parts complete';
+    $('tileLearn').onclick = () => { if (next) { current = D.parts.indexOf(next); renderParts(); } };
+    // Community
+    const posts = (D.announcements || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    $('tcMeta').textContent = (dirCount ? dirCount + (dirCount === 1 ? ' family' : ' families') + ' in the hub' : 'Families of the hub') + (posts[0] ? ' · Latest: ' + posts[0].title : '');
+    // Live lessons (the banner above shows the next one in detail)
+    const now = Date.now(), up = sessions.filter(x => !x.cancelled && endOf(x) > now);
+    $('tvMeta').textContent = up.length ? up.length + (up.length === 1 ? ' session coming up' : ' sessions coming up') : 'No sessions scheduled right now';
+  }
+  let dirCount = 0;
+  $('manageBtn').addEventListener('click', () => {
+    const on = $('manageBtn').getAttribute('aria-pressed') !== 'true';
+    $('manageBtn').setAttribute('aria-pressed', String(on)); $('manageBtn').textContent = on ? 'Done' : 'Manage members';
+    $('people').classList.toggle('fh-managing', on);
+  });
+
   async function hub(note) {
     screen('hub');
     const approved = me.status === 'approved' || me.is_admin, leads = me.role === 'head' || me.role === 'co-head';
     $('fhWelcome').hidden = false;
-    $('fhWelcome').textContent = (note ? note + ' ' : '') + (me.family_id ? 'Selam, ' + String(me.name || '').split(' ')[0] + '. Welcome to the ' + famName(me.family) + '!' : 'Selam. You are signed in as an admin.');
+    $('fhWelcome').textContent = (note ? note + ' ' : '') + (me.family_id ? 'Selam, ' + String(me.name || '').split(' ')[0] + '! · ' + 'The ' + famName(me.family) : 'Selam. You are signed in as an admin.');
     document.querySelectorAll('#hub [data-approved]').forEach(n => { n.hidden = !approved; });
     document.querySelectorAll('#tabs [data-lead]').forEach(n => { n.hidden = !leads; });
     document.querySelectorAll('#hub [data-admin]').forEach(n => { n.hidden = !me.is_admin; });
     $('dashboard').hidden = !leads;
     $('pendingBox').hidden = !me.family_id || me.status === 'approved';
     $('pendingText').textContent = {
-      pending: 'Thank you for registering the ' + famName(me.family) + '. Habesha Hub reviews every new family, usually within a few days. Sign in again later to check. Meanwhile you can write your family introduction in the Family dashboard below.',
+      pending: 'Thank you for registering the ' + famName(me.family) + '. Habesha Hub reviews every new family, usually within a few days. Sign in again later to check. Meanwhile you can write your family introduction under Family.',
       declined: 'Habesha Hub could not approve the ' + famName(me.family) + '. Please contact ' + D.contactEmail + ' if you think this is a mistake.',
       paused: 'The ' + famName(me.family) + ' is paused by Habesha Hub. Please contact ' + D.contactEmail + '.'
     }[me.status] || '';
+    route(true);
     await renderFamily();
     if (leads) renderDashboard();
     if (approved) { renderIntros(); renderBoard(); renderParts(); loadUploads(); loadSessions(); }
     if (me.is_admin) loadFamilies();
-    const t = location.hash && document.getElementById(location.hash.slice(1));
-    if (t && $('hub').contains(t) && !t.hidden) t.scrollIntoView();
+    renderHome();
+    view = ''; route(true);
   }
 
   async function renderFamily() {
@@ -403,6 +490,11 @@
       list.append(li);
     }
     $('leaveBtn').hidden = me.role === 'head';
+    const canManage = !!list.querySelector('.fh-del');
+    $('manageBtn').hidden = !canManage;
+    if (!canManage) { $('manageBtn').setAttribute('aria-pressed', 'false'); $('manageBtn').textContent = 'Manage members'; list.classList.remove('fh-managing'); }
+    else list.classList.toggle('fh-managing', $('manageBtn').getAttribute('aria-pressed') === 'true');
+    renderHome();
   }
   $('leaveBtn').addEventListener('click', async () => {
     if (!confirm('Leave the ' + famName(me.family) + '? You will need a new invite to join again.')) return;
@@ -478,9 +570,10 @@
     const box = $('introList'); box.textContent = '';
     let rows = [];
     try { rows = await rpc('fh_family_directory'); } catch (e) { /* show the published ones */ }
+    dirCount = rows.length; renderHome();
     const cards = rows.filter(f => f.intro).map(f => ({ family: famName(f.name), city: f.city, state: f.state, country: f.country, parish: f.parish, text: f.intro }))
       .concat(D.introductions || []);
-    if (!cards.length) { box.append(el('p', 'fh-empty', 'No introductions yet. Heads of family write theirs in the Family dashboard.')); return; }
+    if (!cards.length) { box.append(el('p', 'fh-empty', 'No introductions yet. Heads of family write theirs under Family, in the Family dashboard.')); return; }
     for (const x of cards) {
       const c = el('article', 'fh-card fh-family');
       c.append(el('h3', '', x.family), el('p', 'fh-meta', place(x) + (x.parish ? ' · ' + x.parish : '')), ...paras(x.text));
@@ -524,7 +617,7 @@
     const pct = D.parts.length ? Math.round(done.size / D.parts.length * 100) : 0;
     $('progressFill').style.width = pct + '%';
     $('progressText').textContent = done.size + ' of ' + D.parts.length + ' parts complete (' + pct + '%)' + (done.size === D.parts.length && done.size ? '. Congratulations, you finished all ten parts!' : '');
-    renderPart();
+    renderPart(); renderHome();
   }
   const KIND = { pdf: 'PDF', audio: 'Audio', video: 'Video', image: 'Picture', document: 'Document', link: 'Link', recording: 'Recording' };
   function material(m) {
@@ -606,7 +699,7 @@
   function partLink(x) {
     const p = x.part && D.parts.find(y => y.part === x.part); if (!p) return null;
     const line = el('p', 'fh-meta', 'Goes with '), b = el('button', 'fh-linkbtn', 'Church teaching Part ' + p.part + ': ' + p.title); b.type = 'button';
-    b.addEventListener('click', () => { current = D.parts.indexOf(p); renderParts(); $('teaching').scrollIntoView(); $('lesson').focus({ preventScroll: true }); });
+    b.addEventListener('click', () => { current = D.parts.indexOf(p); renderParts(); go('learn'); $('lesson').focus({ preventScroll: true }); });
     line.append(b); return line;
   }
   function sessionCard(x, past) {
@@ -650,6 +743,7 @@
       $('lbTitle').textContent = next.title;
       $('lbMeta').textContent = whenText(startOf(next)) + ' · ' + KINDS[next.kind] + (next.teacher ? ' · with ' + next.teacher : '');
     }
+    renderHome();
   }
   async function loadSessions() {
     $('liveMsg').textContent = '';
@@ -672,7 +766,7 @@
     if (![...$('lLen').options].some(o => o.value === String(x.duration_min))) { const o = el('option', '', lenText(x.duration_min)); o.value = x.duration_min; $('lLen').append(o); }
     $('lLen').value = String(x.duration_min); $('lPart').value = x.part ? String(x.part) : '';
     $('lSave').textContent = 'Save changes'; $('lCancelEdit').hidden = false;
-    $('liveForm').scrollIntoView(); $('lTitle').focus({ preventScroll: true });
+    go('admin', 'liveAdmin'); $('liveForm').scrollIntoView(); $('lTitle').focus({ preventScroll: true });
   }
   const inviteText = x => 'Selam! You are invited to a live session on the Habesha Hub Family Hub:\n\n' + x.title + (x.teacher ? ', with ' + x.teacher : '') + '\n'
     + whenText(startOf(x)) + ' (' + lenText(x.duration_min) + ')\n\nSign in to see the time where you live, add it to your calendar and join:\n' + hubLink();
@@ -785,7 +879,7 @@
     $('famStats').textContent = families.length + (families.length === 1 ? ' family' : ' families') + ': ' + by('approved') + ' approved, ' + by('pending') + ' waiting, ' + by('paused') + ' paused, ' + by('declined') + ' declined. '
       + (countries.size ? 'Approved families live in ' + [...countries].sort((a, b) => b[1] - a[1]).map(([c, n]) => c + ' (' + n + ')').join(', ') + '.' : '');
     if (by('pending') && $('afFilter').value !== 'pending' && !$('afSearch').value) $('afFilter').value = 'pending';
-    renderFamilies();
+    renderFamilies(); renderHome();
   }
   function renderFamilies() {
     const f = $('afFilter').value, q = $('afSearch').value.trim().toLowerCase(), list = $('afList'); list.textContent = '';

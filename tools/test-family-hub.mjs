@@ -167,6 +167,11 @@ async function axe(page, label) {
   for (const w of [320, 1100]) { await page.setViewportSize({ width: w, height: 900 }); ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'fits ' + w + 'px: ' + label); }
 }
 const lastMail = (to, type) => mails.filter(m => m.to === to && m.type === type).pop();
+// The signed-in hub shows one section at a time; this moves to one the way the navigation does.
+async function view(page, v) {
+  await page.evaluate(h => { location.hash = h; }, v);
+  await page.waitForFunction(x => { const a = document.querySelector('#tabs [aria-current="page"]'); return a && a.dataset.view === x; }, v);
+}
 async function pickPlace(page, p, cc, st, city) {
   await page.selectOption('#' + p + 'Country', cc);
   await page.waitForFunction(id => !document.getElementById(id).disabled, p + 'State');
@@ -209,6 +214,11 @@ await head2.fill('#fParish', 'Debre Selam');
 await head2.click('#stepFamily button[type=submit]');
 await head2.waitForSelector('#hub:not([hidden])');
 ok(await visible(head2, '#pendingBox') && (await text(head2, '#pendingText')).includes('reviews every new family'), 'family waits for approval');
+ok(await visible(head2, '#home') && !(await visible(head2, '#myfamily')), 'signed in: Home is shown first, one section at a time');
+ok((await text(head2, '#todo')).includes('Write a short introduction'), 'Home lists the next thing to do');
+ok(!(await visible(head2, '#tabs a[data-view="learn"]')) && !(await visible(head2, '#tabs a[data-view="admin"]')), 'navigation hides sections a pending family cannot use yet');
+await head2.click('#tileFamily'); await head2.waitForFunction(() => document.querySelector('#tabs [aria-current="page"]').dataset.view === 'family');
+ok(true, 'Home tile opens My family');
 ok(await visible(head2, '#dashboard') && await visible(head2, '#inviteLocked'), 'dashboard shown, invites locked until approved');
 ok(!(await visible(head2, '#teaching')) && !(await visible(head2, '#adminArea')), 'teaching hidden until approved; no admin area');
 ok((await text(head2, '#myfH')) === 'The Ayele family', 'my family heading');
@@ -232,7 +242,10 @@ ok(true, 'duplicate family in the same city is flagged');
 const adm = await person('admin');
 await adm.goto(SITE); await adm.click('[data-go="signin"]');
 await adm.fill('#siEmail', 'admin@example.com'); await adm.fill('#siPass', 'adminpass1'); await adm.click('#stepSignin button[type=submit]');
-await adm.waitForSelector('#adminArea:not([hidden])');
+await adm.waitForSelector('#hub:not([hidden])');
+await adm.waitForFunction(() => document.getElementById('adminBadge').textContent === '1');
+ok(await visible(adm, '#adminBadge') && (await text(adm, '#todo')).includes('1 new family is waiting for your approval'), 'admin Home and the Admin tab show families waiting');
+await adm.click('#todo a'); await adm.waitForSelector('#adminArea:not(.fh-off)');
 await adm.waitForSelector('#afList li');
 ok((await text(adm, '#afList')).includes('Ayele family') && (await text(adm, '#afList')).includes('samra@example.com'), 'admin sees pending family with head email');
 await axe(adm, 'admin area');
@@ -246,7 +259,15 @@ const link = await text(head2, '#invLink');
 ok(/\?invite=AYELE-[A-Z2-9]{6}$/.test(link), 'invite link created: ' + link);
 ok((await head2.getAttribute('#shWa', 'href')).startsWith('https://wa.me/?text=') && (await head2.getAttribute('#shTg', 'href')).startsWith('https://t.me/share/url'), 'WhatsApp and Telegram share links');
 await axe(head2, 'head hub with dashboard');
-ok(await visible(head2, '#teaching') && !(await visible(head2, '#pendingBox')), 'teaching unlocked after approval');
+await view(head2, 'home');
+ok(!(await visible(head2, '#pendingBox')) && (await text(head2, '#todo')).includes('Invite your relatives'), 'approved: Home suggests inviting relatives');
+ok((await text(head2, '#tlTitle')).startsWith('Start Part 1'), 'Home shows where to start learning');
+await head2.click('#tileLearn'); await head2.waitForSelector('#teaching:not(.fh-off)');
+ok(await visible(head2, '#teaching') && !(await visible(head2, '#home')), 'teaching unlocked after approval');
+await head2.goBack(); await head2.waitForFunction(() => document.querySelector('#tabs [aria-current="page"]').dataset.view === 'home');
+ok(true, 'the back button returns to the previous section');
+await head2.click('#todo a:has-text("Invite your relatives")'); await head2.waitForSelector('#myfamily:not(.fh-off)');
+ok(await head2.evaluate(() => { const r = document.getElementById('inviteCard').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), 'the Invite task opens the invite card');
 
 // 5. Relative joins with the link
 const rel = await person('relative');
@@ -264,14 +285,20 @@ ok((await rel.inputValue('#abName')) === 'Biruk Ayele', 'name carried over');
 await rel.selectOption('#abRel', 'brother'); await pickPlace(rel, 'ab', 'US', 'Maryland', 'Greenbelt');
 await rel.click('#stepAbout button[type=submit]');
 await rel.waitForSelector('#hub:not([hidden])');
+await rel.waitForFunction(() => /Brother/.test(document.getElementById('people').textContent));
 ok((await text(rel, '#people')).includes('Samra Ayele') && (await text(rel, '#people')).includes('Head of family') && (await text(rel, '#people')).includes('Brother'), 'relative joined straight away and sees the family');
-ok(!(await visible(rel, '#dashboard')) && await visible(rel, '#leaveBtn'), 'relative has no dashboard, can leave');
+await view(rel, 'family');
+ok(!(await visible(rel, '#dashboard')) && await visible(rel, '#leaveBtn') && !(await visible(rel, '#manageBtn')), 'relative has no dashboard, can leave');
 ok((await text(rel, '#introList')).includes('We are the Ayele family'), 'Our families shows the introduction');
 
 // 6. Head: child, co-head
 await head2.fill('#childName', 'Liya Ayele'); await head2.click('#childForm button');
 await head2.waitForFunction(() => document.getElementById('childMsg').textContent === 'Added Liya.');
 ok((await text(head2, "#people")).includes("Liya") && (await text(head2, "#people")).includes("Child"), "child added by first name only");
+ok(!(await visible(head2, '#people .fh-del')) && await visible(head2, '#manageBtn'), 'Remove buttons stay hidden until "Manage members"');
+await head2.click('#manageBtn');
+ok(await visible(head2, '#people .fh-del') && (await head2.getAttribute('#manageBtn', 'aria-pressed')) === 'true', 'Manage members shows the Remove buttons');
+await head2.click('#manageBtn');
 await head2.reload(); await head2.waitForSelector('#headTools:not([hidden])');
 await head2.selectOption('#coSel', { label: 'Biruk Ayele' }); await head2.click('#coSave');
 await head2.waitForFunction(() => document.getElementById('setMsg').textContent === 'Co-head saved.');
@@ -281,9 +308,9 @@ ok(await visible(rel, '#dashboard') && (await text(rel, '#people')).includes('Co
 // 7. Make admin, sign out, password reset
 await adm.fill('#mkEmail', 'biruk@example.com'); await adm.click('#mkAdmin button');
 await adm.waitForFunction(() => /now an admin/.test(document.getElementById('mkMsg').textContent));
-await rel.reload(); await rel.waitForSelector('#adminArea:not([hidden])');
+await rel.reload(); await rel.waitForSelector('#hub:not([hidden])'); await view(rel, 'admin'); await rel.waitForSelector('#adminArea:not(.fh-off)');
 ok(true, 'Biruk made admin and sees the Admin area');
-await rel.click('#signOut'); await rel.waitForSelector('#door:not([hidden])');
+await view(rel, 'family'); await rel.click('#signOut'); await rel.waitForSelector('#door:not([hidden])');
 ok(true, 'sign out returns to the front door');
 await rel.click('[data-go="signin"]'); await rel.fill('#siEmail', 'biruk@example.com'); await rel.click('#forgotBtn');
 await rel.waitForFunction(() => /on its way/.test(document.getElementById('siErr').textContent));
@@ -302,6 +329,8 @@ ok(true, 'invalid invite explained');
 // 9. Mobile layout: no sideways scrolling on the front door and dashboard
 await head2.setViewportSize({ width: 375, height: 800 });
 ok(await head2.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'dashboard fits a phone screen');
+ok(await head2.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(); return getComputedStyle(n).position === 'fixed' && Math.abs(r.bottom - innerHeight) < 2; }), 'on phones the navigation is a bar at the bottom of the screen');
+ok(await head2.evaluate(() => [...document.querySelectorAll('#tabs a')].filter(a => a.offsetParent).every(a => a.getBoundingClientRect().height >= 48 && a.getBoundingClientRect().width >= 48)), 'navigation buttons are large enough to tap');
 
 // 10. Live lessons
 await head2.setViewportSize({ width: 1100, height: 900 });
@@ -338,7 +367,8 @@ ok(true, 'explains when email invitations are not switched on');
 brevo.configured = true;
 await axe(adm, 'admin live lessons');
 
-await head2.reload(); await head2.waitForSelector('#liveBanner:not([hidden])');
+await view(head2, 'home'); await head2.reload(); await head2.waitForSelector('#liveBanner:not([hidden])');
+ok((await text(head2, '#tvMeta')).includes('2 sessions coming up'), 'Home tile counts the coming sessions');
 ok((await text(head2, '#lbTitle')) === 'Talk by Abba Gebre Mariam' && (await text(head2, '#lbWhen')).startsWith('Starting soon'), 'banner shows the next session on every member\'s hub');
 const live = await text(head2, '#liveList');
 ok(live.includes('Advent class') && live.includes('Interactive class · Google Meet') && live.includes('Live talk · YouTube Live') && live.includes('with Abba Gebre Mariam'), 'members see both sessions');
@@ -346,7 +376,7 @@ ok((await head2.getAttribute('#liveList a:has-text("Watch live")', 'href')) === 
 ok((await head2.locator('#liveList a:has-text("Join the class")').count()) === 0 && live.includes('join button appears here 30 minutes before'), 'join link hidden until 30 minutes before');
 ok((await head2.getAttribute('#liveList a:has-text("Add to Google Calendar") >> nth=0', 'href')).startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE') && (await head2.getAttribute('#liveList a:has-text("Add to another calendar") >> nth=0', 'download')) === 'family-hub-live-session.ics', 'calendar buttons');
 ok(live.includes('Church teaching Part 6'), 'session links to its teaching part');
-await axe(head2, 'member live lessons');
+await view(head2, 'live'); await axe(head2, 'member live lessons');
 
 await adm.click('button[aria-label="Edit: Advent class"]'); await adm.fill('#lTitle', 'Advent class: fasting'); await adm.click('#lSave');
 await adm.waitForFunction(() => /Saved changes to "Advent class: fasting"/.test(document.getElementById('laMsg').textContent));
@@ -362,7 +392,7 @@ await adm.fill('#laList input[type=url]', 'https://youtu.be/rec1'); await adm.cl
 await adm.waitForFunction(() => /Recording added to "Lent class" and to teaching Part 6/.test(document.getElementById('laMsg').textContent));
 await head2.reload(); await head2.waitForSelector('#liveList .fh-session'); await head2.click('.fh-past summary'); await head2.waitForSelector('#livePast .fh-session');
 ok((await head2.getAttribute('#livePast a:has-text("Watch the recording")', 'href')) === 'https://youtu.be/rec1', 'recording shown with past sessions');
-await head2.click('[aria-label^="Part 6:"]');
+await view(head2, 'learn'); await head2.click('[aria-label^="Part 6:"]');
 ok((await text(head2, '#lesson')).includes('Recording: Lent class'), 'recording also appears in its teaching part');
 
 ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
