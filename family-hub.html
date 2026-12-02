@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://yfzydixypuronzoeargv.supabase.co; media-src https://yfzydixypuronzoeargv.supabase.co; connect-src 'self' https://yfzydixypuronzoeargv.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>Family Hub | Habesha Hub</title><meta name="description" content="The Habesha Hub Family Hub: a private space for each family. Heads of family invite relatives to keep in touch, share news and prayer requests, and learn the teaching of the Ethiopian Orthodox Tewahedo Church from beginning to end in ten parts.">
-<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261203-howto"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
+<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261203-meet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
 <body class="hh-shell fh">
 <header class="hh-header"><div class="hh-nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a><button class="hh-menu" id="shellMenu" type="button" aria-expanded="false" aria-controls="shellNav">Menu</button><nav id="shellNav" aria-label="Main navigation"><a href="index.html#directory">Directory</a><a href="index.html#states">Explore states</a><a href="family-hub.html" aria-current="page">Family Hub</a><a href="events.html">Events</a><a href="daily-tools.html">Daily Life Tools</a><a href="resume.html">Free Resume Builder</a><a href="saved.html">Saved places</a><a href="contact.html">Contact</a><a class="hh-add-m" href="submission.html">+ Add a listing</a></nav><button type="button" class="lang" data-language-toggle>Switch to አማርኛ</button><a class="hh-add" href="submission.html">Add a listing</a></div></header>
 <main id="main">
@@ -309,7 +309,7 @@
 
    <details><summary>Book a live session (class or talk)</summary>
     <ol>
-     <li><strong>Get the link first.</strong> Interactive class: open meet.google.com, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link. Live talk by a priest or deacon: in YouTube Studio press <em>Create</em>, then <em>Go live</em>, schedule a stream, set it to <em>Unlisted</em> and copy the link. A channel's first live stream can take up to 24 hours to switch on, so do this early.</li>
+     <li><strong>Get the link first.</strong> Interactive class: open <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a>, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link. Live talk by a priest or deacon: in <a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a> press <em>Create</em>, then <em>Go live</em>, schedule a stream, set it to <em>Unlisted</em> and copy the link. A channel's first live stream can take up to 24 hours to switch on, so do this early.</li>
      <li>In <em>Live lessons</em>, type a clear <strong>title</strong>, for example "Advent class: preparing for Genna".</li>
      <li>Choose <strong>Interactive class or training</strong> (Google Meet; free calls end after 60 minutes) or <strong>Live talk</strong> (YouTube Live; recorded automatically).</li>
      <li>Add the <strong>teacher or guest</strong>, for example "Abba Gebre Mariam".</li>
@@ -332,7 +332,7 @@
    <details><summary>Run a live session</summary>
     <ol>
      <li><strong>Before:</strong> choose a host (runs the call) and a helper (watches the chat and raised hands, lets latecomers in).</li>
-     <li><strong>Start:</strong> open the Google Meet or YouTube Studio a few minutes early. In Meet, turn on <em>Take notes for me</em> (Gemini) and recording if your Google plan has them.</li>
+     <li><strong>Start:</strong> open the Google Meet (from the session's <em>Join</em> button or <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a>) or <a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a> a few minutes early. In Meet, turn on <em>Take notes for me</em> (Gemini) and recording if your Google plan has them.</li>
      <li><strong>During:</strong> the helper collects questions; keep the last 10 minutes for them. On YouTube, make the helper a chat moderator.</li>
      <li><strong>After:</strong> add the recording (next task) and, if you like, share a short summary on WhatsApp.</li>
     </ol>
@@ -423,9 +423,10 @@
     </div>
     <div class="fh-row"><label for="lPart">Teaching part (optional)</label><select id="lPart"><option value="">None</option></select></div>
     <div class="fh-row"><label for="lUrl">Google Meet or YouTube link</label><input id="lUrl" type="url" placeholder="https://meet.google.com/... or https://www.youtube.com/live/..."></div>
+    <p class="fh-share fh-getlink"><a class="btn secondary" href="https://meet.google.com/" target="_blank" rel="noopener">Open Google Meet</a><a class="btn secondary" href="https://studio.youtube.com/" target="_blank" rel="noopener">Open YouTube Studio</a><span class="fh-note">Opens in a new tab. Make the link there, copy it, and paste it above.</span></p>
     <details class="fh-help"><summary>How do I get the link?</summary>
-     <p><strong>Google Meet:</strong> open meet.google.com, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link.</p>
-     <p><strong>YouTube Live:</strong> in YouTube Studio press <em>Create</em>, then <em>Go live</em>, and schedule a stream. Set visibility to <em>Unlisted</em> so only people with the link can find it, then copy the link. The first live stream on a channel can take up to 24 hours to switch on, so set it up early.</p>
+     <p><strong>Google Meet:</strong> open <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a>, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link.</p>
+     <p><strong>YouTube Live:</strong> in <a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a> press <em>Create</em>, then <em>Go live</em>, and schedule a stream. Set visibility to <em>Unlisted</em> so only people with the link can find it, then copy the link. The first live stream on a channel can take up to 24 hours to switch on, so set it up early.</p>
     </details>
     <div class="fh-row"><label for="lDesc">Message for families (optional)</label><textarea id="lDesc" rows="3" maxlength="1000" placeholder="e.g. Bring your questions about fasting."></textarea></div>
     <p id="lErr" class="fh-error" role="alert"></p>

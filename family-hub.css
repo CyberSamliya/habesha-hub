@@ -142,3 +142,5 @@ body.fh .fh-howto details:last-child{border-bottom:1px solid var(--line,#e5e8ee)
 body.fh .fh-howto summary{cursor:pointer;font-weight:700;padding:4px 0}
 body.fh .fh-howto ol,body.fh .fh-howto ul{margin:10px 0 6px;padding-left:1.3em}
 body.fh .fh-howto li{margin:6px 0}
+body.fh .fh-getlink{align-items:center;margin:-4px 0 14px}
+body.fh .fh-getlink .fh-note{flex-basis:100%;margin:0}
