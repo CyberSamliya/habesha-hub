@@ -656,7 +656,7 @@
     try { sessions = await api('/rest/v1/live_sessions?select=*&order=starts_at.asc'); }
     catch (e) { sessions = []; $('liveMsg').textContent = 'Could not load live sessions: ' + msgOf(e); }
     renderLive(); renderPart();
-    if (me && me.is_admin) renderLiveAdmin();
+    if (me && me.is_admin) await renderLiveAdmin();
   }
   // Keep "Starts in…" and the join button up to date while the page stays open.
   setInterval(() => { if (!$('hub').hidden && sessions.length) { renderLive(); if (me && me.is_admin) renderLiveAdmin(); } }, 60000);
@@ -690,8 +690,8 @@
         if (!confirm('Everyone was emailed about this session a few minutes ago. Send it again?')) { say('Not sent again.'); return; }
         r = await send(true);
       }
-      say(r.sent ? 'Sent the invitation to ' + r.sent + (r.sent === 1 ? ' person' : ' people') + '.' + (r.failed ? ' ' + r.failed + ' could not be sent.' : '') : (r.message || 'There is no one to invite yet.'));
       await loadSessions();
+      say(r.sent ? 'Sent the invitation to ' + r.sent + (r.sent === 1 ? ' person' : ' people') + '.' + (r.failed ? ' ' + r.failed + ' could not be sent.' : '') : (r.message || 'There is no one to invite yet.'));
     } catch (e) {
       say(e.code === 'not_configured' ? 'Email invitations are not switched on yet: a Brevo API key must be added in Supabase (Edge Functions → Secrets, named BREVO_API_KEY). Use the WhatsApp message meanwhile.'
         : e.code === 'over_limit' ? msgOf(e) : 'Could not send the invitations: ' + msgOf(e));
@@ -722,11 +722,11 @@
         btn('Edit', 'fh-quiet', () => editSession(x));
         btn('Cancel session', 'fh-quiet', async () => {
           if (!confirm('Cancel "' + x.title + '"? Families will see it as cancelled. Let them know on WhatsApp too.')) return;
-          try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: true }); say('Cancelled "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); }
+          try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: true }); await loadSessions(); say('Cancelled "' + x.title + '".'); } catch (e) { say(msgOf(e)); }
         });
       }
       if (x.cancelled) {
-        if (!past) btn('Restore', 'fh-quiet', async () => { try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: false }); say('Restored "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); } });
+        if (!past) btn('Restore', 'fh-quiet', async () => { try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: false }); await loadSessions(); say('Restored "' + x.title + '".'); } catch (e) { say(msgOf(e)); } });
       }
       if (past && !x.cancelled) {
         const id = 'rec' + x.id, row = el('div', 'fh-inline'), lab = el('label', 'fh-sr', 'Recording link for ' + x.title), inp = el('input');
@@ -735,14 +735,14 @@
         save.addEventListener('click', async () => {
           const v = inp.value.trim();
           if (v && !/^https:\/\/\S+$/.test(v)) { say('Paste the recording link. It must start with https://'); inp.focus(); return; }
-          try { await rpc('fh_admin_set_recording', { p_id: x.id, p_url: v }); say(v ? 'Recording added to "' + x.title + '"' + (x.part ? ' and to teaching Part ' + x.part + '.' : '.') : 'Recording removed.'); await loadSessions(); }
+          try { await rpc('fh_admin_set_recording', { p_id: x.id, p_url: v }); await loadSessions(); say(v ? 'Recording added to "' + x.title + '"' + (x.part ? ' and to teaching Part ' + x.part + '.' : '.') : 'Recording removed.'); }
           catch (e) { say(msgOf(e)); }
         });
         row.append(lab, inp, save); li.append(row);
       }
       if (past || x.cancelled) btn('Delete', 'fh-quiet', async () => {
         if (!confirm('Delete "' + x.title + '" for good?' + (x.recording_url ? ' Its recording link disappears too.' : ''))) return;
-        try { await rpc('fh_admin_delete_session', { p_id: x.id }); say('Deleted "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); }
+        try { await rpc('fh_admin_delete_session', { p_id: x.id }); await loadSessions(); say('Deleted "' + x.title + '".'); } catch (e) { say(msgOf(e)); }
       });
       li.append(acts); list.append(li);
     }
@@ -767,8 +767,8 @@
         await rpc('fh_admin_save_session', { p_id: id, p_title: title, p_kind: kind, p_teacher: $('lTeacher').value.trim(), p_description: $('lDesc').value.trim(),
           p_starts_at: start.toISOString(), p_duration_min: Number($('lLen').value), p_part: $('lPart').value ? Number($('lPart').value) : null, p_join_url: url });
         resetLiveForm();
-        $('laMsg').textContent = (id ? 'Saved changes to "' : 'Scheduled "') + title + '". Now invite the families: email them, or share on WhatsApp.';
         await loadSessions();
+        $('laMsg').textContent = (id ? 'Saved changes to "' : 'Scheduled "') + title + '". Now invite the families: email them, or share on WhatsApp.';
       } catch (x) { err(msgOf(x)); }
     });
     $('lCancelEdit').addEventListener('click', resetLiveForm);
