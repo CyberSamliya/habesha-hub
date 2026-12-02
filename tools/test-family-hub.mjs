@@ -16,7 +16,7 @@ import path from 'node:path';
 const REPO = REPO_ROOT, SUPA = 'https://yfzydixypuronzoeargv.supabase.co';
 const db = new PGlite();
 await db.exec(`
-create role anon; create role authenticated;
+create role anon; create role authenticated; create role service_role;
 create schema auth; create schema extensions; create schema app_private;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -35,9 +35,11 @@ create table public.lesson_uploads (id bigint generated always as identity prima
 grant select on public.lesson_uploads to anon, authenticated;
 `);
 await db.exec(readFileSync(REPO + '/supabase/family-hub-phase1.sql', 'utf8'));
+await db.exec('grant usage on schema public to service_role');
+await db.exec(readFileSync(REPO + '/supabase/family-hub-live-sessions.sql', 'utf8'));
 
 // ---------------------------------------------------------------- mock Supabase
-const users = new Map(), tokens = new Map(), mails = [];
+const users = new Map(), tokens = new Map(), mails = [], brevo = { configured: true };
 let lock = Promise.resolve();
 const serial = fn => { const p = lock.then(fn, fn); lock = p.catch(() => {}); return p; };
 async function addUser(email, password, meta, confirmed, admin) {
@@ -95,6 +97,21 @@ async function supabase(route) {
       return json(route, 200, {});
     }
     if (p === '/auth/v1/logout' || p === '/auth/v1/resend') return json(route, 204);
+    if (p === '/functions/v1/fh-invite-session') {
+      // Same checks and replies as supabase/functions/fh-invite-session; "sends" into mails.
+      if (!u) return json(route, 401, { message: 'Please sign in as an admin.' });
+      const m = (await asUser(u, 'select public.fh_me() m')).rows[0].m;
+      if (!m.is_admin) return json(route, 403, { message: 'Only Family Hub admins can invite all families.' });
+      if (!brevo.configured) return json(route, 503, { code: 'not_configured', message: 'Email invitations are not switched on yet.' });
+      const asService = q => serial(async () => { await db.exec('reset role'); await db.exec('set role service_role'); try { return (await db.query(q)).rows; } finally { await db.exec('reset role'); } });
+      const [sess] = (await db.query('select * from public.live_sessions where id = $1', [body.session_id])).rows;
+      if (!sess) return json(route, 404, { message: 'Session not found.' });
+      if (sess.invited_at && Date.now() - new Date(sess.invited_at).getTime() < 600000 && !body.force) return json(route, 409, { code: 'recently_invited', message: 'Everyone was invited a few minutes ago.' });
+      const to = await asService('select * from public.fh_session_recipients()');
+      to.forEach(r => mails.push({ to: r.email, type: 'live', session: sess.id }));
+      await asService('select public.fh_mark_session_invited(' + Number(sess.id) + ', ' + to.length + ')');
+      return json(route, 200, { sent: to.length, failed: 0 });
+    }
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = ident(p.slice(13)), keys = Object.keys(body);
       const meta = (await db.query('select proretset from pg_proc where proname = $1', [fn])).rows[0];
@@ -138,7 +155,7 @@ async function person(name) {
   await ctx.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(name + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_FAILED|status of 40/.test(m.text())) errors.push(name + ' console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_FAILED|status of 40|status of 503/.test(m.text())) errors.push(name + ' console: ' + m.text()); });
   page.on('dialog', d => d.accept());
   return page;
 }
@@ -285,6 +302,68 @@ ok(true, 'invalid invite explained');
 // 9. Mobile layout: no sideways scrolling on the front door and dashboard
 await head2.setViewportSize({ width: 375, height: 800 });
 ok(await head2.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'dashboard fits a phone screen');
+
+// 10. Live lessons
+await head2.setViewportSize({ width: 1100, height: 900 });
+await adm.reload(); await adm.waitForSelector('#liveAdmin');
+await adm.waitForFunction(() => /2 people in 1 approved family/.test(document.getElementById('laReach').textContent));
+ok(true, 'admin sees how many people an invitation reaches');
+await adm.click('#lSave');
+ok((await text(adm, '#lErr')).includes('title'), 'session needs a title');
+const localIn = ms => adm.evaluate(t => { const d = new Date(Date.now() + t), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); }, ms);
+await adm.fill('#lTitle', 'Advent class'); await adm.fill('#lTeacher', 'Biruk Ayele'); await adm.fill('#lStart', await localIn(2 * 86400000));
+await adm.selectOption('#lPart', '6'); await adm.fill('#lUrl', 'https://meet.google.com/abc-defg-hij'); await adm.fill('#lDesc', 'Bring your questions about fasting.');
+await adm.click('#lSave');
+await adm.waitForFunction(() => /Scheduled "Advent class"/.test(document.getElementById('laMsg').textContent));
+ok((await text(adm, '#laList')).includes('Advent class') && (await text(adm, '#laList')).includes('Not emailed yet'), 'admin schedules an interactive class');
+await adm.fill('#lTitle', 'Talk by Abba Gebre Mariam'); await adm.check('input[name="lKind"][value="broadcast"]'); await adm.fill('#lTeacher', 'Abba Gebre Mariam');
+await adm.fill('#lStart', await localIn(10 * 60000)); await adm.selectOption('#lLen', '120'); await adm.fill('#lUrl', 'https://www.youtube.com/live/abc123');
+await adm.click('#lSave');
+await adm.waitForFunction(() => /Scheduled "Talk by Abba/.test(document.getElementById('laMsg').textContent));
+ok(true, 'admin schedules a live talk by a priest');
+const wa = await adm.getAttribute('a[aria-label="Share on WhatsApp: Advent class"]', 'href');
+ok(wa.startsWith('https://wa.me/?text=') && decodeURIComponent(wa).includes('Advent class, with Biruk Ayele') && decodeURIComponent(wa).includes('family-hub.html#live') && !decodeURIComponent(wa).includes('meet.google.com'), 'WhatsApp invitation names the session, links to the hub, keeps the join link private');
+await adm.click('button[aria-label="Email all families: Advent class"]');
+await adm.waitForFunction(() => /Sent the invitation to 2 people/.test(document.getElementById('laMsg').textContent));
+const liveMails = mails.filter(x => x.type === 'live').map(x => x.to).sort().join();
+ok(liveMails === 'biruk@example.com,samra@example.com', 'email invitation goes to every member of every approved family: ' + liveMails);
+ok((await text(adm, '#laList')).includes('Emailed to 2 people'), 'admin sees that it was emailed');
+await adm.click('button[aria-label="Email all families: Advent class"]');
+await adm.waitForFunction(() => /Sent the invitation to 2 people/.test(document.getElementById('laMsg').textContent) && /Emailed to 4 people/.test(document.getElementById('laList').textContent));
+ok(true, 'sending again soon asks first, then sends');
+brevo.configured = false;
+await adm.click('button[aria-label="Email all families: Talk by Abba Gebre Mariam"]');
+await adm.waitForFunction(() => /not switched on yet/.test(document.getElementById('laMsg').textContent));
+ok(true, 'explains when email invitations are not switched on');
+brevo.configured = true;
+await axe(adm, 'admin live lessons');
+
+await head2.reload(); await head2.waitForSelector('#liveBanner:not([hidden])');
+ok((await text(head2, '#lbTitle')) === 'Talk by Abba Gebre Mariam' && (await text(head2, '#lbWhen')).startsWith('Starting soon'), 'banner shows the next session on every member\'s hub');
+const live = await text(head2, '#liveList');
+ok(live.includes('Advent class') && live.includes('Interactive class · Google Meet') && live.includes('Live talk · YouTube Live') && live.includes('with Abba Gebre Mariam'), 'members see both sessions');
+ok((await head2.getAttribute('#liveList a:has-text("Watch live")', 'href')) === 'https://www.youtube.com/live/abc123', 'join button shown for the session starting soon');
+ok((await head2.locator('#liveList a:has-text("Join the class")').count()) === 0 && live.includes('join button appears here 30 minutes before'), 'join link hidden until 30 minutes before');
+ok((await head2.getAttribute('#liveList a:has-text("Add to Google Calendar") >> nth=0', 'href')).startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE') && (await head2.getAttribute('#liveList a:has-text("Add to another calendar") >> nth=0', 'download')) === 'family-hub-live-session.ics', 'calendar buttons');
+ok(live.includes('Church teaching Part 6'), 'session links to its teaching part');
+await axe(head2, 'member live lessons');
+
+await adm.click('button[aria-label="Edit: Advent class"]'); await adm.fill('#lTitle', 'Advent class: fasting'); await adm.click('#lSave');
+await adm.waitForFunction(() => /Saved changes to "Advent class: fasting"/.test(document.getElementById('laMsg').textContent));
+await adm.click('button[aria-label="Cancel session: Talk by Abba Gebre Mariam"]');
+await adm.waitForFunction(() => /Cancelled/.test(document.getElementById('laMsg').textContent));
+await head2.reload(); await head2.waitForSelector('#liveList .fh-session');
+ok((await text(head2, '#liveList')).includes('Advent class: fasting') && (await text(head2, '#liveList')).includes('This session is cancelled.'), 'members see edits and cancellations');
+ok((await text(head2, '#lbTitle')) === 'Advent class: fasting', 'banner moves to the next session that is not cancelled');
+
+await db.query("insert into public.live_sessions (title, kind, teacher, starts_at, duration_min, part, join_url) values ('Lent class', 'class', 'Biruk Ayele', now() - interval '3 days', 60, 6, 'https://meet.google.com/old-old-old')");
+await adm.reload(); await adm.waitForSelector('#laList input[type=url]');
+await adm.fill('#laList input[type=url]', 'https://youtu.be/rec1'); await adm.click('#laList button:has-text("Add recording")');
+await adm.waitForFunction(() => /Recording added to "Lent class" and to teaching Part 6/.test(document.getElementById('laMsg').textContent));
+await head2.reload(); await head2.waitForSelector('#liveList .fh-session'); await head2.click('.fh-past summary'); await head2.waitForSelector('#livePast .fh-session');
+ok((await head2.getAttribute('#livePast a:has-text("Watch the recording")', 'href')) === 'https://youtu.be/rec1', 'recording shown with past sessions');
+await head2.click('[aria-label^="Part 6:"]');
+ok((await text(head2, '#lesson')).includes('Recording: Lent class'), 'recording also appears in its teaching part');
 
 ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 console.log(pass + ' passed, ' + fail + ' failed');

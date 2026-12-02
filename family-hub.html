@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://yfzydixypuronzoeargv.supabase.co; media-src https://yfzydixypuronzoeargv.supabase.co; connect-src 'self' https://yfzydixypuronzoeargv.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>Family Hub | Habesha Hub</title><meta name="description" content="The Habesha Hub Family Hub: a private space for each family. Heads of family invite relatives to keep in touch, share news and prayer requests, and learn the teaching of the Ethiopian Orthodox Tewahedo Church from beginning to end in ten parts.">
-<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261202-families"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
+<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261203-live"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
 <body class="hh-shell fh">
 <header class="hh-header"><div class="hh-nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a><button class="hh-menu" id="shellMenu" type="button" aria-expanded="false" aria-controls="shellNav">Menu</button><nav id="shellNav" aria-label="Main navigation"><a href="index.html#directory">Directory</a><a href="index.html#states">Explore states</a><a href="family-hub.html" aria-current="page">Family Hub</a><a href="events.html">Events</a><a href="daily-tools.html">Daily Life Tools</a><a href="resume.html">Free Resume Builder</a><a href="saved.html">Saved places</a><a href="contact.html">Contact</a><a class="hh-add-m" href="submission.html">+ Add a listing</a></nav><button type="button" class="lang" data-language-toggle>Switch to አማርኛ</button><a class="hh-add" href="submission.html">Add a listing</a></div></header>
 <main id="main">
@@ -142,7 +142,14 @@
 
 <!-- Signed in and in a family (or an admin) -->
 <div id="hub" hidden>
- <div class="wrap"><nav class="fh-tabs" id="tabs" aria-label="Family Hub sections"><a href="#myfamily">My family</a><a href="#dashboard" data-lead>Family dashboard</a><a href="#intro" data-approved>Our families</a><a href="#board" data-approved>Family board</a><a href="#teaching" data-approved>Church teaching</a><a href="#adminArea" data-admin>Admin</a></nav></div>
+ <div class="wrap"><nav class="fh-tabs" id="tabs" aria-label="Family Hub sections"><a href="#myfamily">My family</a><a href="#dashboard" data-lead>Family dashboard</a><a href="#intro" data-approved>Our families</a><a href="#board" data-approved>Family board</a><a href="#live" data-approved>Live lessons</a><a href="#teaching" data-approved>Church teaching</a><a href="#adminArea" data-admin>Admin</a></nav></div>
+
+ <section id="liveBanner" class="fh-live-banner" aria-label="Next live session" hidden><div class="wrap"><div class="fh-card fh-live-next">
+  <p class="eyebrow" id="lbWhen"></p>
+  <p class="fh-live-title" id="lbTitle"></p>
+  <p class="fh-meta" id="lbMeta"></p>
+  <p><a class="btn primary" href="#live">See details and join</a></p>
+ </div></div></section>
 
  <section id="pendingBox" hidden><div class="wrap fh-narrow"><div class="fh-card fh-status-card">
   <h2>Your family is waiting for approval</h2>
@@ -230,6 +237,14 @@
   </div>
  </div></section>
 
+ <section id="live" aria-labelledby="liveH" data-approved><div class="wrap">
+  <h2 id="liveH">Live lessons</h2>
+  <p>Classes and talks for all families, online. <strong>Interactive classes</strong> are on Google Meet, where you can talk and ask questions. <strong>Live talks</strong> by priests, deacons and guest teachers are on YouTube Live, where you watch and ask questions in the chat. Times are shown where you live: <span id="liveTz"></span>.</p>
+  <div id="liveList" class="fh-live-list"></div>
+  <details class="fh-past"><summary>Past sessions and recordings</summary><div id="livePast" class="fh-live-list"></div></details>
+  <p id="liveMsg" class="fh-note" role="status"></p>
+ </div></section>
+
  <section id="teaching" aria-labelledby="teachH" data-approved><div class="wrap">
   <h2 id="teachH">Church teaching: Part 1 to 10</h2>
   <p>The faith of the Ethiopian Orthodox Tewahedo Church from beginning to end, in ten parts for adults and children to learn together. Go in order: read each part, open its lesson materials, talk about the questions, then mark it complete.</p>
@@ -258,6 +273,36 @@
    <form id="mkAdmin" class="fh-inline" novalidate><label for="mkEmail" class="fh-sr">Their email</label><input id="mkEmail" type="email" placeholder="Their email"><button class="btn primary" type="submit">Make admin</button></form>
    <p id="mkMsg" class="fh-note" role="status"></p>
   </div>
+  <div class="fh-card" id="liveAdmin">
+   <h3>Live lessons</h3>
+   <p class="fh-note">Schedule a class or a live talk for all families. Members of approved families see it on the Family Hub, in their own time zone. The join link is shown only to signed-in members.</p>
+   <form id="liveForm" novalidate>
+    <input type="hidden" id="lId">
+    <div class="fh-row"><label for="lTitle">Title</label><input id="lTitle" maxlength="120" placeholder="e.g. Advent class: preparing for Genna"></div>
+    <fieldset class="fh-choice"><legend>What kind of session?</legend>
+     <label><input type="radio" name="lKind" value="class" checked> <span><strong>Interactive class or training</strong> on Google Meet: families talk and ask questions (free calls end after 60 minutes)</span></label>
+     <label><input type="radio" name="lKind" value="broadcast"> <span><strong>Live talk</strong> on YouTube Live, for example by a priest or deacon: families watch and ask in the chat; it is recorded automatically</span></label>
+    </fieldset>
+    <div class="fh-row"><label for="lTeacher">Teacher or guest (optional)</label><input id="lTeacher" maxlength="100" placeholder="e.g. Abba Gebre Mariam"></div>
+    <div class="fh-two">
+     <div class="fh-row"><label for="lStart">Date and time (<span id="lTz"></span>)</label><input id="lStart" type="datetime-local"></div>
+     <div class="fh-row"><label for="lLen">Length</label><select id="lLen"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 minutes</option><option value="120">2 hours</option><option value="180">3 hours</option></select></div>
+    </div>
+    <div class="fh-row"><label for="lPart">Teaching part (optional)</label><select id="lPart"><option value="">None</option></select></div>
+    <div class="fh-row"><label for="lUrl">Google Meet or YouTube link</label><input id="lUrl" type="url" placeholder="https://meet.google.com/... or https://www.youtube.com/live/..."></div>
+    <details class="fh-help"><summary>How do I get the link?</summary>
+     <p><strong>Google Meet:</strong> open meet.google.com, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link.</p>
+     <p><strong>YouTube Live:</strong> in YouTube Studio press <em>Create</em>, then <em>Go live</em>, and schedule a stream. Set visibility to <em>Unlisted</em> so only people with the link can find it, then copy the link. The first live stream on a channel can take up to 24 hours to switch on, so set it up early.</p>
+    </details>
+    <div class="fh-row"><label for="lDesc">Message for families (optional)</label><textarea id="lDesc" rows="3" maxlength="1000" placeholder="e.g. Bring your questions about fasting."></textarea></div>
+    <p id="lErr" class="fh-error" role="alert"></p>
+    <div class="fh-actions"><button class="btn primary" type="submit" id="lSave">Schedule session</button><button class="btn fh-quiet" type="button" id="lCancelEdit" hidden>Stop editing</button></div>
+   </form>
+   <h4>Scheduled sessions</h4>
+   <p id="laReach" class="fh-meta"></p>
+   <ul id="laList" class="fh-mlist"></ul>
+   <p id="laMsg" class="fh-note" role="status"></p>
+  </div>
   <form id="uploadForm" class="fh-card">
    <h3>Upload a lesson</h3>
    <div class="fh-row"><label for="uPart">Add to</label><select id="uPart"></select></div>
@@ -275,8 +320,8 @@
 </div>
 </main>
 <footer><div class="wrap foot"><p>Habesha Hub Family Hub · Every post is reviewed before publication. Place names from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p></div></footer>
-<script src="family-hub-data.js?v=20261202-families" defer></script>
-<script src="family-hub.js?v=20261202-families" defer></script>
+<script src="family-hub-data.js?v=20261203-live" defer></script>
+<script src="family-hub.js?v=20261203-live" defer></script>
 <script src="site-shell.js?v=20261116-shell2" defer></script>
 <script src="quality-i18n.js?v=20261027-resume" defer></script>
 <script src="bilingual.js?v=20261022-quality" defer></script>

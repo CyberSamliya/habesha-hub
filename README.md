@@ -29,6 +29,7 @@ Live site: https://cybersamliya.github.io/habesha-hub/
 | `supabase/family-hub-phase1.sql` | Families, members and invites: tables, access rules and the functions the page calls |
 | `tools/test-family-hub-db.mjs`, `tools/test-family-hub.mjs` | Tests for the Family Hub access rules and every sign-up, invite and admin flow, run against a local copy of the database (PGlite) |
 | `supabase/family-hub-setup.sql` | Database tables, storage bucket and access rules for lesson uploads (Habesha Hub Supabase project) |
+| `supabase/family-hub-live-sessions.sql`, `supabase/functions/fh-invite-session/` | Live lessons: scheduled Google Meet classes and YouTube Live talks for all families, and the Edge Function that emails invitations through Brevo (needs the `BREVO_API_KEY` Edge Function secret) |
 | `data/places/` | Real countries, states or regions and cities used to check each member's location (GeoNames, CC BY 4.0). Rebuild with `tools/build-places.js` |
 | `.github/ISSUE_TEMPLATE/` | Review-queue forms: add business, church, professional, organization, housing, correction, claim |
 | `.github/workflows/validate.yml` | Runs the validator on every push |

@@ -361,7 +361,7 @@
     }[me.status] || '';
     await renderFamily();
     if (leads) renderDashboard();
-    if (approved) { renderIntros(); renderBoard(); renderParts(); loadUploads(); }
+    if (approved) { renderIntros(); renderBoard(); renderParts(); loadUploads(); loadSessions(); }
     if (me.is_admin) loadFamilies();
     const t = location.hash && document.getElementById(location.hash.slice(1));
     if (t && $('hub').contains(t) && !t.hidden) t.scrollIntoView();
@@ -526,7 +526,7 @@
     $('progressText').textContent = done.size + ' of ' + D.parts.length + ' parts complete (' + pct + '%)' + (done.size === D.parts.length && done.size ? '. Congratulations, you finished all ten parts!' : '');
     renderPart();
   }
-  const KIND = { pdf: 'PDF', audio: 'Audio', video: 'Video', image: 'Picture', document: 'Document', link: 'Link' };
+  const KIND = { pdf: 'PDF', audio: 'Audio', video: 'Video', image: 'Picture', document: 'Document', link: 'Link', recording: 'Recording' };
   function material(m) {
     const li = el('li', 'fh-mat');
     const a = el('a', '', m.title); a.href = m.url; a.target = '_blank'; a.rel = 'noopener';
@@ -547,7 +547,9 @@
       const sec = el('section', 'fh-section'), sam = el('span', 'fh-sam', s.am); sam.lang = 'am';
       const h = el('h4', '', s.title + ' '); h.append(sam); sec.append(h, el('p', '', s.text)); a.append(sec);
     }
-    const mats = (p.uploads || []).concat(uploaded.filter(u => u.part === p.part));
+    // Recordings of live sessions linked to this part appear with its materials.
+    const recs = sessions.filter(x => x.part === p.part && x.recording_url && !x.cancelled).map(x => ({ title: 'Recording: ' + x.title, kind: 'recording', url: x.recording_url }));
+    const mats = (p.uploads || []).concat(uploaded.filter(u => u.part === p.part), recs);
     a.append(el('h4', 'fh-mat-h', 'Lesson materials'));
     if (mats.length) { const ul = el('ul', 'fh-mats'); mats.forEach(m => ul.append(material(m))); a.append(ul); }
     else a.append(el('p', 'fh-empty', 'No uploaded materials for this part yet.'));
@@ -571,6 +573,206 @@
     try { uploaded = await api('/rest/v1/lesson_uploads?select=id,part,title,kind,file_path,url,created_at&order=created_at.asc'); renderPart(); }
     catch (e) { uploaded = []; }
   }
+
+  // ---------------------------------------------------------------- live lessons
+  // Interactive classes (Google Meet) and live talks (YouTube Live) for all families.
+  // Members of approved families see them in their own time zone; the join link appears 30
+  // minutes before the start. Admins schedule, invite all families and add recordings.
+  let sessions = [], blobs = [], reach = null;
+  const JOIN_EARLY = 30 * 60000;
+  const tzName = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  const startOf = x => new Date(x.starts_at).getTime(), endOf = x => startOf(x) + x.duration_min * 60000;
+  const whenText = t => new Date(t).toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const lenText = m => m < 60 ? m + ' minutes' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours');
+  const KINDS = { class: 'Interactive class · Google Meet', broadcast: 'Live talk · YouTube Live' };
+  const hubLink = () => location.origin + location.pathname + '#live';
+  function untilText(t) {
+    const ms = t - Date.now(), h = ms / 3600000;
+    if (ms <= 0) return 'Happening now';
+    if (h < 1) return 'Starts in ' + Math.max(1, Math.round(ms / 60000)) + ' minutes';
+    if (h < 24) { const n = Math.round(h); return 'Starts in ' + n + (n === 1 ? ' hour' : ' hours'); }
+    const d = Math.round(h / 24); return 'In ' + d + (d === 1 ? ' day' : ' days');
+  }
+  const stamp = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  function calLinks(x) {
+    const details = (x.teacher ? 'With ' + x.teacher + '. ' : '') + (x.description ? x.description + ' ' : '') + 'Join from the Family Hub: ' + hubLink();
+    const g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(x.title) + '&dates=' + stamp(startOf(x)) + '/' + stamp(endOf(x)) + '&details=' + encodeURIComponent(details);
+    const esc = t => String(t).replace(/[\;,]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Habesha Hub//Family Hub//EN', 'BEGIN:VEVENT', 'UID:fh-live-' + x.id + '@habeshahubusa.com',
+      'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(startOf(x)), 'DTEND:' + stamp(endOf(x)), 'SUMMARY:' + esc(x.title), 'DESCRIPTION:' + esc(details), 'URL:' + hubLink(), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); blobs.push(u);
+    return { g, ics: u };
+  }
+  function partLink(x) {
+    const p = x.part && D.parts.find(y => y.part === x.part); if (!p) return null;
+    const line = el('p', 'fh-meta', 'Goes with '), b = el('button', 'fh-linkbtn', 'Church teaching Part ' + p.part + ': ' + p.title); b.type = 'button';
+    b.addEventListener('click', () => { current = D.parts.indexOf(p); renderParts(); $('teaching').scrollIntoView(); $('lesson').focus({ preventScroll: true }); });
+    line.append(b); return line;
+  }
+  function sessionCard(x, past) {
+    const now = Date.now(), open = now >= startOf(x) - JOIN_EARLY && now < endOf(x);
+    const c = el('article', 'fh-card fh-session' + (x.cancelled ? ' is-cancelled' : '') + (open && !x.cancelled ? ' is-live' : ''));
+    c.append(el('p', 'fh-kind-line', KINDS[x.kind] || ''), el('h3', '', x.title), el('p', 'fh-meta', whenText(startOf(x)) + ' · ' + lenText(x.duration_min) + (x.teacher ? ' · with ' + x.teacher : '')));
+    if (x.cancelled) { c.append(el('p', 'fh-cancelled', 'This session is cancelled.')); return c; }
+    if (!past) c.append(el('p', 'fh-until', now >= startOf(x) ? 'Happening now' : untilText(startOf(x))));
+    if (x.description) c.append(...paras(x.description));
+    const pl = partLink(x); if (pl) c.append(pl);
+    const acts = el('div', 'fh-share');
+    if (past) {
+      if (x.recording_url) { const a = el('a', 'btn primary', 'Watch the recording'); a.href = x.recording_url; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
+      else acts.append(el('span', 'fh-note', 'No recording yet.'));
+    } else {
+      if (open) { const a = el('a', 'btn primary', x.kind === 'broadcast' ? 'Watch live' : 'Join the class'); a.href = x.join_url; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
+      else acts.append(el('span', 'fh-note fh-joinnote', 'The join button appears here 30 minutes before the start.'));
+      const cal = calLinks(x);
+      const g = el('a', 'btn fh-quiet', 'Add to Google Calendar'); g.href = cal.g; g.target = '_blank'; g.rel = 'noopener';
+      const i = el('a', 'btn fh-quiet', 'Add to another calendar'); i.href = cal.ics; i.download = 'family-hub-live-session.ics';
+      acts.append(g, i);
+    }
+    c.append(acts); return c;
+  }
+  function renderLive() {
+    blobs.forEach(u => URL.revokeObjectURL(u)); blobs = [];
+    $('liveTz').textContent = tzName || 'your time zone';
+    const now = Date.now();
+    const up = sessions.filter(x => endOf(x) > now).sort((a, b) => startOf(a) - startOf(b));
+    const past = sessions.filter(x => endOf(x) <= now && !x.cancelled).sort((a, b) => startOf(b) - startOf(a)).slice(0, 20);
+    const list = $('liveList'); list.textContent = '';
+    if (!up.length) list.append(el('p', 'fh-empty', 'No live sessions are scheduled right now. New classes and talks will appear here.'));
+    up.forEach(x => list.append(sessionCard(x, false)));
+    const pl = $('livePast'); pl.textContent = '';
+    if (!past.length) pl.append(el('p', 'fh-empty', 'No past sessions yet.'));
+    past.forEach(x => pl.append(sessionCard(x, true)));
+    const next = up.find(x => !x.cancelled && startOf(x) - now < 14 * 86400000);
+    $('liveBanner').hidden = !next;
+    if (next) {
+      $('lbWhen').textContent = now >= startOf(next) ? 'Live now' : (now >= startOf(next) - JOIN_EARLY ? 'Starting soon · ' : 'Next live session · ') + untilText(startOf(next));
+      $('lbTitle').textContent = next.title;
+      $('lbMeta').textContent = whenText(startOf(next)) + ' · ' + KINDS[next.kind] + (next.teacher ? ' · with ' + next.teacher : '');
+    }
+  }
+  async function loadSessions() {
+    $('liveMsg').textContent = '';
+    try { sessions = await api('/rest/v1/live_sessions?select=*&order=starts_at.asc'); }
+    catch (e) { sessions = []; $('liveMsg').textContent = 'Could not load live sessions: ' + msgOf(e); }
+    renderLive(); renderPart();
+    if (me && me.is_admin) renderLiveAdmin();
+  }
+  // Keep "Starts in…" and the join button up to date while the page stays open.
+  setInterval(() => { if (!$('hub').hidden && sessions.length) { renderLive(); if (me && me.is_admin) renderLiveAdmin(); } }, 60000);
+
+  // Admin: schedule, invite all families, add recordings.
+  const toLocalInput = iso => { const d = new Date(iso), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+  function resetLiveForm() { $('liveForm').reset(); $('lId').value = ''; $('lSave').textContent = 'Schedule session'; $('lCancelEdit').hidden = true; $('lErr').textContent = ''; }
+  function editSession(x) {
+    resetLiveForm();
+    $('lId').value = x.id; $('lTitle').value = x.title; $('lTeacher').value = x.teacher; $('lDesc').value = x.description; $('lUrl').value = x.join_url;
+    document.querySelector('input[name="lKind"][value="' + x.kind + '"]').checked = true;
+    $('lStart').value = toLocalInput(x.starts_at);
+    if (![...$('lLen').options].some(o => o.value === String(x.duration_min))) { const o = el('option', '', lenText(x.duration_min)); o.value = x.duration_min; $('lLen').append(o); }
+    $('lLen').value = String(x.duration_min); $('lPart').value = x.part ? String(x.part) : '';
+    $('lSave').textContent = 'Save changes'; $('lCancelEdit').hidden = false;
+    $('liveForm').scrollIntoView(); $('lTitle').focus({ preventScroll: true });
+  }
+  const inviteText = x => 'Selam! You are invited to a live session on the Habesha Hub Family Hub:\n\n' + x.title + (x.teacher ? ', with ' + x.teacher : '') + '\n'
+    + whenText(startOf(x)) + ' (' + lenText(x.duration_min) + ')\n\nSign in to see the time where you live, add it to your calendar and join:\n' + hubLink();
+  async function emailAll(x) {
+    const n = reach ? reach.people : null;
+    if (!confirm('Email an invitation for "' + x.title + '" to ' + (n != null ? n + (n === 1 ? ' person' : ' people') + ' in every approved family' : 'every member of every approved family') + '?')) return;
+    const say = t => { $('laMsg').textContent = t; };
+    say('Sending invitations…');
+    const send = force => api('/functions/v1/fh-invite-session', { method: 'POST', body: JSON.stringify({ session_id: x.id, force: !!force }) });
+    try {
+      let r;
+      try { r = await send(false); }
+      catch (e) {
+        if (e.code !== 'recently_invited') throw e;
+        if (!confirm('Everyone was emailed about this session a few minutes ago. Send it again?')) { say('Not sent again.'); return; }
+        r = await send(true);
+      }
+      say(r.sent ? 'Sent the invitation to ' + r.sent + (r.sent === 1 ? ' person' : ' people') + '.' + (r.failed ? ' ' + r.failed + ' could not be sent.' : '') : (r.message || 'There is no one to invite yet.'));
+      await loadSessions();
+    } catch (e) {
+      say(e.code === 'not_configured' ? 'Email invitations are not switched on yet: a Brevo API key must be added in Supabase (Edge Functions → Secrets, named BREVO_API_KEY). Use the WhatsApp message meanwhile.'
+        : e.code === 'over_limit' ? msgOf(e) : 'Could not send the invitations: ' + msgOf(e));
+    }
+  }
+  async function renderLiveAdmin() {
+    if (!reach) { try { reach = await rpc('fh_admin_member_count'); } catch (e) { reach = null; } }
+    $('laReach').textContent = reach ? 'Email invitations reach ' + reach.people + (reach.people === 1 ? ' person' : ' people') + ' in ' + reach.families + (reach.families === 1 ? ' approved family.' : ' approved families.') : '';
+    const now = Date.now(), list = $('laList'); list.textContent = '';
+    const up = sessions.filter(x => endOf(x) > now).sort((a, b) => startOf(a) - startOf(b));
+    const recent = sessions.filter(x => endOf(x) <= now && now - endOf(x) < 60 * 86400000).sort((a, b) => startOf(b) - startOf(a));
+    if (!up.length && !recent.length) { list.append(el('li', 'fh-empty', 'Nothing scheduled yet.')); return; }
+    const say = t => { $('laMsg').textContent = t; };
+    for (const x of up.concat(recent)) {
+      const past = endOf(x) <= now, li = el('li', 'fh-mrow');
+      li.append(el('strong', '', x.title + (x.cancelled ? ' · Cancelled' : past ? ' · Finished' : '')),
+        el('span', 'fh-meta', whenText(startOf(x)) + ' · ' + KINDS[x.kind] + (x.teacher ? ' · ' + x.teacher : '')),
+        el('span', 'fh-meta', x.invited_at ? 'Emailed to ' + x.invite_count + (x.invite_count === 1 ? ' person' : ' people') + ' (last on ' + new Date(x.invited_at).toLocaleDateString() + ')' : 'Not emailed yet'));
+      const acts = el('div', 'fh-mact');
+      const btn = (label, cls, fn) => { const b = el('button', 'btn ' + cls, label); b.type = 'button'; b.setAttribute('aria-label', label + ': ' + x.title); b.addEventListener('click', fn); acts.append(b); return b; };
+      if (!past && !x.cancelled) {
+        btn('Email all families', 'primary', () => emailAll(x));
+        const wa = el('a', 'btn primary', 'Share on WhatsApp'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(inviteText(x)); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Share on WhatsApp: ' + x.title); acts.append(wa);
+        btn('Copy invitation', 'fh-quiet', async () => {
+          try { await navigator.clipboard.writeText(inviteText(x)); say('Invitation copied. Paste it into a WhatsApp or Telegram message to the heads of family.'); }
+          catch (e) { say('Could not copy automatically. Here is the invitation:\n' + inviteText(x)); }
+        });
+        btn('Edit', 'fh-quiet', () => editSession(x));
+        btn('Cancel session', 'fh-quiet', async () => {
+          if (!confirm('Cancel "' + x.title + '"? Families will see it as cancelled. Let them know on WhatsApp too.')) return;
+          try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: true }); say('Cancelled "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); }
+        });
+      }
+      if (x.cancelled) {
+        if (!past) btn('Restore', 'fh-quiet', async () => { try { await rpc('fh_admin_cancel_session', { p_id: x.id, p_cancel: false }); say('Restored "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); } });
+      }
+      if (past && !x.cancelled) {
+        const id = 'rec' + x.id, row = el('div', 'fh-inline'), lab = el('label', 'fh-sr', 'Recording link for ' + x.title), inp = el('input');
+        lab.htmlFor = id; inp.id = id; inp.type = 'url'; inp.placeholder = 'Recording link (https://…)'; inp.value = x.recording_url || '';
+        const save = el('button', 'btn primary', x.recording_url ? 'Update recording' : 'Add recording'); save.type = 'button';
+        save.addEventListener('click', async () => {
+          const v = inp.value.trim();
+          if (v && !/^https:\/\/\S+$/.test(v)) { say('Paste the recording link. It must start with https://'); inp.focus(); return; }
+          try { await rpc('fh_admin_set_recording', { p_id: x.id, p_url: v }); say(v ? 'Recording added to "' + x.title + '"' + (x.part ? ' and to teaching Part ' + x.part + '.' : '.') : 'Recording removed.'); await loadSessions(); }
+          catch (e) { say(msgOf(e)); }
+        });
+        row.append(lab, inp, save); li.append(row);
+      }
+      if (past || x.cancelled) btn('Delete', 'fh-quiet', async () => {
+        if (!confirm('Delete "' + x.title + '" for good?' + (x.recording_url ? ' Its recording link disappears too.' : ''))) return;
+        try { await rpc('fh_admin_delete_session', { p_id: x.id }); say('Deleted "' + x.title + '".'); await loadSessions(); } catch (e) { say(msgOf(e)); }
+      });
+      li.append(acts); list.append(li);
+    }
+  }
+  (function setupLiveAdmin() {
+    D.parts.forEach(p => { const o = el('option', '', 'Part ' + p.part + ': ' + p.title); o.value = p.part; $('lPart').append(o); });
+    $('lTz').textContent = tzName ? 'your time, ' + tzName.replace(/_/g, ' ') : 'your time';
+    const err = t => { $('lErr').textContent = t; };
+    $('liveForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = $('lId').value ? Number($('lId').value) : null, title = $('lTitle').value.trim(), kind = document.querySelector('input[name="lKind"]:checked').value;
+      const url = $('lUrl').value.trim(), start = $('lStart').value ? new Date($('lStart').value) : null;
+      if (title.length < 3) { err('Please give the session a title.'); $('lTitle').focus(); return; }
+      if (!start || isNaN(start.getTime())) { err('Please choose the date and time.'); $('lStart').focus(); return; }
+      if (!id && start.getTime() < Date.now() - 3600000) { err('That date and time has already passed.'); $('lStart').focus(); return; }
+      if (!/^https:\/\/\S+$/.test(url)) { err('Paste the Google Meet or YouTube link. It must start with https://'); $('lUrl').focus(); return; }
+      let host = ''; try { host = new URL(url).hostname; } catch (x) { /* checked above */ }
+      const fits = kind === 'class' ? /(^|\.)(meet\.google\.com|zoom\.us)$/.test(host) : /(^|\.)(youtube\.com|youtu\.be)$/.test(host);
+      if (!fits && !confirm(kind === 'class' ? 'This does not look like a Google Meet link. Use it anyway?' : 'This does not look like a YouTube link. Use it anyway?')) return;
+      err('Saving…');
+      try {
+        await rpc('fh_admin_save_session', { p_id: id, p_title: title, p_kind: kind, p_teacher: $('lTeacher').value.trim(), p_description: $('lDesc').value.trim(),
+          p_starts_at: start.toISOString(), p_duration_min: Number($('lLen').value), p_part: $('lPart').value ? Number($('lPart').value) : null, p_join_url: url });
+        resetLiveForm();
+        $('laMsg').textContent = (id ? 'Saved changes to "' : 'Scheduled "') + title + '". Now invite the families: email them, or share on WhatsApp.';
+        await loadSessions();
+      } catch (x) { err(msgOf(x)); }
+    });
+    $('lCancelEdit').addEventListener('click', resetLiveForm);
+  })();
 
   // ---------------------------------------------------------------- admin
   let families = [];

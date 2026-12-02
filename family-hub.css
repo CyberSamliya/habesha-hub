@@ -114,3 +114,24 @@ body.fh .fh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(
 body.fh .fh-quote{border-left:4px solid var(--line,#e5e8ee);padding-left:10px;margin:6px 0;white-space:pre-line;color:var(--ink,#121826)}
 body.fh .fh-status-card{border-left:6px solid var(--gold,#b88a1d)}
 body.fh #fhLoading{padding:24px 0}
+/* Live lessons */
+body.fh .fh-live-banner{padding:16px 0 0}
+body.fh .fh-live-next{border-left:6px solid var(--emerald,#0e7c57);margin:0}
+body.fh .fh-live-next .eyebrow{margin:0}
+body.fh .fh-live-title{font-size:1.25rem;font-weight:800;margin:4px 0}
+body.fh .fh-live-list{display:grid;gap:14px;margin:14px 0}
+body.fh .fh-session h3{margin:2px 0 4px}
+body.fh .fh-session.is-live{border:2px solid var(--emerald,#0e7c57)}
+body.fh .fh-session.is-cancelled{opacity:.75}
+body.fh .fh-kind-line{margin:0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#7a5a10}
+body.fh .fh-until{display:inline-block;background:#e3f3ec;color:#0a5e42;border-radius:999px;padding:4px 12px;font-weight:700;margin:4px 0 8px}
+body.fh .fh-session.is-live .fh-until{background:var(--emerald,#0e7c57);color:#fff}
+body.fh .fh-cancelled{color:#b3261e;font-weight:700}
+body.fh .fh-joinnote{align-self:center}
+body.fh .fh-linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--emerald,#0e7c57);text-decoration:underline;cursor:pointer;text-align:left}
+body.fh .fh-past{margin-top:18px}
+body.fh .fh-past summary,body.fh .fh-help summary{cursor:pointer;font-weight:700}
+body.fh .fh-help{background:var(--soft,#f6f7f9);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+body.fh .fh-help p{margin:8px 0 0}
+body.fh #liveAdmin h4{margin:22px 0 6px}
+body.fh .fh-choice label span{display:block}
