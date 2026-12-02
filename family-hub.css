@@ -136,3 +136,9 @@ body.fh .fh-help p{margin:8px 0 0}
 body.fh #liveAdmin h4{margin:22px 0 6px}
 body.fh .fh-choice label span{display:block}
 body.fh .fh-choice input[type=radio]{width:18px;height:18px;margin:3px 0 0;flex:none}
+/* Admin "How to" guide */
+body.fh .fh-howto details{border-top:1px solid var(--line,#e5e8ee);padding:10px 0}
+body.fh .fh-howto details:last-child{border-bottom:1px solid var(--line,#e5e8ee)}
+body.fh .fh-howto summary{cursor:pointer;font-weight:700;padding:4px 0}
+body.fh .fh-howto ol,body.fh .fh-howto ul{margin:10px 0 6px;padding-left:1.3em}
+body.fh .fh-howto li{margin:6px 0}

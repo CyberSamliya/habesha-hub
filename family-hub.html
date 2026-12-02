@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://yfzydixypuronzoeargv.supabase.co; media-src https://yfzydixypuronzoeargv.supabase.co; connect-src 'self' https://yfzydixypuronzoeargv.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>Family Hub | Habesha Hub</title><meta name="description" content="The Habesha Hub Family Hub: a private space for each family. Heads of family invite relatives to keep in touch, share news and prayer requests, and learn the teaching of the Ethiopian Orthodox Tewahedo Church from beginning to end in ten parts.">
-<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261203-live2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
+<link rel="stylesheet" href="styles.css?v=20261022-quality"><link rel="stylesheet" href="family-hub.css?v=20261203-howto"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="shell.css?v=20261116-shell2"></head>
 <body class="hh-shell fh">
 <header class="hh-header"><div class="hh-nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a><button class="hh-menu" id="shellMenu" type="button" aria-expanded="false" aria-controls="shellNav">Menu</button><nav id="shellNav" aria-label="Main navigation"><a href="index.html#directory">Directory</a><a href="index.html#states">Explore states</a><a href="family-hub.html" aria-current="page">Family Hub</a><a href="events.html">Events</a><a href="daily-tools.html">Daily Life Tools</a><a href="resume.html">Free Resume Builder</a><a href="saved.html">Saved places</a><a href="contact.html">Contact</a><a class="hh-add-m" href="submission.html">+ Add a listing</a></nav><button type="button" class="lang" data-language-toggle>Switch to አማርኛ</button><a class="hh-add" href="submission.html">Add a listing</a></div></header>
 <main id="main">
@@ -142,7 +142,7 @@
 
 <!-- Signed in and in a family (or an admin) -->
 <div id="hub" hidden>
- <div class="wrap"><nav class="fh-tabs" id="tabs" aria-label="Family Hub sections"><a href="#myfamily">My family</a><a href="#dashboard" data-lead>Family dashboard</a><a href="#intro" data-approved>Our families</a><a href="#board" data-approved>Family board</a><a href="#live" data-approved>Live lessons</a><a href="#teaching" data-approved>Church teaching</a><a href="#adminArea" data-admin>Admin</a></nav></div>
+ <div class="wrap"><nav class="fh-tabs" id="tabs" aria-label="Family Hub sections"><a href="#myfamily">My family</a><a href="#dashboard" data-lead>Family dashboard</a><a href="#intro" data-approved>Our families</a><a href="#board" data-approved>Family board</a><a href="#live" data-approved>Live lessons</a><a href="#teaching" data-approved>Church teaching</a><a href="#adminArea" data-admin>Admin</a><a href="#howto" data-admin>How to</a></nav></div>
 
  <section id="liveBanner" class="fh-live-banner" aria-label="Next live session" hidden><div class="wrap"><div class="fh-card fh-live-next">
   <p class="eyebrow" id="lbWhen"></p>
@@ -257,6 +257,139 @@
  <section id="adminArea" aria-labelledby="adminH" data-admin hidden><div class="wrap">
   <h2 id="adminH">Admin</h2>
   <p id="adminStatus" class="fh-note" role="status"></p>
+  <div class="fh-card fh-howto" id="howto">
+   <h3>How to: Admin guide</h3>
+   <p class="fh-note">Everything an admin can do in the Family Hub, step by step. Tap a task to open it. Biruk is the owner of the Family Hub; Biruk and Samra are admins.</p>
+
+   <details><summary>Start here: your first time as an admin</summary>
+    <ol>
+     <li><strong>Sign in:</strong> open habeshahubusa.com/family-hub.html, press <em>Sign in</em> and use your email and password. Forgot it? Type your email and press <em>Forgot password?</em>; open the email and choose a new password.</li>
+     <li><strong>Find the Admin area:</strong> press <em>Admin</em> in the row of section buttons at the top, or scroll to the bottom. Only admins see it.</li>
+     <li><strong>Check new families first:</strong> the <em>Families</em> list opens on <em>Waiting for approval</em> whenever a family is waiting.</li>
+     <li><strong>Look at what is scheduled:</strong> <em>Live lessons</em> shows upcoming classes and talks.</li>
+     <li><strong>Sign out on shared computers:</strong> press <em>Sign out</em> under <em>My family</em>.</li>
+    </ol>
+   </details>
+
+   <details><summary>Approve or decline a new family</summary>
+    <ol>
+     <li>In <em>Families</em>, choose <em>Show: Waiting for approval</em>.</li>
+     <li>Check each family: the family name, city and country, the head's name and email, and their introduction if they wrote one. If you are unsure who they are, email the head (tap their email address) before deciding.</li>
+     <li>Press <strong>Approve</strong>. The family can now invite relatives and sees the whole hub.</li>
+     <li>Or press <strong>Decline</strong> if the family is not genuine or breaks the family guidelines. The head sees a message asking them to contact info@habeshahubusa.com and can register again.</li>
+    </ol>
+    <p class="fh-note">Use the search box to find a family by name, head, email, city or country. The line at the top counts families and shows which countries approved families live in.</p>
+   </details>
+
+   <details><summary>Pause a family, or approve it again</summary>
+    <ol>
+     <li>Find the family (<em>Show: Approved</em>, or search).</li>
+     <li>Press <strong>Pause</strong> and confirm. Its members lose access to the hub (teaching, live lessons, other families) until you approve it again.</li>
+     <li>To give access back, choose <em>Show: Paused</em> and press <strong>Approve again</strong>.</li>
+    </ol>
+   </details>
+
+   <details><summary>Change a family's head</summary>
+    <p>Use this when a head leaves, passes away or can no longer manage the family. (A head can also hand over the role themselves in their Family dashboard.)</p>
+    <ol>
+     <li>Find the family and press <strong>Change head</strong>.</li>
+     <li>Choose an adult member of that family from the list.</li>
+     <li>Press <strong>Make head</strong>. The old head stays in the family as a member.</li>
+    </ol>
+   </details>
+
+   <details><summary>Make someone an admin</summary>
+    <ol>
+     <li>Ask the person to sign up first: they join a family with an invite, or start their own family. They must use the email you will type below.</li>
+     <li>In <em>Make someone an admin</em>, type their email and press <strong>Make admin</strong>, then confirm.</li>
+     <li>They sign out and back in to see the Admin area.</li>
+    </ol>
+    <p class="fh-note">Admins can approve families, schedule live lessons, email all families and upload lessons, so only give this to people you fully trust, such as a priest or Sunday school teacher. If the page says no account uses that email, they have not signed up yet. To remove someone's admin rights, ask Samra: it is done in the Supabase dashboard (their profile's role back to member), not on this page.</p>
+   </details>
+
+   <details><summary>Book a live session (class or talk)</summary>
+    <ol>
+     <li><strong>Get the link first.</strong> Interactive class: open meet.google.com, press <em>New meeting</em>, then <em>Create a meeting for later</em>, and copy the link. Live talk by a priest or deacon: in YouTube Studio press <em>Create</em>, then <em>Go live</em>, schedule a stream, set it to <em>Unlisted</em> and copy the link. A channel's first live stream can take up to 24 hours to switch on, so do this early.</li>
+     <li>In <em>Live lessons</em>, type a clear <strong>title</strong>, for example "Advent class: preparing for Genna".</li>
+     <li>Choose <strong>Interactive class or training</strong> (Google Meet; free calls end after 60 minutes) or <strong>Live talk</strong> (YouTube Live; recorded automatically).</li>
+     <li>Add the <strong>teacher or guest</strong>, for example "Abba Gebre Mariam".</li>
+     <li>Choose the <strong>date and time in your own time zone</strong> and the <strong>length</strong>. Families everywhere see it in their own time.</li>
+     <li>Optionally choose the <strong>teaching part</strong> it goes with, and write a short <strong>message for families</strong>.</li>
+     <li>Paste the <strong>link</strong> and press <strong>Schedule session</strong>.</li>
+    </ol>
+    <p class="fh-note">Families see it right away in the <em>Live lessons</em> tab, and the next session appears as a banner at the top of everyone's Family Hub. The join button appears 30 minutes before the start, and only for signed-in members.</p>
+   </details>
+
+   <details><summary>Invite all families to a live session</summary>
+    <p>Do both, so nobody misses it:</p>
+    <ol>
+     <li><strong>Email:</strong> under <em>Scheduled sessions</em>, press <strong>Email all families</strong> and confirm. Every member of every approved family gets an email with the time (US Eastern, Ethiopia and Eritrea, Central Europe) and a link to the Family Hub; the join link stays private on the hub. If you press it twice within 10 minutes, it asks before sending again.</li>
+     <li><strong>WhatsApp:</strong> press <strong>Share on WhatsApp</strong> and send the ready-made message to the heads of family (or your family group), or press <strong>Copy invitation</strong> and paste it into Telegram or a text.</li>
+    </ol>
+    <p class="fh-note">The free email plan sends up to 300 emails a day. If the page says email invitations are not switched on, the Brevo API key is missing in Supabase (Edge Functions, Secrets, BREVO_API_KEY): ask Samra, and use WhatsApp meanwhile.</p>
+   </details>
+
+   <details><summary>Run a live session</summary>
+    <ol>
+     <li><strong>Before:</strong> choose a host (runs the call) and a helper (watches the chat and raised hands, lets latecomers in).</li>
+     <li><strong>Start:</strong> open the Google Meet or YouTube Studio a few minutes early. In Meet, turn on <em>Take notes for me</em> (Gemini) and recording if your Google plan has them.</li>
+     <li><strong>During:</strong> the helper collects questions; keep the last 10 minutes for them. On YouTube, make the helper a chat moderator.</li>
+     <li><strong>After:</strong> add the recording (next task) and, if you like, share a short summary on WhatsApp.</li>
+    </ol>
+   </details>
+
+   <details><summary>Edit, cancel, restore or delete a session</summary>
+    <ul>
+     <li><strong>Edit:</strong> press <em>Edit</em>, change the details in the form above, then <em>Save changes</em>. Press <em>Stop editing</em> to leave without saving.</li>
+     <li><strong>Cancel:</strong> press <em>Cancel session</em>. Families see it as cancelled; tell them on WhatsApp too.</li>
+     <li><strong>Restore:</strong> press <em>Restore</em> on a cancelled session that has not happened yet.</li>
+     <li><strong>Delete:</strong> available on cancelled or finished sessions. It removes the session and its recording link for good.</li>
+    </ul>
+   </details>
+
+   <details><summary>Add a recording after a session</summary>
+    <ol>
+     <li>After the session ends, it shows as <em>Finished</em> under <em>Scheduled sessions</em> for 60 days.</li>
+     <li>Paste the recording link (for example the YouTube video, or a Google Drive link shared with "anyone with the link") and press <strong>Add recording</strong>.</li>
+     <li>Families find it under <em>Past sessions and recordings</em>, and inside the teaching part you chose.</li>
+    </ol>
+   </details>
+
+   <details><summary>Upload a lesson (file or link)</summary>
+    <ol>
+     <li>In <em>Upload a lesson</em>, choose the teaching part (Part 1 to 10).</li>
+     <li>Type a clear lesson title.</li>
+     <li>Choose <strong>A file</strong> (PDF, audio, video, picture, Word or PowerPoint, up to 50 MB) and pick it, or choose <strong>A link</strong> and paste it (for example a YouTube video).</li>
+     <li>Press <strong>Upload lesson</strong>. It appears in that part's <em>Lesson materials</em> right away.</li>
+    </ol>
+    <p class="fh-note">Videos longer than a few minutes are usually bigger than 50 MB: upload them to YouTube as <em>Unlisted</em> and add the link instead. It also loads faster for families on slow connections.</p>
+   </details>
+
+   <details><summary>Remove a lesson</summary>
+    <ol>
+     <li>Open <em>Church teaching</em> and choose the part.</li>
+     <li>Under <em>Lesson materials</em>, press <strong>Remove</strong> next to the lesson (only admins see this button) and confirm.</li>
+    </ol>
+   </details>
+
+   <details><summary>Your own family (if you are a head or co-head)</summary>
+    <ul>
+     <li><strong>Invite relatives:</strong> in <em>Family dashboard</em>, share your invite link on WhatsApp, Telegram or by text. It works for 7 days; press <em>Make a new link</em> for a fresh one (the old one stops working).</li>
+     <li><strong>Add a child:</strong> first name only.</li>
+     <li><strong>Family introduction:</strong> write it once; it shows in <em>Our families</em>.</li>
+     <li><strong>Co-head and handing over:</strong> the head can choose a co-head or hand the head role to another adult.</li>
+     <li><strong>Remove someone</strong> who should not be in your family: press <em>Remove</em> next to their name in <em>My family</em>.</li>
+    </ul>
+   </details>
+
+   <details><summary>Family board posts and help</summary>
+    <ul>
+     <li><strong>Family board:</strong> members send news and prayer requests by email to info@habeshahubusa.com. Posting them on the board is not yet a button in the Admin area; ask Samra to publish them for now.</li>
+     <li><strong>Privacy:</strong> never share invite links, members' emails or children's names outside the family. Do not paste members' details into AI tools.</li>
+     <li><strong>Something not working?</strong> Note what you pressed and the message on the screen, take a screenshot, and send it to Samra.</li>
+    </ul>
+   </details>
+  </div>
   <div class="fh-card">
    <h3>Families</h3>
    <p id="famStats" class="fh-meta"></p>
