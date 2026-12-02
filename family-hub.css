@@ -9,7 +9,7 @@ body.fh .fh-card h2,body.fh .fh-card h3{margin-top:0}
 body.fh .fh-row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 body.fh .fh-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 body.fh label{font-weight:600}
-body.fh input:not([type=checkbox]),body.fh textarea,body.fh select{font:inherit;padding:10px 12px;border:1px solid #9aa3b2;border-radius:10px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink,#121826)}
+body.fh input:not([type=checkbox]):not([type=radio]),body.fh textarea,body.fh select{font:inherit;padding:10px 12px;border:1px solid #9aa3b2;border-radius:10px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink,#121826)}
 body.fh input:focus,body.fh textarea:focus,body.fh select:focus{outline:3px solid #e9b949;outline-offset:1px}
 body.fh .fh-check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px}
 body.fh .fh-check input{width:20px;height:20px;margin-top:3px;flex:none}
@@ -135,3 +135,4 @@ body.fh .fh-help{background:var(--soft,#f6f7f9);border-radius:10px;padding:10px 
 body.fh .fh-help p{margin:8px 0 0}
 body.fh #liveAdmin h4{margin:22px 0 6px}
 body.fh .fh-choice label span{display:block}
+body.fh .fh-choice input[type=radio]{width:18px;height:18px;margin:3px 0 0;flex:none}
