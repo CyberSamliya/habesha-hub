@@ -96,6 +96,20 @@ async function supabase(route) {
       if (x) { const s = sessionFor(x); mails.push({ to: body.email, type: 'recovery', link: url.searchParams.get('redirect_to') + '#access_token=' + s.access_token + '&refresh_token=' + s.refresh_token + '&expires_at=' + s.expires_at + '&type=recovery' }); }
       return json(route, 200, {});
     }
+    // Email code sign-in (signInWithOtp with create_user: false, then verify).
+    if (p === '/auth/v1/otp') {
+      const x = users.get(body.email);
+      if (!x || body.create_user !== false) return json(route, 422, { error_code: 'otp_disabled', msg: 'Signups not allowed for otp' });
+      const code = String(Math.floor(100000 + Math.random() * 900000)); x.otp = code;
+      mails.push({ to: body.email, type: 'otp', code });
+      return json(route, 200, {});
+    }
+    if (p === '/auth/v1/verify') {
+      const x = users.get(body.email);
+      if (!x || body.type !== 'email' || !x.otp || x.otp !== body.token) return json(route, 403, { error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+      x.otp = null; x.confirmed = true;
+      return json(route, 200, sessionFor(x));
+    }
     if (p === '/auth/v1/logout' || p === '/auth/v1/resend') return json(route, 204);
     if (p === '/functions/v1/fh-invite-session') {
       // Same checks and replies as supabase/functions/fh-invite-session; "sends" into mails.
@@ -155,7 +169,7 @@ async function person(name) {
   await ctx.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(name + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_FAILED|status of 40|status of 503/.test(m.text())) errors.push(name + ' console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_FAILED|status of 40|status of 422|status of 503/.test(m.text())) errors.push(name + ' console: ' + m.text()); });
   page.on('dialog', d => d.accept());
   return page;
 }
@@ -319,6 +333,54 @@ await rel.waitForSelector('#stepReset:not([hidden])');
 await rel.fill('#rPass', 'newpassword1'); await rel.fill('#rPass2', 'newpassword1'); await rel.click('#stepReset button');
 await rel.waitForSelector('#hub:not([hidden])');
 ok((await text(rel, '#fhWelcome')).includes('new password is saved'), 'password reset works');
+
+// 7b. Sign in with a code from an email
+const coder = await person('code');
+await coder.goto(SITE); await coder.click('[data-go="signin"]');
+await coder.click('#codeBtn');
+ok((await text(coder, '#siErr')).includes('type your email'), 'code sign-in asks for the email first');
+await coder.fill('#siEmail', 'nobody@example.com'); await coder.click('#codeBtn');
+await coder.waitForFunction(() => /No account uses this email/.test(document.getElementById('siErr').textContent));
+ok(true, 'code sign-in explains when there is no account');
+await coder.fill('#siEmail', 'dup@example.com'); await coder.click('#codeBtn');
+await coder.waitForSelector('#stepCode:not([hidden])');
+ok((await text(coder, '#codeTo')) === 'dup@example.com' && (await coder.evaluate(() => document.activeElement.id)) === 'codeIn', 'code step shows the email and is ready to type');
+await axe(coder, 'sign in with a code');
+await coder.fill('#codeIn', '000000'); await coder.click('#stepCode button[type=submit]');
+await coder.waitForFunction(() => /did not work/.test(document.getElementById('codeErr').textContent));
+ok(true, 'a wrong code is explained');
+await coder.click('#codeResend'); await coder.waitForFunction(() => /on its way/.test(document.getElementById('codeErr').textContent));
+const otp = mails.filter(m => m.to === 'dup@example.com' && m.type === 'otp').pop().code;
+await coder.fill('#codeIn', otp.slice(0, 3) + ' ' + otp.slice(3)); await coder.click('#stepCode button[type=submit]');
+await coder.waitForSelector('#stepNoFamily:not([hidden])');
+ok(true, 'the newest code signs in (spaces in the code are fine)');
+
+// 7c. Larger text and Amharic
+await coder.click('#textSize');
+ok(await coder.evaluate(() => document.documentElement.classList.contains('fh-big')) && (await coder.getAttribute('#textSize', 'aria-pressed')) === 'true', 'Larger text makes the text bigger');
+await coder.reload(); await coder.waitForSelector('#stepNoFamily:not([hidden]), #door:not([hidden])');
+ok(await coder.evaluate(() => document.documentElement.classList.contains('fh-big')) && (await text(coder, '#textSize')).includes('Normal text'), 'Larger text is remembered on the device');
+await axe(coder, 'larger text');
+await coder.click('#textSize');
+ok(!(await coder.evaluate(() => document.documentElement.classList.contains('fh-big'))), 'Normal text switches back');
+await head2.setViewportSize({ width: 390, height: 844 });
+await head2.click('#textSize'); await view(head2, 'home');
+ok(await head2.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#tabs a')].filter(a => a.offsetParent).every(a => { const l = a.querySelector('.fh-nav-t'); return l.scrollWidth <= l.clientWidth + 1; })), 'larger text still fits a phone, navigation included');
+await head2.click('#textSize'); await head2.setViewportSize({ width: 1100, height: 900 });
+await adm.setViewportSize({ width: 360, height: 800 });
+ok(await adm.evaluate(() => [...document.querySelectorAll('#tabs a')].filter(a => a.offsetParent).length === 6 && [...document.querySelectorAll('#tabs a')].filter(a => a.offsetParent).every(a => { const l = a.querySelector('.fh-nav-t'); return l.scrollWidth <= l.clientWidth + 1; })), 'admin phone navigation: all six labels fit');
+await adm.setViewportSize({ width: 1100, height: 900 });
+await head2.click('[data-language-toggle]');
+await head2.waitForFunction(() => document.querySelector('#tabs a[data-view="home"] .fh-nav-t').textContent === 'ዋና ገጽ');
+ok((await text(head2, '#fhWelcome')).startsWith('ሰላም፣ Samra!') && (await text(head2, '#tfTitle')) === 'Ayele ቤተሰብ' && (await text(head2, '#tlTitle')).startsWith('ክፍል 1ን ይጀምሩ'), 'Amharic: navigation, welcome and Home');
+await head2.click('[data-language-toggle]');
+await head2.waitForFunction(() => document.querySelector('#tabs a[data-view="home"] .fh-nav-t').textContent === 'Home');
+await head2.waitForFunction(() => document.getElementById('tfTitle').textContent === 'The Ayele family'); ok(true, 'switching back to English restores the Home text');
+await coder.click('[data-language-toggle]'); await coder.click('#signOut').catch(() => {});
+await coder.evaluate(() => localStorage.removeItem('hh-fh-session')); await coder.reload(); await coder.waitForSelector('#door:not([hidden])');
+await coder.click('[data-go="signin"]');
+ok((await text(coder, '#codeBtn')) === 'የመግቢያ ኮድ በኢሜይል ላኩልኝ' && (await text(coder, '#flowH')) === 'ይግቡ', 'Amharic: sign-in screen');
+await coder.click('[data-language-toggle]');
 
 // 8. Bad invite
 const bad = await person('bad');
