@@ -26,7 +26,7 @@ const fmt = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return 'Not yet che
 function header(here, up) {
   return '<header class="hh-header"><div class="hh-nav"><a class="brand" href="' + up + 'index.html"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a>' +
     '<button class="hh-menu" id="shellMenu" type="button" aria-expanded="false" aria-controls="shellNav">Menu</button>' +
-    '<nav id="shellNav" aria-label="Main navigation">' + NAV.map(([h, t]) => '<a href="' + up + h + '"' + (h === here ? ' aria-current="page"' : '') + '>' + t + '</a>').join('') +
+    '<nav id="shellNav" aria-label="Main navigation">' + (here === 'embassy.html' ? [...NAV, ['embassy.html', 'Ethiopian Embassy']] : NAV).map(([h, t]) => '<a href="' + up + h + '"' + (h === here ? ' aria-current="page"' : '') + '>' + t + '</a>').join('') +
     '<a class="hh-add-m" href="' + up + 'submission.html">+ Add a listing</a></nav>' +
     '<button type="button" class="lang" data-language-toggle>Switch to አማርኛ</button>' +
     '<a class="hh-add" href="' + up + 'submission.html">Add a listing</a></div></header>';

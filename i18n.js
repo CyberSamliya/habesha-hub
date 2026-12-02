@@ -2,6 +2,7 @@
 window.HH_I18N={
  skip:{en:"Skip to main content",am:"ወደ ዋና ይዘት ዝለል"},
  menu_btn:{en:"Menu",am:"ምናሌ"},
+ nav_embassy:{en:"Ethiopian Embassy",am:"የኢትዮጵያ ኤምባሲ"},
  nav_directory:{en:"Directory",am:"ማውጫ"},
  nav_states:{en:"Explore States",am:"ግዛቶችን ያስሱ"},
  nav_resources:{en:"Resources",am:"መረጃዎች"},
