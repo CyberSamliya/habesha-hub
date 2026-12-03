@@ -837,6 +837,67 @@
    "group": "beverage",
    "allergens": [],
    "plant": true
+  },
+  {
+   "key": "barley-hulled",
+   "dataset": "sr",
+   "fdcId": 170283,
+   "expect": "Barley, hulled",
+   "name": "Barley grain, hulled",
+   "am": "ገብስ (ቆሎ)",
+   "group": "grain",
+   "allergens": [
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "peanuts-roasted",
+   "dataset": "sr",
+   "fdcId": 173806,
+   "expect": "Peanuts, all types, dry-roasted, without salt",
+   "name": "Peanuts, dry-roasted, no salt",
+   "am": "ኦቾሎኒ",
+   "group": "protein",
+   "allergens": [
+    "peanut"
+   ],
+   "plant": true
+  },
+  {
+   "key": "sesame-seeds",
+   "dataset": "sr",
+   "fdcId": 170150,
+   "expect": "Seeds, sesame seeds, whole, dried",
+   "name": "Sesame seeds",
+   "am": "ሰሊጥ",
+   "group": "seed",
+   "allergens": [
+    "sesame"
+   ],
+   "plant": true
+  },
+  {
+   "key": "turmeric",
+   "dataset": "sr",
+   "fdcId": 172231,
+   "expect": "Spices, turmeric, ground",
+   "name": "Turmeric, ground",
+   "am": "እርድ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "fenugreek",
+   "dataset": "sr",
+   "fdcId": 171324,
+   "expect": "Spices, fenugreek seed",
+   "name": "Fenugreek seed",
+   "am": "አብሽ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true
   }
  ]
 }
