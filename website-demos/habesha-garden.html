@@ -6,171 +6,213 @@
 <meta name="robots" content="noindex,follow">
 <title>The Habesha Garden website concept | Habesha Hub</title>
 <meta name="description" content="A website concept by Habesha Hub for The Habesha Garden, an Ethiopian restaurant in Columbus, Ohio. Not the restaurant's official site.">
-<meta name="theme-color" content="#24402e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2324402e'/%3E%3Cpath d='M16 26V13M16 17c-4 0-6-3-6-7 4 0 6 3 6 7Zm0-2c3 0 5-2.5 5-6-3 0-5 2.5-5 6Z' fill='%23e8ae2f'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d3326">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231d3326'/%3E%3Cpath d='M16 26V13M16 17c-4 0-6-3-6-7 4 0 6 3 6 7Zm0-2c3 0 5-2.5 5-6-3 0-5 2.5-5 6Z' fill='%23c9a35a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Young+Serif&family=Noto+Serif+Ethiopic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="habesha-garden-img/tibs-1160.webp" imagesrcset="habesha-garden-img/tibs-640.webp 640w, habesha-garden-img/tibs-1160.webp 1160w" imagesizes="(max-width: 860px) 100vw, 55vw" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=Noto+Serif+Ethiopic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="habesha-garden-img/feast-560.webp" fetchpriority="high">
 <style>
 :root{
-  --leaf:#24402e;      /* garden green */
-  --leaf-2:#35603f;
-  --sprout:#dfe9d6;    /* pale leaf */
-  --mint:#f2f5ee;      /* page */
-  --teff:#2b2219;      /* text, injera brown-black */
-  --teff-2:#5d5246;
-  --turmeric:#e8ae2f;
-  --pepper:#a3261c;
-  --line:#c9d3bf;
-  --serif:"Young Serif",Georgia,serif;
-  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --forest:#1d3326;
+  --forest-2:#27412f;
+  --cream:#f3ead8;
+  --paper:#faf6ee;
+  --gold:#c9a35a;
+  --copper:#a24f2c;
+  --copper-2:#8a4124;
+  --ink:#1f1d19;
+  --ink-2:#5a554b;
+  --line:#e2d8c4;
+  --serif:"Cormorant Garamond","Cormorant",Georgia,serif;
+  --sans:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ethi:"Noto Serif Ethiopic","Nyala","Abyssinica SIL",serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--mint);color:var(--teff);font:400 1.0625rem/1.6 var(--sans)}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--sans)}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--turmeric);outline-offset:3px;border-radius:4px}
-.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:50}
-.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [lang="am"]{font-family:var(--ethi)}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:60}
+.skip:focus{left:8px}
+.caption-ill{font-size:.78rem;letter-spacing:.02em}
 
-/* concept notice */
-.concept{background:var(--teff);color:#f4efe6;font-size:.875rem}
-.concept .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:space-between;padding-block:9px}
-.concept a{color:#f7d27c}
+.concept{background:#111a14;color:#d9d3c4;font-size:.85rem}
+.concept .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:space-between;padding-block:8px}
+.concept a{color:var(--gold)}
 
-/* header */
-.top{position:sticky;top:0;z-index:20;background:rgba(242,245,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
-.mark{font:400 1.35rem/1 var(--serif);text-decoration:none;color:var(--leaf);display:flex;align-items:center;gap:10px}
-.mark svg{flex:none}
-.top nav{margin-left:auto;display:flex;gap:22px}
-.top nav a{text-decoration:none;font-weight:600;font-size:.95rem}
-.top nav a:hover{color:var(--leaf-2);text-decoration:underline;text-underline-offset:5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--leaf);font-size:1rem;cursor:pointer;background:transparent;color:var(--leaf);font-family:var(--sans)}
-.btn.solid{background:var(--leaf);color:#fff}
-.btn.solid:hover{background:var(--leaf-2);border-color:var(--leaf-2)}
-.btn.gold{background:var(--turmeric);border-color:var(--turmeric);color:var(--teff)}
-.top .btn{min-height:42px;padding:0 16px}
+.top{position:sticky;top:0;z-index:30;background:var(--forest);color:var(--cream);border-bottom:1px solid rgba(243,234,216,.18)}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:78px;gap:16px}
+.top nav{display:flex;gap:34px;font-size:.92rem;letter-spacing:.14em;text-transform:uppercase}
+.top nav a{text-decoration:none;color:var(--cream)}
+.top nav a.gold{color:var(--gold)}
+.top nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:6px}
+.top nav.r{justify-content:flex-end}
+.logo{text-align:center;text-decoration:none;font-family:var(--serif);font-weight:600;line-height:.92;color:var(--cream)}
+.logo small{display:block;font-size:.72rem;letter-spacing:.2em}
+.logo span{display:block;font-size:1.6rem;letter-spacing:.06em}
+.top .call-m{display:none}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(28px,5vw,64px)}
-.hero h1{font:400 clamp(2.9rem,7.4vw,5.6rem)/.98 var(--serif);letter-spacing:-.02em;margin:0 0 20px;color:var(--leaf)}
-.hero .lede{font-size:clamp(1.1rem,1.7vw,1.3rem);max-width:34ch;margin:0 0 26px;color:var(--teff)}
-.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
-.facts{margin:28px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.98rem}
-.facts dt{font-weight:700;color:var(--teff-2)}
-.facts dd{margin:0}
-.photo{margin:0;position:relative}
-.photo img{width:100%;aspect-ratio:1160/780;object-fit:cover;border-radius:220px 220px 18px 18px}
-.photo figcaption{font-size:.85rem;color:var(--teff-2);margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;font:500 .95rem var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--cream);color:var(--cream);background:transparent;cursor:pointer}
+.btn:hover{background:rgba(243,234,216,.08)}
+.btn.copper{background:var(--copper);border-color:var(--copper);color:#fff7ec}
+.btn.copper:hover{background:var(--copper-2);border-color:var(--copper-2)}
+.btn.dark{border-color:var(--forest);color:var(--forest)}
+.btn.dark:hover{background:var(--forest);color:var(--cream)}
 
-/* menu */
-.menu{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:clamp(40px,6vw,80px)}
-.menu-head{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:end;margin-bottom:22px}
-h2{font:400 clamp(2.2rem,5vw,3.6rem)/1.02 var(--serif);margin:0 0 12px;color:var(--leaf);letter-spacing:-.015em}
-.menu-head p{margin:0;max-width:56ch;color:var(--teff-2)}
-.tools{position:sticky;top:64px;z-index:10;background:#fff;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 1fr;background:var(--forest);color:var(--cream);min-height:min(760px,calc(100svh - 110px))}
+.hero-text{display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,7vw,96px) clamp(20px,6vw,96px)}
+.hero h1{font:500 clamp(3rem,6.2vw,5.6rem)/.92 var(--serif);text-transform:uppercase;letter-spacing:.01em;margin:0 0 22px;color:#f7f0e1}
+.hero .subtitle{font:500 clamp(1.5rem,2.6vw,2.2rem)/1.2 var(--serif);color:#e5d6b4;margin:0 0 14px}
+.hero .lede{max-width:40ch;color:#cfc8b6;margin:0 0 34px;font-size:1.05rem}
+.hero .acts{display:flex;flex-wrap:wrap;gap:14px}
+.hero .where{margin:34px 0 0;padding-top:20px;border-top:1px solid rgba(243,234,216,.2);font-size:.95rem;color:#cfc8b6;display:flex;flex-wrap:wrap;gap:6px 28px}
+.hero .where a{color:var(--cream)}
+.hero-img{position:relative;margin:0;min-height:420px;overflow:hidden}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05);animation:settle 1.8s ease-out forwards}
+@keyframes settle{to{transform:scale(1)}}
+.hero-img figcaption{position:absolute;right:12px;bottom:12px;background:rgba(17,26,20,.75);color:#e8e1d1;padding:3px 9px}
+
+.ribbon{background:var(--forest-2);color:var(--cream)}
+.ribbon ul{list-style:none;margin:0 auto;padding:22px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ribbon li{display:flex;align-items:center;gap:12px;font:500 1.25rem/1.2 var(--serif)}
+.ribbon svg{flex:none;color:var(--gold)}
+
+.kick{font:500 .85rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--copper-2);margin:0 0 10px}
+h2{font:500 clamp(2.4rem,5vw,4rem)/1 var(--serif);margin:0 0 16px;color:var(--forest);letter-spacing:.005em}
+.sec{padding-block:clamp(56px,8vw,110px)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.sec-head p{margin:0;max-width:52ch;color:var(--ink-2)}
+
+.dishes-sig{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.sig{position:relative;overflow:hidden;background:var(--forest);color:var(--cream);aspect-ratio:3/4;display:flex;align-items:flex-end;text-decoration:none}
+.sig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.sig::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,26,20,0) 35%,rgba(17,26,20,.9) 100%)}
+.sig:hover img,.sig:focus-visible img{transform:scale(1.06)}
+.sig .t{position:relative;z-index:1;padding:20px;display:block}
+.sig .h{display:block;font:500 1.9rem/1 var(--serif);margin:0 0 4px}
+.sig .am{color:var(--gold);font-size:1rem}
+.sig .d{display:block;margin:8px 0 0;font-size:.95rem;color:#e2dccd;line-height:1.45}
+.sig .ill{position:absolute;top:10px;right:10px;z-index:1;font-size:.72rem;background:rgba(17,26,20,.75);padding:2px 8px;color:#ddd5c3}
+
+.gather{display:grid;grid-template-columns:1.1fr 1fr;background:var(--cream)}
+.gather figure{margin:0;min-height:380px;position:relative}
+.gather img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gather figcaption{position:absolute;left:12px;bottom:12px;background:rgba(17,26,20,.75);color:#eee5d3;padding:2px 9px}
+.gather .txt{padding:clamp(40px,6vw,90px)}
+.gather ul{margin:0 0 28px;padding:0;list-style:none;display:grid;gap:10px}
+.gather li{padding-left:28px;position:relative}
+.gather li::before{content:"";position:absolute;left:0;top:.8em;width:14px;height:1.5px;background:var(--copper)}
+
+.menu{background:var(--paper)}
+.tools{position:sticky;top:78px;z-index:10;background:var(--paper);padding:12px 0;border-bottom:1px solid var(--line)}
 .tools-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .search{position:relative;flex:1 1 260px;max-width:380px}
-.search input{width:100%;min-height:46px;border:2px solid var(--line);border-radius:999px;padding:0 16px 0 42px;font:inherit;font-size:1rem;background:var(--mint);color:var(--teff)}
-.search input:focus{border-color:var(--leaf);outline:none;box-shadow:0 0 0 3px rgba(232,174,47,.5)}
-.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--teff-2)}
-.chip{min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--line);background:#fff;font:600 .95rem var(--sans);color:var(--teff);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.search input{width:100%;min-height:48px;border:1.5px solid var(--line);padding:0 16px 0 44px;font:inherit;font-size:1rem;background:#fff;color:var(--ink);border-radius:0}
+.search input:focus{border-color:var(--forest);outline:none;box-shadow:0 0 0 3px rgba(201,163,90,.45)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
+.chip{min-height:46px;padding:0 16px;border:1.5px solid var(--line);background:#fff;font:500 .82rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--cream)}
 .chip .dot{width:9px;height:9px;border-radius:50%}
-.jump{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.jump{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
 .jump::-webkit-scrollbar{display:none}
-.jump a{flex:none;text-decoration:none;font-weight:600;font-size:.92rem;padding:7px 12px;border-radius:8px;color:var(--teff-2)}
-.jump a:hover,.jump a.on{background:var(--sprout);color:var(--leaf)}
-.status{font-size:.92rem;color:var(--teff-2);margin:14px 0 0;min-height:1.4em}
-
-.msec{padding-top:34px}
+.jump a{flex:none;text-decoration:none;font:500 .8rem var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;color:var(--ink-2)}
+.jump a:hover,.jump a.on{color:var(--forest);box-shadow:inset 0 -2px 0 var(--copper)}
+.status{font-size:.92rem;color:var(--ink-2);margin:14px 0 0;min-height:1.4em}
+.msec{padding-top:40px}
 .msec[hidden]{display:none}
-.msec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid var(--leaf);padding-bottom:6px}
-.msec-head h3{font:400 clamp(1.5rem,3vw,2rem)/1.1 var(--serif);margin:0;color:var(--teff)}
-.am-big{font-size:clamp(1.8rem,4.4vw,3rem);line-height:1;color:#5b7d60;font-weight:700}
-.msec-note{color:var(--teff-2);margin:10px 0 0;font-size:.95rem}
-.dishes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
-.dish{padding:16px 0;border-bottom:1px dashed var(--line)}
+.msec-head{display:flex;align-items:baseline;justify-content:center;gap:16px;text-align:center;flex-wrap:wrap}
+.msec-head h3{font:500 clamp(1.8rem,3.4vw,2.5rem)/1.1 var(--serif);margin:0;color:var(--forest)}
+.am-big{font-size:clamp(1.2rem,2.4vw,1.6rem);color:var(--copper-2);font-weight:700}
+.msec-note{text-align:center;color:var(--ink-2);margin:6px 0 0;font-size:.95rem;font-style:italic}
+.msec .dishes{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.dish{padding:16px 0;border-bottom:1px solid var(--line)}
 .dish[hidden]{display:none}
-.dish-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
-.dish-name .en{font-weight:700;font-size:1.08rem}
-.dish-name .am{color:var(--leaf-2);font-size:1.05rem}
-.dish p{margin:4px 0 0;color:var(--teff-2);max-width:52ch}
+.dish-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.dish-name .en{font:600 1.45rem/1.15 var(--serif);color:var(--ink)}
+.dish-name .am{color:var(--copper-2);font-size:1rem}
+.dish p{margin:4px 0 0;color:var(--ink-2);max-width:54ch}
 .tags{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1.5px solid}
-.t-v{color:#2c6a35;border-color:#8fbf86;background:#eef7ea}
-.t-hot{color:var(--pepper);border-color:#e0a79f;background:#fcefed}
+.tag{font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border:1px solid}
+.t-v{color:#2c6a35;border-color:#9cc596;background:#eef7ea}
+.t-hot{color:#9d2b1f;border-color:#e0a79f;background:#fcefed}
 .t-raw{color:#6d3b12;border-color:#d8b38c;background:#fbf2e7}
 .t-mild{color:#6a5410;border-color:#e3c86f;background:#fdf7e2}
-.dot.t-v{background:#3f8f4a}.dot.t-hot{background:var(--pepper)}.dot.t-raw{background:#9a5a22}.dot.t-mild{background:var(--turmeric)}
-.empty{padding:30px 0;font-size:1.05rem}
+.dot.t-v{background:#3f8f4a}.dot.t-hot{background:#a3261c}.dot.t-raw{background:#9a5a22}.dot.t-mild{background:#d9a62a}
+.empty{padding:30px 0;text-align:center}
 .empty[hidden]{display:none}
-.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--leaf);text-decoration:underline;cursor:pointer}
-.menu-foot{margin-top:28px;font-size:.92rem;color:var(--teff-2)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--forest);text-decoration:underline;cursor:pointer}
+.menu-foot{margin-top:30px;font-size:.92rem;color:var(--ink-2);text-align:center}
 
-/* first visit */
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(48px,7vw,96px)}
-.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-.split.rev .split-img{order:2}
-.split-img img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px}
-.how{margin:22px 0 0;display:grid;gap:18px}
-.how div{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
-.how .ic{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--sprout);display:grid;place-items:center;color:var(--leaf)}
-.how dt,.how dd{grid-column:2}
-.how dt{font-weight:700;font-size:1.08rem}
-.how dd{margin:2px 0 0;color:var(--teff-2)}
+.coffee{background:var(--forest);color:var(--cream)}
+.coffee .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px);align-items:center}
+.coffee h2{color:#f7f0e1}
+.coffee p{color:#d6cfbe;max-width:46ch}
+.coffee figure{margin:0}
+.coffee img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.coffee figcaption{margin-top:8px;color:#b9b2a1}
+.coffee .kick{color:var(--gold)}
 
-.coffee{background:var(--leaf);color:#f3efe4}
-.coffee h2{color:#fff}
-.coffee p{max-width:48ch}
-.coffee .btn{border-color:#f3efe4;color:#fff}
-
-.room{padding-block:clamp(40px,6vw,80px)}
-.room-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:22px}
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .room-grid figure{margin:0}
-.room-grid img{width:100%;height:100%;object-fit:cover;border-radius:14px;aspect-ratio:4/3}
-.room-grid figcaption{font-size:.9rem;color:var(--teff-2);margin-top:8px}
+.room-grid img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.room-grid figcaption{font-size:.9rem;color:var(--ink-2);margin-top:8px}
 
-.visit{background:#fff;border-top:1px solid var(--line);padding-block:clamp(48px,7vw,96px)}
-.visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
-.visit address{font-style:normal;font-size:1.25rem;line-height:1.45;margin:8px 0 18px}
-.visit .note{background:var(--mint);border-left:4px solid var(--turmeric);padding:12px 16px;margin:0 0 22px;border-radius:0 10px 10px 0}
-.visit img{border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover}
-.visit figcaption{font-size:.9rem;color:var(--teff-2);margin-top:8px}
+.visit{background:var(--cream)}
+.visit .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px);align-items:center}
+.visit address{font-style:normal;font:500 1.9rem/1.25 var(--serif);margin:4px 0 18px;color:var(--forest)}
+.visit .note{border-left:3px solid var(--copper);padding:6px 0 6px 16px;margin:0 0 26px;color:var(--ink-2)}
+.visit .acts{display:flex;flex-wrap:wrap;gap:12px}
+.visit img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.visit figure{margin:0}
+.visit figcaption{font-size:.9rem;color:var(--ink-2);margin-top:8px}
 
-footer{background:var(--teff);color:#e9e2d6;padding-block:34px 110px;font-size:.95rem}
+footer{background:#111a14;color:#cfc8b6;padding-block:40px 120px;font-size:.95rem}
 footer .wrap{display:grid;gap:12px}
-footer a{color:#f7d27c}
-footer p{margin:0;max-width:70ch}
+footer p{margin:0;max-width:72ch}
+footer a{color:var(--gold)}
 
-/* phone action bar */
 .bar{display:none}
-@media (max-width:860px){
-  .top nav{display:none}
-  .top .btn{margin-left:auto}
-  .hero{grid-template-columns:1fr}
-  .hero .photo{order:-1}
-  .photo img{border-radius:140px 140px 16px 16px}
-  .menu-head{grid-template-columns:1fr}
-  .dishes{grid-template-columns:1fr}
-  .split,.split.rev,.visit-grid{grid-template-columns:1fr}
-  .split.rev .split-img{order:0}
-  .split-img img{aspect-ratio:4/3}
-  .room-grid{grid-template-columns:1fr}
-  .tools{top:64px}
-  .bar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--leaf);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -4px 16px rgba(20,30,20,.18)}
-  .bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;border-radius:10px}
-  .bar a:first-child{background:var(--turmeric);color:var(--teff)}
+@media (max-width:1000px){
+  .top nav{gap:20px;font-size:.8rem}
+  .ribbon ul{grid-template-columns:repeat(2,1fr)}
+  .dishes-sig{grid-template-columns:repeat(2,1fr)}
 }
-@media (max-width:480px){
-  .chip{padding:0 12px;font-size:.9rem}
+@media (max-width:820px){
+  .top .wrap{grid-template-columns:auto 1fr;min-height:66px}
+  .top nav{display:none}
+  .logo{text-align:left}
+  .logo span{font-size:1.35rem}
+  .top .call-m{display:inline-flex;justify-self:end;min-height:42px;padding:0 16px;font-size:.8rem}
+  .tools{top:66px}
+  html{scroll-padding-top:76px}
+  .hero{grid-template-columns:1fr;min-height:0}
+  .hero-img{order:-1;min-height:0;aspect-ratio:4/3}
+  .hero-text{padding:32px 20px 40px}
+  .gather,.coffee .wrap,.visit .wrap{grid-template-columns:1fr}
+  .gather figure{min-height:0;aspect-ratio:2/1}
+  .msec .dishes{grid-template-columns:1fr}
+  .room-grid{grid-template-columns:1fr 1fr}
+  .room-grid figure:last-child{grid-column:1/-1}
+  .room-grid figure:last-child img{aspect-ratio:2/1}
+  .bar{display:grid;grid-template-columns:1.2fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--forest);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -4px 18px rgba(0,0,0,.25)}
+  .bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;color:var(--cream);text-decoration:none;font:500 .82rem var(--sans);letter-spacing:.08em;text-transform:uppercase}
+  .bar a:first-child{background:var(--copper);color:#fff}
+}
+@media (max-width:520px){
+  .ribbon ul{grid-template-columns:1fr 1fr;gap:12px}
+  .ribbon li{font-size:1.05rem}
+  .dishes-sig{grid-template-columns:1fr 1fr;gap:12px}
+  .sig .h{font-size:1.45rem}
+  .sig .d{display:none}
+  .sig .t{padding:14px}
+  .btn{padding:0 20px}
+  .hero .acts .btn{flex:1 1 100%}
+  .chip{padding:0 12px}
   .search{max-width:none}
 }
 </style>
@@ -181,45 +223,80 @@ footer p{margin:0;max-width:70ch}
 
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="#top" aria-label="The Habesha Garden, back to top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 25V12M15 16c-4 0-6-3-6-7 4 0 6 3 6 7Zm0-2c3 0 5-2.5 5-6-3 0-5 2.5-5 6Z" fill="currentColor"/></svg>The Habesha Garden</a>
-    <nav aria-label="Sections"><a href="#menu">Menu</a><a href="#first-visit">First visit</a><a href="#coffee">Coffee</a><a href="#visit">Visit</a></nav>
-    <a class="btn solid" href="tel:+16149295579">Call</a>
+    <nav aria-label="Sections, left"><a href="#menu">Menu</a><a class="gold" href="#signature">Our dishes</a></nav>
+    <a class="logo" href="#top" aria-label="The Habesha Garden, back to top"><small>THE</small><span>HABESHA</span><span>GARDEN</span></a>
+    <nav class="r" aria-label="Sections, right"><a class="gold" href="#groups">Groups</a><a href="#visit">Visit</a></nav>
+    <a class="btn copper call-m" href="tel:+16149295579">Call</a>
   </div>
 </header>
 
 <main id="top">
-<section class="wrap hero" aria-labelledby="title">
-  <div>
+<section class="hero" aria-labelledby="title">
+  <div class="hero-text">
     <h1 id="title">The Habesha Garden</h1>
-    <p class="lede">Ethiopian food and coffee on Josephus Lane in east Columbus. Tibs from the clay grill, firfir for breakfast, vegan fasting plates, and a full jebena of coffee for the table.</p>
+    <p class="subtitle">Ethiopian kitchen and coffee house</p>
+    <p class="lede">Slow-simmered wot, sizzling tibs and vegan fasting plates, served on fresh injera and meant to be shared. On Josephus Lane in east Columbus.</p>
     <div class="acts">
-      <a class="btn solid" href="#menu">See the menu</a>
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Habesha%20Garden%2C%204520%20Josephus%20Ln%2C%20Columbus%2C%20OH%2043227">Get directions</a>
+      <a class="btn copper" href="tel:+16149295579">Call to reserve</a>
+      <a class="btn" href="#menu">Explore the menu</a>
     </div>
-    <dl class="facts">
-      <dt>Address</dt><dd>4520 Josephus Ln, Columbus, OH 43227</dd>
-      <dt>Phone</dt><dd><a href="tel:+16149295579">(614) 929-5579</a></dd>
-      <dt>Hours</dt><dd>Call for today's hours</dd>
-    </dl>
+    <p class="where"><span>4520 Josephus Ln, Columbus, OH 43227</span><a href="tel:+16149295579">(614) 929-5579</a></p>
   </div>
-  <figure class="photo">
-    <img src="habesha-garden-img/tibs-1160.webp" srcset="habesha-garden-img/tibs-640.webp 640w, habesha-garden-img/tibs-1160.webp 1160w" sizes="(max-width: 860px) 100vw, 55vw" width="1160" height="780" fetchpriority="high" alt="A skillet of beef tibs on a large round of injera, with rolled injera and awaze sauce on the side">
-    <figcaption>Tibs with injera, photographed at the restaurant.</figcaption>
+  <figure class="hero-img">
+    <img src="habesha-garden-img/feast-560.webp" width="560" height="748" fetchpriority="high" alt="A feast of Ethiopian dishes arranged on injera on a brass tray, lit by a warm lantern">
+    <figcaption class="caption-ill">Illustrative photo</figcaption>
   </figure>
 </section>
 
-<section class="menu" id="menu" aria-labelledby="menu-title">
+<div class="ribbon">
+  <ul class="wrap" aria-label="What we serve">
+    <li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Served on injera</li>
+    <li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Tibs on the clay grill</li>
+    <li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M12 13c-4 0-6-3-6-7 4 0 6 3 6 7Zm0-2c3 0 5-2.5 5-6-3 0-5 2.5-5 6Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Vegan fasting plates</li>
+    <li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h10M9 20c-2-2-3-5-3-8h12c0 3-1 6-3 8M15 12c0-3 2-4 4-4M10 8c0-2 1-3 2-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Jebena coffee</li>
+  </ul>
+</div>
+
+<section class="sec" id="signature" aria-labelledby="sig-title">
   <div class="wrap">
-    <div class="menu-head">
-      <div>
-        <h2 id="menu-title">Menu</h2>
-        <p>Dishes come with injera unless noted. Search by name or ingredient, or filter for what you eat. Prices and availability change, so call to confirm.</p>
-      </div>
+    <div class="sec-head">
+      <div><p class="kick">Start here</p><h2 id="sig-title">Dishes to share</h2></div>
+      <p>New to Ethiopian food? Order one of these with a vegetarian combo and share it across the table.</p>
+    </div>
+    <div class="dishes-sig">
+      <a class="sig" href="#m-vegan"><img src="habesha-garden-img/platter-green-480.webp" srcset="habesha-garden-img/platter-green-480.webp 480w, habesha-garden-img/platter-green-887.webp 887w" sizes="(max-width: 520px) 50vw, 25vw" width="480" height="240" loading="lazy" alt="A round platter of colorful stews, greens, beets and tibs on injera"><span class="ill">Illustrative</span><span class="t"><span class="h">Beyaynetu</span><span class="am" lang="am">በያይነቱ</span><span class="d">A little of everything: lentils, split peas, greens and vegetables.</span></span></a>
+      <a class="sig" href="#m-wot"><img src="habesha-garden-img/doro-wot-480.webp" srcset="habesha-garden-img/doro-wot-480.webp 480w, habesha-garden-img/doro-wot-887.webp 887w" sizes="(max-width: 520px) 50vw, 25vw" width="480" height="240" loading="lazy" alt="Doro wot, chicken and a boiled egg in deep red berbere sauce, in a clay pot"><span class="ill">Illustrative</span><span class="t"><span class="h">Doro wot</span><span class="am" lang="am">ዶሮ ወጥ</span><span class="d">Chicken slow-cooked in berbere and spiced butter.</span></span></a>
+      <a class="sig" href="#m-tibs"><img src="habesha-garden-img/tibs-640.webp" width="640" height="430" loading="lazy" alt="Beef tibs in a black skillet on injera, photographed at the restaurant"><span class="t"><span class="h">Tibs</span><span class="am" lang="am">ጥብስ</span><span class="d">Beef or lamb seared with onion, rosemary and green chili.</span></span></a>
+      <a class="sig" href="#m-kitfo"><img src="habesha-garden-img/platter-420.webp" srcset="habesha-garden-img/platter-420.webp 420w, habesha-garden-img/platter-760.webp 760w" sizes="(max-width: 520px) 50vw, 25vw" width="420" height="560" loading="lazy" alt="A full plate of stews, fresh cheese and salad on injera, photographed at the restaurant"><span class="t"><span class="h">Special kitfo</span><span class="am" lang="am">ልዩ ክትፎ</span><span class="d">Minced beef with spiced butter, fresh cheese and greens.</span></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="gather" id="groups" aria-labelledby="groups-title">
+  <figure><img src="habesha-garden-img/platter-green-887.webp" width="887" height="443" loading="lazy" alt="A large shared platter of Ethiopian dishes on a green cloth"><figcaption class="caption-ill">Illustrative photo</figcaption></figure>
+  <div class="txt">
+    <p class="kick">Groups and celebrations</p>
+    <h2 id="groups-title">Gather around one plate</h2>
+    <p>Birthdays, graduations, church groups and family visits. Tell us how many people are coming and we will help you choose a spread everyone can share.</p>
+    <ul>
+      <li>Large shared platters for the table</li>
+      <li>Vegan dishes for Wednesdays, Fridays and fasting seasons</li>
+      <li>Coffee to finish the meal</li>
+    </ul>
+    <a class="btn copper" href="tel:+16149295579">Call to plan a group dinner</a>
+  </div>
+</section>
+
+<section class="sec menu" id="menu" aria-labelledby="menu-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kick">Breakfast, lunch and dinner</p><h2 id="menu-title">The menu</h2></div>
+      <p>Dishes come with injera unless noted. Search by name or ingredient, or filter for what you eat. Prices and availability change, so call to confirm.</p>
     </div>
     <div class="tools">
       <div class="tools-row">
         <label class="search">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input id="q" type="search" placeholder="Search dishes, like lentils or kitfo" autocomplete="off" aria-label="Search dishes">
         </label>
         <div class="tools-row" role="group" aria-label="Show only">
@@ -321,58 +398,49 @@ footer p{margin:0;max-width:70ch}
   </div>
 </section>
 
-<section class="wrap split" id="first-visit" aria-labelledby="fv-title">
-  <div class="split-img"><img src="habesha-garden-img/platter-760.webp" srcset="habesha-garden-img/platter-420.webp 420w, habesha-garden-img/platter-760.webp 760w" sizes="(max-width: 860px) 100vw, 40vw" width="760" height="1013" loading="lazy" alt="A shared platter of stews, greens, lentils, cheese and salad arranged on injera"></div>
-  <div>
-    <h2 id="fv-title">New to Ethiopian food?</h2>
-    <p>Ethiopian meals are made for sharing. Here is what to expect at the table.</p>
-    <dl class="how">
-      <div><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><circle cx="14.5" cy="9" r="1.6" fill="currentColor"/><circle cx="13" cy="14.5" r="1.6" fill="currentColor"/></svg></span><dt>Injera is your plate and your spoon</dt><dd>Tear off a piece of the soft, tangy flatbread and use it to pick up each bite. Forks are there if you want one.</dd></div>
-      <div><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><dt>Order a few dishes for the middle</dt><dd>A vegetarian combo plus one meat dish, like awaze tibs or doro wot, is a good start for two people.</dd></div>
-      <div><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><dt>Ask how hot it is</dt><dd>Dishes with berbere, awaze or mitmita are spicy. Alicha dishes are mild, and many dishes can be made milder.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="coffee" id="coffee" aria-labelledby="coffee-title">
-  <div class="wrap split rev">
-    <div class="split-img"><img src="habesha-garden-img/coffee-760.webp" srcset="habesha-garden-img/coffee-420.webp 420w, habesha-garden-img/coffee-760.webp 760w" sizes="(max-width: 860px) 100vw, 40vw" width="760" height="1013" loading="lazy" alt="A clay jebena coffee pot with small cups and burning incense on a woven tray"></div>
+<section class="sec coffee" id="coffee" aria-labelledby="coffee-title">
+  <div class="wrap">
+    <figure><img src="habesha-garden-img/coffee-spice-887.webp" srcset="habesha-garden-img/coffee-spice-480.webp 480w, habesha-garden-img/coffee-spice-887.webp 887w" sizes="(max-width: 820px) 100vw, 50vw" width="887" height="443" loading="lazy" alt="Roasted coffee beans and red berbere spice beside rolled injera"><figcaption class="caption-ill">Illustrative photo</figcaption></figure>
     <div>
+      <p class="kick">After the meal</p>
       <h2 id="coffee-title">Stay for coffee</h2>
-      <p>Jebena buna is brewed in a clay pot and poured into small cups, often with incense burning nearby. Order a single cup after your meal, or a full jebena to share with the table.</p>
+      <p>Jebena buna is brewed in a clay pot and poured into small cups, often with incense burning nearby. Order a single cup, or a full jebena to share with the table.</p>
       <a class="btn" href="#m-coffee">See coffee and drinks</a>
     </div>
   </div>
 </section>
 
-<section class="wrap room" aria-labelledby="room-title">
-  <h2 id="room-title">Inside the restaurant</h2>
-  <p>A bright dining room with space for families and larger groups. Call ahead if you are coming with a big party.</p>
-  <div class="room-grid">
-    <figure><img src="habesha-garden-img/rice-platter-760.webp" srcset="habesha-garden-img/rice-platter-420.webp 420w, habesha-garden-img/rice-platter-760.webp 760w" sizes="(max-width: 860px) 100vw, 55vw" width="760" height="570" loading="lazy" alt="Two plates of tibs with yellow rice and green salad on a table"><figcaption>Rice plates with tibs and salad.</figcaption></figure>
-    <figure><img src="habesha-garden-img/dining-room-760.webp" srcset="habesha-garden-img/dining-room-420.webp 420w, habesha-garden-img/dining-room-760.webp 760w" sizes="(max-width: 860px) 100vw, 40vw" width="760" height="1013" loading="lazy" alt="The dining room with wooden tables, pendant lights and framed photos on the walls"><figcaption>The dining room.</figcaption></figure>
+<section class="sec" aria-labelledby="room-title">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="kick">Photographed at the restaurant</p><h2 id="room-title">Inside The Habesha Garden</h2></div><p>A bright dining room with space for families and larger groups, plus a traditional coffee service.</p></div>
+    <div class="room-grid">
+      <figure><img src="habesha-garden-img/dining-room-420.webp" srcset="habesha-garden-img/dining-room-420.webp 420w, habesha-garden-img/dining-room-760.webp 760w" sizes="(max-width: 820px) 50vw, 33vw" width="420" height="560" loading="lazy" alt="The dining room with wooden tables, pendant lights and framed photos"><figcaption>The dining room</figcaption></figure>
+      <figure><img src="habesha-garden-img/coffee-420.webp" srcset="habesha-garden-img/coffee-420.webp 420w, habesha-garden-img/coffee-760.webp 760w" sizes="(max-width: 820px) 50vw, 33vw" width="420" height="560" loading="lazy" alt="A clay jebena with small cups and incense on a woven tray"><figcaption>Coffee service</figcaption></figure>
+      <figure><img src="habesha-garden-img/rice-platter-420.webp" srcset="habesha-garden-img/rice-platter-420.webp 420w, habesha-garden-img/rice-platter-760.webp 760w" sizes="(max-width: 820px) 100vw, 33vw" width="420" height="315" loading="lazy" alt="Two plates of tibs with yellow rice and salad"><figcaption>Rice plates with tibs</figcaption></figure>
+    </div>
   </div>
 </section>
 
-<section class="visit" id="visit" aria-labelledby="visit-title">
-  <div class="wrap visit-grid">
+<section class="sec visit" id="visit" aria-labelledby="visit-title">
+  <div class="wrap">
     <div>
-      <h2 id="visit-title">Visit us</h2>
+      <p class="kick">Find us</p>
+      <h2 id="visit-title">Visit the garden</h2>
       <address>4520 Josephus Ln<br>Columbus, OH 43227</address>
       <p class="note">Hours can change around holidays. Call before you come, and ask about takeout.</p>
-      <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px">
-        <a class="btn solid" href="tel:+16149295579">Call (614) 929-5579</a>
-        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Habesha%20Garden%2C%204520%20Josephus%20Ln%2C%20Columbus%2C%20OH%2043227">Get directions</a>
+      <div class="acts">
+        <a class="btn copper" href="tel:+16149295579">Call (614) 929-5579</a>
+        <a class="btn dark" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Habesha%20Garden%2C%204520%20Josephus%20Ln%2C%20Columbus%2C%20OH%2043227">Get directions</a>
       </div>
     </div>
-    <figure style="margin:0"><img src="habesha-garden-img/exterior-760.webp" srcset="habesha-garden-img/exterior-420.webp 420w, habesha-garden-img/exterior-760.webp 760w" sizes="(max-width: 860px) 100vw, 50vw" width="760" height="570" loading="lazy" alt="The front of the restaurant, a tan building with a The Habesha Garden sign above the door"><figcaption>Look for the sign above the front door.</figcaption></figure>
+    <figure><img src="habesha-garden-img/exterior-760.webp" srcset="habesha-garden-img/exterior-420.webp 420w, habesha-garden-img/exterior-760.webp 760w" sizes="(max-width: 820px) 100vw, 50vw" width="760" height="570" loading="lazy" alt="The front of the restaurant, a tan building with The Habesha Garden sign above the door"><figcaption>Look for the sign above the front door.</figcaption></figure>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>This page is a website concept made by Habesha Hub to show what a site for The Habesha Garden could look like. It is not affiliated with or endorsed by the restaurant. Photos and menu details were shared with Habesha Hub by the community and may be out of date.</p>
+    <p>This page is a website concept made by Habesha Hub to show what a site for The Habesha Garden could look like. It is not affiliated with or endorsed by the restaurant. Photos marked illustrative are not of the restaurant's food. Other photos and menu details were shared with Habesha Hub by the community and may be out of date.</p>
     <p><a href="../submission.html?type=digital">Ask Habesha Hub about a website for your business</a> &nbsp; <a href="../advertise.html#website-examples">Back to website examples</a></p>
   </div>
 </footer>
@@ -403,10 +471,9 @@ footer p{margin:0;max-width:70ch}
   q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(apply,120)});
   chips.forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');apply()})});
   document.getElementById('clear').addEventListener('click',function(){q.value='';chips.forEach(function(c){c.setAttribute('aria-pressed','false')});apply();q.focus()});
-  // highlight the menu section in view
   var links=[].slice.call(document.querySelectorAll('.jump a'));
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){var on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');}else a.removeAttribute('aria-current')})}})},{rootMargin:'-45% 0px -50% 0px'});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){var on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}})},{rootMargin:'-45% 0px -50% 0px'});
     secs.forEach(function(s){io.observe(s)});
   }
 })();
