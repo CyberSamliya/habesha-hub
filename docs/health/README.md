@@ -10,8 +10,9 @@ reviewer or translator yet. The repository is public, so everything in this fold
 **Correction, 2026-12-04:** the live site does serve this folder for now. The 404 rule for `/docs/health/*` in
 `_redirects` was never applied, because the build set in the Netlify dashboard publishes its own `_redirects`;
 the security headers in `_headers` were not applied either. The rules now live in `netlify.toml` on the branch
-`feature/health-wellness-center`. They take effect only after a Netlify preview confirms them and the owner
-approves a merge ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md#1-how-the-site-is-deployed-today)). Nothing
+`feature/health-wellness-center`. The Netlify preview of pull request #15 showed the 404 page for this
+folder; the live site changes only after the owner approves the merge
+([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md#1-how-the-site-is-deployed-today)). Nothing
 private was exposed: these files hold no personal data. `docs/_config.yml` keeps GitHub Pages from publishing
 this folder.
 

@@ -11,8 +11,8 @@ dashboard, food diary, food search, traditional foods, recipe calculator, meal p
 allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
 deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
 
-**Pending:** the `netlify.toml` fix for the site's 404 rules and security headers (a Netlify preview check,
-then the owner's approval to merge); the remaining decisions in
+**Pending:** the `netlify.toml` fix for the site's 404 rules and security headers (pull request #15; its
+Netlify preview showed the rules in effect, and it waits for the owner's approval to merge); the remaining decisions in
 [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
 cross-browser and screen-reader testing; translations; account sync and later phases.
 
@@ -44,6 +44,8 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 04:03 to 04:15 | The first check run on `main` stalled on the package mirror again; the re-run failed one My Health check. Found a real bug behind it: the skip link changed the address, which switched the view to Today and dropped typed text. Fixed it with two new checks, on the branch restarted from `main`. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
 | 2026-12-04, 16:35 to 16:37 | The owner approved merging the skip link fix. Pull request #14 merged into `main` after every check passed on it, and Netlify published the merge commit `526070e` at 16:37. | Pull request #14; Netlify deploy log |
 | 2026-12-04, 16:40 to 17:20 | A check after that release failed: the owner opened `/docs/health/README.md` on the live site, and the document showed instead of the 404 page. The cause: the build set in the Netlify dashboard publishes its own `_redirects` and `_headers` (a commit of 2026-11-16, `5953b89`, had already noted this), so the repository's rules were never applied, for the whole site. Every deploy checked since 2026-11-03 reported the same 4 redirect rules and 1 header rule; the request logs showed the README served with status 200 and every old `/listing?id=` address answering 200. The description of pull request #13 had said the website returns 404 for these files; that was wrong. Moved the rules to `netlify.toml`, added a check with Netlify's own parsers to CI (60 checks; it caught all eight deliberate breakages), corrected the documents that said the rules worked, and replaced the emergency step that relied on `_redirects`. The session's network access was widened to habeshahubusa.com (the owner approved it at the prompt), but direct requests to the live site from the build environment were still not permitted, so the live response headers were not checked from here. No pull request, merge or deploy for this yet. | [DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1; [TEST-RESULTS.md](TEST-RESULTS.md), issue 10 |
+| 2026-12-04, 17:21 | The owner asked for a pull request; opened #15. Its Netlify preview reported 22 redirect rules and 2 header rules, where every deploy checked before reported 4 and 1, so Netlify reads `netlify.toml`. | Pull request #15 |
+| 2026-12-04, 17:34 to 17:44 | The owner opened `/docs/health/README.md` on the preview: the 404 page showed, but without its styles or menu. Cause: the page used relative addresses, which point inside the missing folder at nested addresses (already the case on the live site for any nested missing address). The page build now writes root addresses on the 404 page only, with a new check (61 in the Netlify suite) that fails without the fix. Also changed, as recommended to the owner: HSTS now covers habeshahubusa.com without its subdomains, and Permissions-Policy no longer lists the retired `interest-cohort`. Reran every suite: all pass. Not merged: the owner decides. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
 
 ## 2. Decisions made during the work
 
@@ -70,6 +72,9 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 | `_redirects` and `_headers` kept, holding only a note | In case the dashboard build copies them, and so that anyone who opens them learns where the rules went. A check makes sure they hold no rules. |
 | The 30-day cache rule for `/assets/*` left out of `netlify.toml` | It never took effect, and images there keep their names when they are replaced, so visitors could see an old image for a month. |
 | Netlify's own parsers (`@netlify/redirect-parser` and `@netlify/headers-parser`, MIT licensed) as development tools | The check reads the rules the way Netlify does. They run only in tests and are never sent to browsers. |
+| HSTS for habeshahubusa.com without `includeSubDomains` (2026-12-04) | Browsers keep the rule for a year, so with subdomains included, a future subdomain without https would stay unreachable that long. It can be added once every subdomain uses https. Recommended to the owner; the merge is their decision. |
+| `interest-cohort=()` left out of Permissions-Policy | Browsers dropped that feature, and Chrome logs an error for it on every page. |
+| Root addresses on the 404 page only | Netlify shows that page at any address. Other pages are served only at their own address, so their relative addresses work. A `<base href="/">` was not used: it would send the skip link (`#main`) to the homepage. |
 
 ## 3. Evidence
 

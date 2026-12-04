@@ -130,15 +130,21 @@
   force = true
 
 # Security headers for every page.
-# Not carried over from _headers: "Cache-Control: public, max-age=2592000" for /assets/*. It never took effect,
-# and images in assets/ keep their file name when they are replaced, so returning visitors could see an old
-# image for up to 30 days. Netlify's default caching stays until assets get versioned names.
+# HSTS covers habeshahubusa.com only, not its subdomains. Browsers keep this rule for a year, so with
+# includeSubDomains a future subdomain without https would stay blocked that long. Add it only once every
+# subdomain uses https (recommended to the owner on 2026-12-04).
+# Not carried over from _headers:
+# - "Cache-Control: public, max-age=2592000" for /assets/*. It never took effect, and images in assets/ keep
+#   their file name when they are replaced, so returning visitors could see an old image for up to 30 days.
+#   Netlify's default caching stays until assets get versioned names.
+# - "interest-cohort=()" in Permissions-Policy: browsers dropped that feature, and Chrome logs an error for it
+#   on every page.
 [[headers]]
   for = "/*"
   [headers.values]
-    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Strict-Transport-Security = "max-age=31536000"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Cross-Origin-Opener-Policy = "same-origin"

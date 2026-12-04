@@ -57,7 +57,8 @@ Everything here should be done, or knowingly accepted in writing by the owner, b
 - [ ] Activity MET values re-checked against the 2024 Compendium tables.
 
 **Site and security**
-- [ ] The redirect, 404 and header rules in `netlify.toml` confirmed on a Netlify preview, then merged and
+- [ ] The redirect, 404 and header rules in `netlify.toml` confirmed on a Netlify preview (done on
+      2026-12-04 for pull request #15: 22 redirect rules, 2 header rules, the 404 page shown), then merged and
       checked on the live site. The copies in `_redirects` and `_headers` were never applied
       ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1).
 - [ ] A Content Security Policy on the 18 pages that lack one, or My Health on its own subdomain.
@@ -93,8 +94,8 @@ section 9.
   for the whole site, not only My Health. Maintainer files could be downloaded from the website, old
   `/listing?id=` links moved only through the browser script in `places.js`, and the security headers were
   probably missing. Nothing private was exposed: those files hold no personal data and are public on GitHub.
-  The fix on the branch moves the same rules to `netlify.toml`, with a check on every push; it needs a Netlify
-  preview check and the owner's approval to merge.
+  The fix on the branch moves the same rules to `netlify.toml`, with a check on every push. Its Netlify
+  preview (pull request #15) showed the rules in effect; it needs the owner's approval to merge.
 - **The `security/` folder has no 404 rule.** It holds an October release-risk note and a read-only database
   inventory script. Both are already public on GitHub, so serving them on the website adds little exposure,
   but a `[[redirects]]` block for `/security/*` in `netlify.toml` would match how `/tools/*` is handled. This

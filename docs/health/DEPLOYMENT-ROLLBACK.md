@@ -62,6 +62,12 @@ If the counts stay at 4 and 1, the build settings in the Netlify dashboard are n
 configuration, Build & deploy, Build settings: base directory, build command and publish directory; menu names
 may differ slightly).
 
+**Checked on 2026-12-04, on the preview of pull request #15:** Netlify reported 22 redirect rules and 2 header
+rules, and the owner saw the 404 page at `/docs/health/README.md`. That page had lost its styles and menu at
+nested addresses; this is fixed on the branch ([TEST-RESULTS.md](TEST-RESULTS.md), section 3). The response
+headers themselves were not checked: Netlify's records do not include them, and requests to the site from the
+build environment are not permitted. Check them in the browser's developer tools after the merge (section 5).
+
 ## 2. Staging
 
 There are three ways to try the staging version. None of them changes production. Use **made-up data only**:
@@ -132,8 +138,8 @@ On https://habeshahubusa.com, with made-up data:
 - [ ] Save a made-up diary entry, reload, see it again, then **My data**, **Delete all My Health data**.
 - [ ] A barcode lookup works (for example a common packaged food) and asks before saving.
 - [ ] The browser console shows no Content Security Policy errors on `/my-health.html`.
-- [ ] `/docs/health/README.md` and `/supabase/health-phase1.sql` show the 404 page. Until the `netlify.toml`
-      fix is merged, both are still served (section 1).
+- [ ] `/docs/health/README.md` and `/supabase/health-phase1.sql` show the 404 page, with the site's styles
+      and menu. Until the `netlify.toml` fix is merged, both are still served (section 1).
 - [ ] The response headers include `Strict-Transport-Security`, `X-Frame-Options: DENY` and
       `X-Content-Type-Options: nosniff`. The same condition applies.
 - [ ] Netlify's deploy summary reports more than 4 redirect rules and 1 header rule (section 1).

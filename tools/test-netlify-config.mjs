@@ -40,6 +40,12 @@ for (const from of notFound) {
   ok(`${from} returns the 404 page`, rule && rule.to === '/404.html' && rule.status === 404 && rule.force === true, rule);
 }
 ok('the 404 page exists', existsSync(path.join(ROOT, '404.html')));
+// Netlify shows the 404 page at the address that was asked for, such as /docs/health/README.md or
+// /places/<unknown>, so a relative address in it would point inside that folder: no styles, no menu script, and
+// links to pages that do not exist. Every address must start at the site root.
+const relative = [...readFileSync(path.join(ROOT, '404.html'), 'utf8').matchAll(/\s(?:href|src)="([^"]*)"/g)]
+  .map(m => m[1]).filter(u => !/^(\/|#|https?:|mailto:|tel:)/.test(u));
+ok('every address in the 404 page starts at the site root, so it works at any depth', relative.length === 0, relative);
 for (const file of [...readdirSync(path.join(ROOT, 'docs/health')).map(f => 'docs/health/' + f), 'supabase/health-phase1.sql', 'tools/test-netlify-config.mjs']) {
   ok(`/${file} is not served`, redirects.some(r => r.status === 404 && matches(r.from, '/' + file)));
 }
@@ -64,11 +70,11 @@ for (const from of ['/listing.html', '/listing']) {
 // ---- security headers on every page
 const site = headers.find(h => h.for === '/*');
 const expected = {
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
 for (const [name, value] of Object.entries(expected)) ok(`every page sends ${name}`, site && site.values[name] === value, site && site.values[name]);
