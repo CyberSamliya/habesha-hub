@@ -80,6 +80,9 @@ section 9.
 - **`main` is failing its checks.** The "Validate website" workflow failed on the last two commits of `main`
   (2026-12-02 and 2026-12-03) because the homepage menu overflows at 1280 px. The fix in `redesign.css` is on
   this branch, and the full suite passes with it.
+- **Daily Life Tools buttons had low contrast while hovered (fixed on this branch).** The shared site styles made
+  their text too light for that page's hover color (4.29:1, under the 4.5:1 minimum). This is on the live site
+  today, and it made the site checks fail at random. The fix is one rule in `daily-tools.css`, with a new test.
 - **The `security/` folder is not blocked by `_redirects`.** It holds an October release-risk note and a
   read-only database inventory script. Both are already public on GitHub, so serving them on the website adds
   little exposure, but a `/security/* /404.html 404!` rule would match how `/tools/*` is handled. This is

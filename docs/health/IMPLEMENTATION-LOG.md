@@ -36,6 +36,8 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 23:26 to 23:45 | User guide, admin guide, deployment and rollback, roadmap, test results, readiness assessment and this log. Reran every suite: all pass. Aligned all phase numbers with the brief's six phases. Corrected four documents that said custom allergies were screened automatically (they are listed with a reminder instead). Confirmed from GitHub that `main` fails "Validate website" on the 1280 px overflow. | [TEST-RESULTS.md](TEST-RESULTS.md) |
 | 2026-12-04, 03:10 | Restored the original line endings of three unrelated lines in `_redirects` that an edit had changed, so the file's only change is the three new lines. Committed the work in four commits and pushed the branch. No pull request, merge or deploy. | Branch history |
 | 2026-12-04, 03:13 to 03:25 | GitHub Actions on the pushed branch: "Public data security" passed; "Validate website" was cancelled once by a stalled package mirror on the runner, then passed on a re-run with the same counts as the local run. | [TEST-RESULTS.md](TEST-RESULTS.md), section 6 |
+| 2026-12-04, 03:26 to 03:31 | The next push (documents only) failed one existing Daily Life Tools accessibility scan on GitHub; the re-run passed. | [TEST-RESULTS.md](TEST-RESULTS.md), section 6 |
+| 2026-12-04, 03:32 to 03:50 | Reproduced that failure locally (8 in 240 scans; 2 in 240 on `main`, so it predates this work) and found the cause: Daily Life Tools buttons had 4.29:1 contrast while hovered, which the scan saw only when a click's scroll left a button under the pointer. Darkened the hover text, added a scan that hovers a button on purpose (it failed before the fix), and reran every suite: all pass, and the 240 scans show no failures. | [TEST-RESULTS.md](TEST-RESULTS.md), sections 3 and 6 |
 
 ## 2. Decisions made during the work
 
@@ -55,6 +57,7 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 | Strict Content Security Policy on My Health, no analytics, `noindex` during staging | Keeps health entries away from outside scripts and search engines. |
 | English only; Amharic names marked as drafts; Tigrinya names hidden | Health translations must be reviewed before publication. |
 | Fix the homepage overflow on this branch | It was failing the checks for the whole site; the fix is small and in one stylesheet. |
+| Fix the Daily Life Tools hover contrast on this branch | A real contrast failure on the live site that also made the checks fail at random; one CSS rule on one page, with a test. |
 | "Account sync" as the name for the held-back part of Phase 2 | Avoids confusion with the brief's phase numbers. |
 
 ## 3. Evidence

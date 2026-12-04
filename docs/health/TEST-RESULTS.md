@@ -3,6 +3,7 @@
 **Run on 2026-12-03** on the branch `feature/health-wellness-center`, in a Linux build container with Node
 22.23.5, Playwright 1.63.0 with Chromium 158, axe-core 4.14.0 and PGlite 0.6.1 (an in-memory Postgres).
 GitHub Actions runs the same suites with Playwright 1.62.1 on every push. All data used in testing is made up.
+On 2026-12-04 one check was added to the site quality suite (section 3) and every suite was run again: all pass.
 
 **Result: every check passed.** Nothing was skipped. The whole run takes about 70 seconds.
 
@@ -13,7 +14,7 @@ GitHub Actions runs the same suites with Playwright 1.62.1 on every push. All da
 | `tools/test-health-engine.mjs` | My Health calculations: units, BMI, energy needs and safety floors, refusals, nutrient targets, unknown values, recipes, allergen screening, meal plans, grocery lists, activity | **106 passed**, 0 failed | 0.1 s |
 | `tools/test-health-db.mjs` | The account sync database design on a local database: consent before storage, cross-account isolation, admin isolation, export, deletion, age and safety checks | **55 passed**, 0 failed | 1.6 s |
 | `tools/test-my-health.mjs` | The page in Chromium: every view, consent, saving, allergy wording, barcode lookup (success, not found, network failure, hostile data), reports, backup and restore (including hostile and broken files), deletion, no outside requests, no Content Security Policy violations, phone layouts, keyboard and focus checks, accessibility | **249 passed**, 0 failed, **30 axe scans** with no violations | 11.5 s |
-| `tools/test-quality.js` | Whole-site quality: links, page structure, accessibility of existing pages | 929 passed, 41 axe scans | 11.2 s |
+| `tools/test-quality.js` | Whole-site quality: links, page structure, accessibility of existing pages | 930 passed, 42 axe scans | 11.2 s |
 | `tools/test-improvements.js` | Existing Daily Life Tools | 125 passed | 5.1 s |
 | `tools/test-resume.js` | Existing resume builder | 134 passed | 21.9 s |
 | `npm run test:family` | Existing Family Hub (two database suites and the browser suite) | 52, 26 and 90 passed | 19.2 s |
@@ -59,6 +60,7 @@ GitHub Actions runs the same suites with Playwright 1.62.1 on every push. All da
 | "day(s)", "item(s)", "(10-35% of calories (AMDR))", "1500 kcal" | Screenshot review | Proper singular and plural, "10 to 35% of calories, the AMDR", "1,500" | Engine test for the number format |
 | The database design did not hold everything the page stores (the 18th-birthday answer, other allergies, "may contain" on custom foods, saved recipes) and allowed two water totals for one day | Comparing the design with the page's data | Columns, a saved-recipes table and checks added, including the rule that an eating-disorder answer turns calorie and weight tracking off | New database tests |
 | The homepage menu overflowed at 1280 px (already failing on `main` before this work; the new menu link made it slightly worse) | Existing quality suite | Header layout fixed in `redesign.css` | Existing quality suite |
+| Daily Life Tools buttons had too little contrast while the mouse was over them: 4.29:1, under the 4.5:1 minimum. The shared site styles make their text `#0e7c57`, which is too light for that page's hover color. Already the case on `main` | The existing site quality suite, which caught it only now and then (section 6) | Darker text while hovered (`#0a5e42`, 6.35:1) in `daily-tools.css`; red buttons and the selected tool keep their colors | A new scan hovers a tool button on purpose |
 
 Test mistakes that were fixed (not product problems): a database test expected 12 tables instead of 11, two
 browser tests waited for a view without opening it first, and an accessibility-scanner option itself
@@ -66,7 +68,7 @@ requested a font that the page's security policy correctly blocked.
 
 **Proof that the tests can fail:** a deliberately weakened copy of the database design (everyone can read
 every row) failed 6 isolation tests; the layout test fails without the checkbox fix; the focus test finds up
-to 12 hidden controls without the scroll-padding fix.
+to 12 hidden controls without the scroll-padding fix; the new hover scan fails without the Daily Life Tools fix.
 
 ## 4. Unresolved issues and limits
 
@@ -99,7 +101,15 @@ The branch was pushed on 2026-12-04 (latest commit `2c703ce` at the time), and b
 |---|---|
 | Public data security | Passed. |
 | Validate website, first attempt | Cancelled by the job's 10-minute limit before any test ran. The runner's Ubuntu package mirror stalled while installing the browser's system packages; the same step took 15 seconds on `main` the day before. No code was involved. |
-| Validate website, re-run | Passed in about 80 seconds, with the same counts as section 1: engine 106, database 55, browser 249 with 30 axe scans, site quality 929 with 41 scans, Daily Life Tools 125, resume builder 134. |
+| Validate website, re-run | Passed in about 80 seconds, with the same counts as the local run at the time: engine 106, database 55, browser 249 with 30 axe scans, site quality 929 with 41 scans (one scan was added later, see below), Daily Life Tools 125, resume builder 134. |
 
 If the stall happens again, re-run the job. If it keeps happening, raise `timeout-minutes` in
 `.github/workflows/validate.yml`.
+
+The next push (`87bbb34`, two documents only) failed once in a different way: the existing site quality suite
+reported a color-contrast problem on a Daily Life Tools button (`button[data-key="requests"]`), and the re-run
+passed. Repeating the suite's steps locally reproduced it: 8 failures in 240 scans on this branch and 2 in 240 on
+`main`, so this work did not cause it. The cause was a real accessibility problem that the scan saw only some of
+the time. Daily Life Tools buttons had 4.29:1 contrast while hovered, and clicking a tool moves focus to the
+workspace and scrolls the page, which can leave another button under the mouse pointer while the scan runs. After
+the fix in section 3, the same 240 scans showed no failures and the suite passed 5 times in a row.
