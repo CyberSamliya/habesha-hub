@@ -65,7 +65,8 @@ needs are not shown.
 - **Progress counts only what you logged.** On My progress, a "month" is the last 30 days and a "week" is the
   7 days ending on a given day, so the numbers do not jump at the start of a calendar month. Averages use only
   the days, nights and weigh-ins you logged: a day with nothing logged is left out, not counted as zero. The
-  water average on **Today** works the same way. If your weigh-ins show a loss faster than about 2 pounds a
+  water average on **Today** works the same way, and the water lists on **Move, water & sleep** and in reports
+  say "not logged" or leave such days out. If your weigh-ins show a loss faster than about 2 pounds a
   week, My progress suggests talking with a doctor. Mood and gratitude notes are never shown there.
 
 ## 5. Allergies: please read

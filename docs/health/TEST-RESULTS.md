@@ -9,7 +9,8 @@ every suite was run again: all pass. Later that day a new suite for the site's N
 10). It had 60 checks; a 61st was added after the owner's look at a Netlify preview showed the 404 page without
 its styles (section 3). Every suite was run again after each change: all pass. In the evening the My progress
 page was added: 56 checks went into the engine suite, and 59 checks and 4 axe scans into the page suite
-(sections 1 and 3). Every suite was run again: all pass.
+(sections 1 and 3). Three more page checks came with a water display fix the owner approved afterwards
+(section 3). Every suite was run again: all pass.
 
 **Result: every check passed.** Nothing was skipped. The whole run takes about 90 seconds. The times in section 1
 are from the last run, on 2026-12-04.
@@ -19,13 +20,13 @@ are from the last run, on 2026-12-04.
 | Suite | What it covers | Result | Time |
 |---|---|---|---|
 | `tools/test-health-engine.mjs` | My Health calculations: units, BMI, energy needs and safety floors, refusals, nutrient targets, unknown values, recipes, allergen screening, meal plans, grocery lists, activity, progress over time (7-day and 30-day periods, averages over logged days only, weight trend) and the chart drawings | **162 passed**, 0 failed | 0.1 s |
-| `tools/test-health-db.mjs` | The account sync database design on a local database: consent before storage, cross-account isolation, admin isolation, export, deletion, age and safety checks | **55 passed**, 0 failed | 1.5 s |
-| `tools/test-my-health.mjs` | The page in Chromium: every view, consent, saving, allergy wording, barcode lookup (success, not found, network failure, hostile data), reports, backup and restore (including hostile and broken files), deletion, no outside requests, no Content Security Policy violations, phone layouts, keyboard and focus checks, accessibility, and My progress (the cards, the charts and their tables, reading a chart by mouse, touch and keyboard, the fast weight loss notice, and what is hidden for an eating disorder, with weight tracking off or with a fluid limit) | **310 passed**, 0 failed, **34 axe scans** with no violations | 18.3 s |
-| `tools/test-quality.js` | Whole-site quality: links, page structure, accessibility of existing pages | 930 passed, 42 axe scans | 12.5 s |
-| `tools/test-improvements.js` | Existing Daily Life Tools | 125 passed | 6.1 s |
-| `tools/test-resume.js` | Existing resume builder | 134 passed | 26.2 s |
-| `npm run test:family` | Existing Family Hub (two database suites and the browser suite) | 52, 26 and 90 passed | 21.1 s |
-| `tools/test-netlify-config.mjs` | The site's rules in `netlify.toml`, read with Netlify's own parsers: the 404 page for maintainer files, no public page hidden, the old `/listing?id=` move, the security headers, `_redirects` and `_headers` empty of rules, no page using what the headers turn off, and a 404 page that works at any address. It checks the files, not the live site | **61 passed**, 0 failed | 0.1 s |
+| `tools/test-health-db.mjs` | The account sync database design on a local database: consent before storage, cross-account isolation, admin isolation, export, deletion, age and safety checks | **55 passed**, 0 failed | 1.6 s |
+| `tools/test-my-health.mjs` | The page in Chromium: every view, consent, saving, allergy wording, barcode lookup (success, not found, network failure, hostile data), reports, backup and restore (including hostile and broken files), deletion, no outside requests, no Content Security Policy violations, phone layouts, keyboard and focus checks, accessibility, and My progress (the cards, the charts and their tables, reading a chart by mouse, touch and keyboard, the fast weight loss notice, and what is hidden for an eating disorder, with weight tracking off or with a fluid limit) | **313 passed**, 0 failed, **34 axe scans** with no violations | 17.6 s |
+| `tools/test-quality.js` | Whole-site quality: links, page structure, accessibility of existing pages | 930 passed, 42 axe scans | 12.6 s |
+| `tools/test-improvements.js` | Existing Daily Life Tools | 125 passed | 6.0 s |
+| `tools/test-resume.js` | Existing resume builder | 134 passed | 23.4 s |
+| `npm run test:family` | Existing Family Hub (two database suites and the browser suite) | 52, 26 and 90 passed | 21.6 s |
+| `tools/test-netlify-config.mjs` | The site's rules in `netlify.toml`, read with Netlify's own parsers: the 404 page for maintainer files, no public page hidden, the old `/listing?id=` move, the security headers, `_redirects` and `_headers` empty of rules, no page using what the headers turn off, and a 404 page that works at any address. It checks the files, not the live site | **61 passed**, 0 failed | 0.2 s |
 | `tools/test-public-data.js` | No private notes or database clients in public files | Passed | 0.1 s |
 | `tools/validate-data.js` | Directory data | 0 errors, 3 warnings (existing directory listings, unrelated to My Health) | 0.0 s |
 | `node build-pages.js` then `git diff --exit-code` | Generated pages are up to date | No differences | 0.2 s |
@@ -78,6 +79,7 @@ are from the last run, on 2026-12-04.
 | An open tooltip could cover the number printed above the newest week | Screenshot review | That number steps aside while a tooltip is open and comes back when it closes | Two browser checks (the first failed before the fix) |
 | The band for the week being read was hard to see in dark mode | Screenshot review | The band uses the page's line color | Screenshot review only |
 | A chart tooltip opened by hovering could be closed with Escape only while the chart had keyboard focus. WCAG 1.4.13 asks for a way to close it without moving the pointer or the focus | Accessibility review while writing these documents | Escape closes any open chart reading | A browser check (failed before the fix) |
+| The 7-day water line on Move, water & sleep and the water part of reports showed "0 fl oz" for days with nothing logged | Noticed while fixing the Today average; fixed after the owner agreed | The 7-day line says "not logged" for those days; reports list only the days with water logged, or "No entries." | Three browser checks (all failed before the fix) |
 
 Test mistakes that were fixed (not product problems): a database test expected 12 tables instead of 11, two
 browser tests waited for a view without opening it first, and an accessibility-scanner option itself

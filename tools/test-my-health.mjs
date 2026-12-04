@@ -798,6 +798,23 @@ await ctx.close();
   await p.click('[data-act=period][data-period=week]', { timeout: 3000 }).catch(() => {});
   ok('today, week: water is averaged over the days logged, not counted as 0 on the others', /68 fl oz.*2 days/.test(await cardText('Water')), await cardText('Water'));
 
+  // Move and reports: a day with no water logged says so, never "0 fl oz" (Tue, Dec 1 and Wed, Dec 2 have 1,500
+  // and 2,500 ml, about 51 and 85 fl oz; the other 5 of the last 7 days have nothing).
+  await load(seed(), 'move');
+  const moveWater = await p.locator('#mhView section:has(> h3:text-is("Water")) p', { hasText: 'Last 7 days' }).innerText({ timeout: 2000 }).catch(() => '');
+  ok('move: the last 7 days of water say "not logged" for days with nothing logged, not 0', /Tue 51 fl oz/.test(moveWater) && /Wed 85 fl oz/.test(moveWater) && (moveWater.match(/not logged/g) || []).length === 5 && !/\b0 fl oz/.test(moveWater), moveWater);
+  await load(seed(), 'data');
+  const reportWater = async period => {
+    await p.selectOption('form[data-form=report] select[name=period]', period, { timeout: 2000 }).catch(() => {});
+    await p.check('form[data-form=report] input[name=sections][value=water]', { timeout: 2000 }).catch(() => {});
+    await p.click('form[data-form=report] button[value=show]', { timeout: 2000 }).catch(() => {});
+    return p.locator('#mhReport h4:text-is("Water") + p').innerText({ timeout: 2000 }).catch(() => '');
+  };
+  const repWeek = await reportWater('week');
+  ok('report: water lists only the days with water logged, never 0', /Tue, Dec 1: 51 fl oz/.test(repWeek) && /Wed, Dec 2: 85 fl oz/.test(repWeek) && !/\b0 fl oz|Nov 28|Dec 4/.test(repWeek), repWeek);
+  const repDay = await reportWater('day');
+  ok('report: a period with no water logged says there are no entries', repDay === 'No entries.', repDay);
+
   // Nothing logged at all: a short explanation and where to start.
   const blankState = seed({ diary: {}, activity: [], sleep: {}, water: {}, weights: [] });
   await load(blankState);
