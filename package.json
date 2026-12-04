@@ -7,7 +7,8 @@
     "build": "node build-pages.js",
     "test:quality": "node tools/test-quality.js",
     "test:resume": "node tools/test-resume.js",
-    "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs"
+    "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs",
+    "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",

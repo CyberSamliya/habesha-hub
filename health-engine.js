@@ -59,9 +59,10 @@
   function bmi(weightKg, heightCm) {
     const w = num(weightKg), h = num(heightCm);
     if (w === null || h === null || h <= 0) return null;
-    const v = w / ((h / 100) ** 2);
+    // Categorize the value as shown (one decimal), as the CDC calculator does, so 24.96 shows as 25.0 Overweight.
+    const v = round(w / ((h / 100) ** 2), 1);
     const category = v < 18.5 ? 'Underweight' : v < 25 ? 'Healthy weight' : v < 30 ? 'Overweight' : 'Obesity';
-    return { value: round(v, 1), category };
+    return { value: v, category };
   }
 
   // Mifflin-St Jeor (Mifflin et al., Am J Clin Nutr 1990;51:241-7).
@@ -91,7 +92,8 @@
   }
 
   // Safety floors for any energy goal the tool suggests. Below these, nutrient needs are hard to meet
-  // without supervision (NHLBI and NIH weight management guidance use about 1,200 and 1,500 kcal).
+  // without supervision. They are the lower ends of the 2013 AHA/ACC/TOS guideline ranges (1,200 to 1,500 kcal
+  // for women, 1,500 to 1,800 for men); see docs/health/CALCULATIONS.md.
   const FLOOR = { female: 1200, male: 1500, unspecified: 1500 };
   const MAX_DEFICIT = 500;             // kcal/day, about 0.5 kg (1 lb) a week
   const MAX_LOSS_KG_WEEK = 0.5;        // the tool never suggests faster than about 1 lb a week
@@ -117,11 +119,14 @@
     return { available: true, bmr: b, tdee: t, target: round(target), floor, note, estimate: true };
   }
 
-  // Weeks to reach a weight goal at a safe rate. Refuses rates faster than MAX_LOSS_KG_WEEK.
-  function goalTimeline(currentKg, goalKg, ratePerWeekKg) {
+  // Weeks to reach a weight goal at a safe rate. Never faster than MAX_LOSS_KG_WEEK, and no plan for a goal
+  // in the underweight BMI range (when height is given). Weight gain is out of scope (refer to a dietitian).
+  function goalTimeline(currentKg, goalKg, ratePerWeekKg, heightCm) {
     const c = num(currentKg), g = num(goalKg), r = Math.min(num(ratePerWeekKg) || MAX_LOSS_KG_WEEK, MAX_LOSS_KG_WEEK);
-    if (c === null || g === null) return null;
-    if (g >= c) return { weeks: 0, ratePerWeekKg: 0 };
+    if (c === null || g === null || g <= 0) return null;
+    const gb = num(heightCm) ? bmi(g, heightCm) : null;
+    if (gb && gb.value < 18.5) return { refused: true, reason: 'That goal is in the underweight BMI range, so the tool will not plan for it. Please talk with a health care provider.' };
+    if (g >= c) return { weeks: 0, ratePerWeekKg: 0, gain: g > c };
     return { weeks: Math.ceil((c - g) / r), ratePerWeekKg: r, capped: (num(ratePerWeekKg) || 0) > MAX_LOSS_KG_WEEK };
   }
 
@@ -156,9 +161,9 @@
       niacin: { min: pick(16, 14), unit: 'mg', kind: 'RDA' }
     };
     if (kcal) T.macros = {
-      carbs: { low: round(kcal * 0.45 / 4), high: round(kcal * 0.65 / 4), unit: 'g', basis: '45-65% of calories (AMDR)' },
-      fat: { low: round(kcal * 0.20 / 9), high: round(kcal * 0.35 / 9), unit: 'g', basis: '20-35% of calories (AMDR)' },
-      protein: { low: round(kcal * 0.10 / 4), high: round(kcal * 0.35 / 4), unit: 'g', basis: '10-35% of calories (AMDR)' }
+      carbs: { low: round(kcal * 0.45 / 4), high: round(kcal * 0.65 / 4), unit: 'g', basis: '45 to 65% of calories, the AMDR' },
+      fat: { low: round(kcal * 0.20 / 9), high: round(kcal * 0.35 / 9), unit: 'g', basis: '20 to 35% of calories, the AMDR' },
+      protein: { low: round(kcal * 0.10 / 4), high: round(kcal * 0.35 / 4), unit: 'g', basis: '10 to 35% of calories, the AMDR' }
     };
     // Total water AI includes water from food (about 20%). Beverage estimate shown separately.
     T.water = (profile.considerations && profile.considerations.fluidRestriction)
@@ -237,7 +242,11 @@
       const out = Object.assign({}, d, { per100g: r.per100g, perServing: r.perServing, coverage: r.coverage, servingGrams: r.servingGrams,
         allergens: [...allergens], plant, ingredientsComplete: complete, flatIngredients: flat,
         ingredients: flat, kcalPerServing: r.perServing.kcal, fiberPerServing: r.perServing.fiber, sodiumPerServing: r.perServing.sodium,
-        tags: (d.tags || []).concat(d.ingredients.some(i => i.key === 'honey') ? ['honey'] : []) });
+        tags: (d.tags || []).concat(
+          d.ingredients.some(i => i.key === 'honey') ? ['honey'] : [],
+          flat.some(x => /^beef-/.test(x.key)) ? ['red-meat'] : [],
+          // e.g. oats: naturally gluten-free but often processed with wheat, so not offered as gluten-free
+          flat.some(x => foodByKey[x.key] && /processed with wheat/i.test(foodByKey[x.key].note || '')) ? ['gluten-uncertain'] : []) });
       out.ingredients = flat.map(x => ({ key: x.key, grams: x.grams }));
       done[id] = out; return out;
     }
@@ -296,7 +305,8 @@
     vegetarian: d => d.tags.includes('vegetarian') || d.plant,
     vegan: d => d.plant,
     fasting: d => d.plant && !d.tags.includes('honey'),       // Ethiopian Orthodox fasting days: no animal products
-    mediterranean: () => true,
+    // Simplified, documented rule: no red meat and at most 5 g saturated fat per serving (little butter).
+    mediterranean: d => !d.tags.includes('red-meat') && !!d.perServing && d.perServing.satFat !== null && d.perServing.satFat !== undefined && d.perServing.satFat <= 5,
     highFiber: d => (d.fiberPerServing || 0) >= 5,
     lowerSodium: d => d.sodiumPerServing !== null && d.sodiumPerServing <= 600,
     lactoseFree: d => !d.allergens.includes('milk'),
@@ -338,6 +348,9 @@
         let choices = options.filter(x => x.id !== prev && !today.includes(x.id));
         if (!choices.length) choices = options.filter(x => !today.includes(x.id));
         if (!choices.length) choices = options;
+        // With an energy target, prefer dishes that can reach at least half of this meal's share in 2 servings,
+        // so a cup of coffee or tea does not stand in for a snack.
+        if (energyKcal) { const filling = choices.filter(x => x.kcalPerServing && x.kcalPerServing * 2 >= energyKcal * share[s] / 2); if (filling.length) choices = filling; }
         const pick = choices[Math.floor(r() * choices.length)];
         let servings = 1;
         if (energyKcal && pick.kcalPerServing) servings = Math.min(2, Math.max(0.5, Math.round((energyKcal * share[s] / pick.kcalPerServing) * 2) / 2));
@@ -351,7 +364,7 @@
     if (energyKcal) {
       const floor = FLOOR[profile.sex] || FLOOR.unspecified;
       const low = plan.filter(p => p.kcal && p.kcal < floor);
-      if (low.length) warnings.push(low.length + ' day(s) come out below ' + floor + ' kcal with the available dishes. Add snacks or larger portions; the plan is a starting point, not a prescription.');
+      if (low.length) warnings.push((low.length === 1 ? '1 day comes' : low.length + ' days come') + ' out below ' + floor.toLocaleString('en-US') + ' kcal with the available dishes. Add snacks or larger portions; the plan is a starting point, not a prescription.');
     }
     if (patterns.includes('fasting')) warnings.push('Fasting days here mean meals without animal products. The tool never suggests skipping meals or long periods without food. If you have diabetes, are pregnant or take medicines, talk with your clinician and your priest about how to fast safely.');
     return { ok: true, days: plan, excluded, warnings, poolSize: pool.length };
@@ -385,16 +398,19 @@
   }
 
   // ------------------------------------------------------------------ activity
-  // MET values from the Compendium of Physical Activities (Ainsworth/Herrmann et al., 2011/2024).
+  // MET values from the Compendium of Physical Activities (Ainsworth et al. 2011; Herrmann et al. 2024).
+  // dancing: 5.0 is a mid-range value between the Compendium's slow and fast social dancing entries, not one
+  // specific entry. Re-check every value against the 2024 tables before launch (docs/health/CALCULATIONS.md).
   const MET = { walkingModerate: 3.5, walkingBrisk: 4.3, running: 8.0, cyclingLeisure: 5.8, strength: 3.5, stretching: 2.3, dancing: 5.0, soccer: 7.0, basketball: 6.5, housework: 3.3, gardening: 3.8 };
   const kcalFromMet = (met, kg, minutes) => (num(met) === null || num(kg) === null || num(minutes) === null) ? null : round(num(met) * 3.5 * num(kg) / 200 * num(minutes));
   // WHO 2020: 150-300 min moderate or 75-150 min vigorous per week (vigorous counts double), plus strength 2+ days.
+  // Strength training is a separate recommendation, so its minutes count as strength days, not aerobic minutes.
   function weeklyActivity(entries) {
     let moderate = 0, strengthDays = new Set();
     for (const e of entries) {
       const m = num(e.minutes) || 0; const met = MET[e.type] || num(e.met) || 0;
+      if (e.type === 'strength') { if (m > 0) strengthDays.add(e.date); continue; }
       if (met >= 6) moderate += 2 * m; else if (met >= 3) moderate += m;
-      if (e.type === 'strength') strengthDays.add(e.date);
     }
     return { moderateEquivalentMin: moderate, metsAerobicGoal: moderate >= 150, strengthDays: strengthDays.size, metsStrengthGoal: strengthDays.size >= 2 };
   }

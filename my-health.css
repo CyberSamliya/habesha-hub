@@ -1,0 +1,212 @@
+/* Habesha Health & Wellness Center (My Health). Loaded only by my-health.html, before shell.css.
+ * Rules are scoped to body.mh, with enough specificity to sit on top of the shared shell styles.
+ * Palette: emerald, deep blue and warm neutrals. Every text pair meets WCAG 2.2 AA contrast
+ * (checked ratios are listed in docs/health/ACCESSIBILITY.md). Light and dark themes follow the
+ * device setting unless the person picks one under "My data".
+ */
+body.mh, body.mh *, body.mh *::before, body.mh *::after { box-sizing: border-box; }
+html.mh-large { font-size: 118.75%; }
+body.mh :is(button, input, select, textarea) { font: inherit; }
+
+/* ---------- theme variables ---------- */
+body.hh-shell.mh {
+  --mh-bg: #f7f5f0; --mh-surface: #ffffff; --mh-surface-2: #f1eee6; --mh-ink: #1b2330; --mh-muted: #4f5a68;
+  --mh-line: #ddd8cc; --mh-field: #7a8291; --mh-link: #0b6b4b; --mh-accent: #0e7c57; --mh-accent-ink: #ffffff;
+  --mh-accent-soft: #e7f4ee; --mh-accent-soft-ink: #0e5a40; --mh-blue: #12355b; --mh-blue-2: #0f5a48;
+  --mh-warn-bg: #fff6e0; --mh-warn-ink: #6b4a00; --mh-warn-line: #d9a93a;
+  --mh-danger-bg: #fdecea; --mh-danger-ink: #8a1c12; --mh-danger-line: #c9483c;
+  --mh-focus: #1a5fb4; --mh-shadow: 0 10px 24px rgba(18, 33, 51, .08);
+  color-scheme: light; margin: 0; background: var(--mh-bg); color: var(--mh-ink);
+}
+@media (prefers-color-scheme: dark) {
+  body.hh-shell.mh:not(.mh-light) {
+    --mh-bg: #0f1722; --mh-surface: #172231; --mh-surface-2: #1d2a3b; --mh-ink: #e9edf2; --mh-muted: #b4bfcc;
+    --mh-line: #2c3a4f; --mh-field: #76869c; --mh-link: #5fd3a6; --mh-accent: #5fd3a6; --mh-accent-ink: #0b1520;
+    --mh-accent-soft: #12302a; --mh-accent-soft-ink: #bfe9d6; --mh-blue: #0c2440; --mh-blue-2: #0b3a31;
+    --mh-warn-bg: #33290f; --mh-warn-ink: #f5d98b; --mh-warn-line: #8a6d1f;
+    --mh-danger-bg: #3a1714; --mh-danger-ink: #ffb4a8; --mh-danger-line: #a8473c;
+    --mh-focus: #9cc8ff; --mh-shadow: none; color-scheme: dark;
+  }
+}
+body.hh-shell.mh.mh-dark {
+  --mh-bg: #0f1722; --mh-surface: #172231; --mh-surface-2: #1d2a3b; --mh-ink: #e9edf2; --mh-muted: #b4bfcc;
+  --mh-line: #2c3a4f; --mh-field: #76869c; --mh-link: #5fd3a6; --mh-accent: #5fd3a6; --mh-accent-ink: #0b1520;
+  --mh-accent-soft: #12302a; --mh-accent-soft-ink: #bfe9d6; --mh-blue: #0c2440; --mh-blue-2: #0b3a31;
+  --mh-warn-bg: #33290f; --mh-warn-ink: #f5d98b; --mh-warn-line: #8a6d1f;
+  --mh-danger-bg: #3a1714; --mh-danger-ink: #ffb4a8; --mh-danger-line: #a8473c;
+  --mh-focus: #9cc8ff; --mh-shadow: none; color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+body.mh [hidden] { display: none !important; }
+body.mh main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 32px; }
+body.mh main:focus { outline: none; }
+body.mh main a, body.mh dialog a { color: var(--mh-link); text-underline-offset: 2px; }
+body.mh main a:hover { color: var(--mh-ink); }
+body.mh :focus-visible { outline: 3px solid var(--mh-focus); outline-offset: 2px; }
+body.mh .skip { position: absolute; left: -10000px; top: 8px; z-index: 100; padding: 10px 14px; border-radius: 8px; background: #fff; color: #0e1a2b; font-weight: 700; }
+body.mh .skip:focus { left: 16px; }
+body.mh :is(h1, h2, h3, h4) { color: var(--mh-ink); line-height: 1.25; margin: 1.1em 0 .45em; }
+body.mh .mh-view h2 { font-size: clamp(1.45rem, 3.6vw, 1.9rem); margin-top: .4em; }
+body.mh .mh-view h3 { font-size: 1.15rem; }
+body.mh .mh-view h4 { font-size: 1rem; }
+body.mh p, body.mh li, body.mh dd { max-width: 75ch; }
+body.mh :is(ul, ol) { padding-left: 1.3em; }
+body.mh li + li { margin-top: .25em; }
+body.mh dt { font-weight: 700; margin-top: .6em; }
+body.mh dd { margin: .15em 0 0; }
+body.mh details { margin: .8em 0; }
+body.mh summary { cursor: pointer; font-weight: 700; color: var(--mh-link); min-height: 32px; }
+body.mh .mh-sub { color: var(--mh-muted); font-size: .92rem; }
+body.mh span.mh-unknown { color: var(--mh-muted); font-style: italic; }
+body.mh .mh-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.mh .mh-am, body.mh [lang="am"] { font-family: "Noto Sans Ethiopic", "Plus Jakarta Sans", sans-serif; }
+
+/* ---------- hero, notices, tabs ---------- */
+body.mh .mh-hero { margin: 4px 0 16px; padding: clamp(20px, 4vw, 36px); border-radius: 20px; color: #fff;
+  background: linear-gradient(135deg, var(--mh-blue) 0%, var(--mh-blue-2) 100%); }
+body.mh .mh-hero h1 { color: #fff; font-size: clamp(1.75rem, 5vw, 2.75rem); margin: .2em 0 .3em; }
+body.mh .mh-hero .mh-eyebrow { color: #c9ecdd; }
+body.mh .mh-hero .mh-lead { color: #fff; font-size: 1.08rem; margin: 0 0 .8em; }
+body.mh .mh-eyebrow { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mh-muted); }
+body.mh .mh-badge { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .35); color: #fff; font-size: .88rem; font-weight: 600; }
+body.mh .mh-notice { margin: 0 0 10px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--mh-line); border-left: 5px solid var(--mh-accent); background: var(--mh-surface); }
+body.mh .mh-langnote { margin: 0 0 14px; color: var(--mh-muted); font-size: .9rem; }
+body.hh-shell.mh nav#mhTabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+body.mh #mhTabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--mh-line);
+  background: var(--mh-surface); color: var(--mh-ink); font-weight: 600; font-size: .94rem; text-decoration: none; }
+body.mh #mhTabs a:hover { border-color: var(--mh-accent); }
+body.mh #mhTabs a[aria-current="page"] { background: var(--mh-accent); border-color: var(--mh-accent); color: var(--mh-accent-ink); }
+
+/* Status messages float near the bottom of the screen and fade after a few seconds (see say() in my-health.js). */
+/* Room for the sticky header and the status message when focus scrolls the page (WCAG 2.2, 2.4.11).
+   my-health.js replaces the top value with the header's measured height. */
+html { scroll-padding-top: 108px; scroll-padding-bottom: 80px; }
+body.mh .mh-status { margin: 0; }
+body.mh .mh-status:not(:empty) { position: fixed; z-index: 60; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: min(600px, calc(100% - 32px));
+  padding: 12px 18px; border-radius: 12px; background: var(--mh-ink); color: var(--mh-bg); font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+
+/* ---------- panels and cards ---------- */
+body.mh .mh-view { min-height: 40vh; }
+body.mh :is(.mh-panel, .mh-meal, .mh-callout, .mh-pick, .mh-report) { margin: 14px 0; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--mh-line); background: var(--mh-surface); box-shadow: var(--mh-shadow); }
+body.mh .mh-callout { background: var(--mh-accent-soft); color: var(--mh-accent-soft-ink); border-color: transparent; box-shadow: none; }
+body.mh .mh-callout a { color: inherit; font-weight: 700; }
+body.mh .mh-pick { background: var(--mh-surface-2); box-shadow: none; }
+body.mh :is(.mh-panel, .mh-meal, .mh-pick, .mh-report) > :first-child { margin-top: 0; }
+body.mh .mh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+body.mh .mh-card { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--mh-line); background: var(--mh-surface); box-shadow: var(--mh-shadow); }
+body.mh .mh-card :is(h3, h4) { margin: 0 0 .3em; font-size: 1rem; }
+body.mh .mh-card p { margin: .3em 0; }
+body.mh .mh-big { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+body.mh .mh-card .mh-big { margin: .1em 0 .2em; }
+body.mh meter { display: block; width: 100%; height: 12px; margin: 6px 0; }
+body.mh .mh-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--mh-surface-2); border: 1px solid var(--mh-line); color: var(--mh-muted); font-size: .8rem; font-weight: 600; }
+body.mh .mh-list { list-style: none; padding: 0; }
+body.mh .mh-list li { padding: 10px 0; border-bottom: 1px solid var(--mh-line); }
+body.mh .mh-columns { columns: 2 240px; column-gap: 28px; }
+body.mh .mh-columns li { break-inside: avoid; }
+body.mh .mh-meal ul { list-style: none; padding: 0; margin: 0; }
+body.mh .mh-meal li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mh-line); }
+body.mh .mh-meal h3 { margin: 0 0 .3em; font-size: 1.05rem; }
+
+/* ---------- alerts ---------- */
+body.mh .mh-warn { color: var(--mh-warn-ink); background: var(--mh-warn-bg); border-left: 4px solid var(--mh-warn-line); padding: 10px 14px; border-radius: 10px; }
+body.mh ul.mh-warn { padding-left: 2em; }
+body.mh :is(.mh-emergency, .mh-allergy) { margin: 14px 0; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--mh-line); }
+body.mh .mh-emergency { background: var(--mh-danger-bg); color: var(--mh-danger-ink); border-color: var(--mh-danger-line); }
+body.mh .mh-emergency :is(h3, a, strong) { color: var(--mh-danger-ink); }
+body.mh .mh-emergency h3 { margin-top: 0; }
+body.mh .mh-allergy p { margin: 0 0 .3em; }
+body.mh .mh-allergy ul { margin: .3em 0 0; }
+body.mh .mh-allergy.mh-contains { background: var(--mh-danger-bg); color: var(--mh-danger-ink); border-color: var(--mh-danger-line); }
+body.mh :is(.mh-allergy.mh-unknown, .mh-allergy.mh-may-contain) { background: var(--mh-warn-bg); color: var(--mh-warn-ink); border-color: var(--mh-warn-line); }
+body.mh .mh-allergy.mh-not-found { background: var(--mh-accent-soft); color: var(--mh-accent-soft-ink); border-color: transparent; }
+
+/* ---------- forms and buttons ---------- */
+body.mh :is(.mh-form, .mh-inline) { margin: 10px 0; }
+body.mh .mh-form > label:not(.mh-check), body.mh .mh-form fieldset > label:not(.mh-check), body.mh .mh-inline > label:not(.mh-check), body.mh .mh-grid4 > label:not(.mh-check) { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-weight: 600; }
+body.mh .mh-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+body.mh .mh-inline > label { margin: 0; }
+body.mh .mh-grid4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 14px; }
+body.mh fieldset { margin: 14px 0; padding: 10px 14px 12px; border: 1px solid var(--mh-line); border-radius: 12px; }
+body.mh legend { padding: 0 6px; font-weight: 700; }
+body.mh :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) {
+  font: inherit; color: var(--mh-ink); background: var(--mh-surface); border: 1px solid var(--mh-field); border-radius: 10px; padding: 8px 10px; min-height: 44px; max-width: 100%; }
+body.mh textarea { width: 100%; min-height: 0; }
+body.mh .mh-form > label > :is(input, select) { width: min(100%, 420px); }
+body.mh input[type=search] { width: min(100%, 420px); }
+body.mh .mh-check { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; min-height: 32px; font-weight: 400; cursor: pointer; }
+body.mh .mh-check input { width: 24px; height: 24px; margin: 1px 0 0; flex: none; accent-color: var(--mh-accent); }
+body.mh .mh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+body.mh :is(.mh-btn, .mh-chip, .mh-result) { font: inherit; cursor: pointer; text-decoration: none; }
+body.mh .mh-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 10px;
+  border: 1px solid var(--mh-field); background: var(--mh-surface); color: var(--mh-ink); font-weight: 700; line-height: 1.2; }
+body.mh .mh-btn:hover { border-color: var(--mh-accent); }
+body.mh .mh-btn.primary, body.mh a.mh-btn.primary { background: var(--mh-accent); border-color: var(--mh-accent); color: var(--mh-accent-ink); }
+body.mh .mh-btn.primary:hover { filter: brightness(1.08); }
+body.mh .mh-btn.danger { color: var(--mh-danger-ink); border-color: var(--mh-danger-line); background: var(--mh-surface); }
+body.mh .mh-btn.small { min-height: 36px; padding: 4px 12px; font-size: .9rem; }
+body.mh a.mh-btn { color: var(--mh-ink); }
+body.mh .mh-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+body.mh .mh-seg [aria-pressed="true"] { background: var(--mh-accent); border-color: var(--mh-accent); color: var(--mh-accent-ink); }
+body.mh .mh-chip { display: inline-flex; align-items: center; min-height: 36px; margin: 3px 2px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--mh-field); background: var(--mh-surface); color: var(--mh-ink); }
+body.mh .mh-results { list-style: none; padding: 0; margin: 6px 0; max-width: 560px; }
+body.mh .mh-results li { margin: 0; }
+body.mh .mh-result { display: block; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; border: 1px solid var(--mh-line); border-top-width: 0; background: var(--mh-surface); color: var(--mh-ink); }
+body.mh .mh-results li:first-child .mh-result { border-top-width: 1px; border-radius: 10px 10px 0 0; }
+body.mh .mh-results li:last-child .mh-result { border-radius: 0 0 10px 10px; }
+body.mh .mh-results li:only-child .mh-result { border-radius: 10px; }
+body.mh .mh-result:hover { background: var(--mh-surface-2); }
+
+/* ---------- tables ---------- */
+body.mh .mh-scroll { overflow-x: auto; margin: 10px 0; }
+body.mh .mh-table { border-collapse: collapse; width: 100%; background: var(--mh-surface); font-size: .95rem; }
+body.mh .mh-table caption { text-align: left; font-weight: 700; padding: 6px 0; caption-side: top; }
+body.mh .mh-table :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--mh-line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+body.mh .mh-table thead th { background: var(--mh-surface-2); font-size: .85rem; }
+body.mh .mh-table tbody th { font-weight: 600; }
+body.mh .mh-plan { min-width: 640px; }
+body.mh .mh-plan td { overflow-wrap: normal; }
+
+/* ---------- breathing exercise ---------- */
+body.mh .mh-breathe { width: 120px; height: 120px; margin: 18px auto 6px; border-radius: 50%; background: var(--mh-accent-soft); border: 4px solid var(--mh-accent); transform: scale(.7); transition: transform 4s ease-in-out, background-color 4s; }
+body.mh .mh-breathe.s0, body.mh .mh-breathe.s1 { transform: scale(1); }
+body.mh .mh-breathe.s2, body.mh .mh-breathe.s3 { transform: scale(.7); }
+body.mh #mhBreatheCue { text-align: center; max-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.mh .mh-breathe { transition: none; transform: none; }
+  body.mh .mh-breathe.s0, body.mh .mh-breathe.s1 { background: var(--mh-accent); }
+}
+
+/* ---------- dialogs and footer ---------- */
+body.mh dialog { width: min(560px, calc(100% - 32px)); padding: 20px 22px; border: 1px solid var(--mh-line); border-radius: 16px; background: var(--mh-surface); color: var(--mh-ink); }
+body.mh dialog::backdrop { background: rgba(10, 18, 30, .6); }
+body.mh dialog h2 { margin-top: 0; font-size: 1.3rem; }
+body.mh footer.mh-footer { padding: 22px max(16px, calc((100% - 1120px) / 2)); font-size: .9rem; }
+body.mh footer.mh-footer p { margin: 0; max-width: 90ch; }
+body.mh #mhPrint { display: none; }
+
+@media (max-width: 560px) {
+  body.mh main { width: calc(100% - 24px); padding-top: 12px; }
+  body.mh .mh-hero { border-radius: 16px; }
+  body.mh :is(.mh-panel, .mh-meal, .mh-callout, .mh-pick, .mh-report) { padding: 14px; }
+  body.mh .mh-inline { align-items: stretch; }
+  body.mh .mh-inline > :is(label, .mh-btn) { flex: 1 1 100%; }
+  body.mh .mh-inline > label > :is(input, select) { width: 100%; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  body.hh-shell.mh { background: #fff; color: #000; --mh-ink: #000; --mh-muted: #333; --mh-surface: #fff; --mh-surface-2: #f2f2f2; --mh-line: #999; --mh-shadow: none; }
+  body.mh :is(header.hh-header, .skip, #mhTabs, .mh-langnote, .mh-status, footer, dialog, form, button, .mh-actions, .mh-seg, meter) { display: none !important; }
+  body.mh .mh-hero { background: none; color: #000; padding: 0; }
+  body.mh .mh-hero :is(h1, p) { color: #000; }
+  body.mh .mh-badge { border-color: #999; color: #000; }
+  body.mh :is(.mh-panel, .mh-card, .mh-meal, .mh-report, .mh-pick) { box-shadow: none; break-inside: avoid; }
+  body.mh .mh-plan { min-width: 0; }
+  body.mh .mh-scroll { overflow: visible; }
+  body.mh a { color: #000; }
+  /* "Print plan" and "Print report" copy one section into #mhPrint and print only that. */
+  body.mh.mh-print-one > :not(#mhPrint) { display: none !important; }
+  body.mh.mh-print-one #mhPrint { display: block; padding: 0; }
+}

@@ -22,6 +22,8 @@ ok('BMI value', H.bmi(70, 175).value === 22.9, H.bmi(70, 175));
 ok('BMI category healthy', H.bmi(70, 175).category === 'Healthy weight');
 ok('BMI 25 is overweight', H.bmi(76.5625, 175).category === 'Overweight');
 ok('BMI 30 is obesity', H.bmi(91.875, 175).category === 'Obesity');
+ok('BMI category matches the value shown (24.96 shows as 25.0, Overweight)', H.bmi(150 / 2.2046226218, 165.1).value === 25 && H.bmi(150 / 2.2046226218, 165.1).category === 'Overweight', H.bmi(150 / 2.2046226218, 165.1));
+ok('BMI 24.94 stays healthy weight', H.bmi(68, 165.1).category === 'Healthy weight', H.bmi(68, 165.1));
 ok('BMI missing input is null', H.bmi(null, 175) === null);
 
 // ---- Mifflin-St Jeor, hand-checked: 10w + 6.25h - 5a + s
@@ -129,6 +131,13 @@ ok('fasting plan only plant-based', plan.days.flatMap(d => Object.values(d.meals
 ok('fasting plan explains it never skips meals', plan.warnings.some(w => /never suggests skipping meals/.test(w)));
 plan = H.mealPlan({ dishes, days: 30, patterns: ['glutenFree'], allergens: ['peanut'], seed: 9 });
 ok('30-day gluten-free plan', plan.days.length === 30 && plan.days.flatMap(d => Object.values(d.meals)).filter(Boolean).every(m => !D(m.id).allergens.includes('wheat') && !D(m.id).allergens.includes('gluten') && !D(m.id).allergens.includes('peanut')));
+ok('oats are not offered as gluten-free (often processed with wheat)', D('oatmeal-banana').tags.includes('gluten-uncertain') && !H.PATTERNS.glutenFree(D('oatmeal-banana')));
+ok('gluten-free plan never includes uncertain dishes', plan.days.flatMap(d => Object.values(d.meals)).filter(Boolean).every(m => !D(m.id).tags.includes('gluten-uncertain')));
+ok('red meat dishes tagged', D('tibs').tags.includes('red-meat') && D('kitfo').tags.includes('red-meat') && !D('misir-wat').tags.includes('red-meat'));
+ok('Mediterranean-style: no red meat, low saturated fat', !H.PATTERNS.mediterranean(D('tibs')) && !H.PATTERNS.mediterranean(D('doro-wat')) && H.PATTERNS.mediterranean(D('misir-wat')) && H.PATTERNS.mediterranean(D('salmon-plate')));
+ok('Mediterranean-style: unknown saturated fat is excluded', !H.PATTERNS.mediterranean({ tags: [], perServing: { satFat: null } }));
+plan = H.mealPlan({ dishes, days: 14, patterns: ['mediterranean'], seed: 4 });
+ok('14-day Mediterranean-style plan fills every slot', plan.days.length === 14 && plan.days.every(d => Object.values(d.meals).every(Boolean)), plan.warnings);
 ok('days capped at 30', H.mealPlan({ dishes, days: 400 }).days.length === 30);
 ok('eating disorder: planner refuses', H.mealPlan({ dishes, profile: { considerations: { eatingDisorder: true } } }).ok === false);
 const incomplete = dishes.map(d => d.id === 'shiro' ? { ...d, ingredientsComplete: false } : d);
@@ -136,7 +145,10 @@ ok('incomplete dish excluded when allergies declared', H.mealPlan({ dishes: inco
 ok('no dish twice in one day', H.mealPlan({ dishes, days: 30, seed: 4 }).days.every(d => { const ids = Object.values(d.meals).filter(Boolean).map(m => m.id); return new Set(ids).size === ids.length; }));
 ok('same seed, same plan', JSON.stringify(H.mealPlan({ dishes, seed: 5 }).days) === JSON.stringify(H.mealPlan({ dishes, seed: 5 }).days));
 const low = H.mealPlan({ dishes: dishes.filter(d => d.id === 'buna' || d.id === 'gomen' || d.id === 'shai'), days: 2, energyKcal: 2000, profile: { sex: 'female' } });
-ok('low-energy plan warns', low.warnings.some(w => /below 1200 kcal/.test(w)), low.warnings);
+ok('low-energy plan warns', low.warnings.some(w => /^2 days come out below 1,200 kcal/.test(w)), low.warnings);
+const sized = H.mealPlan({ dishes, days: 30, energyKcal: 2000, patterns: ['fasting'], seed: 11 });
+ok('with an energy target, coffee or tea never fills a meal slot', sized.days.every(d => Object.values(d.meals).every(m => !m || !['buna', 'shai'].includes(m.id))), sized.days.map(d => d.meals.snack && d.meals.snack.id));
+ok('without an energy target, drinks can still appear as snacks', [1, 2, 3, 4, 5, 6].some(seed => H.mealPlan({ dishes, days: 30, patterns: ['fasting'], seed }).days.some(d => d.meals.snack && ['buna', 'shai'].includes(d.meals.snack.id))));
 const groceries = H.groceryList(H.mealPlan({ dishes, days: 7, seed: 1 }), Object.fromEntries(dishes.map(d => [d.id, d])), Object.fromEntries(FOODS.map(f => [f.key, f])));
 ok('grocery list aggregates', groceries.length > 5 && groceries.every(x => x.grams > 0));
 
@@ -149,9 +161,15 @@ ok('insights say not medical', ins.some(i => /not a medical finding/.test(i.text
 ok('needs 3 days', H.insights(days.slice(0, 2), T)[0].text.includes('at least 3'));
 ok('MET kcal', H.kcalFromMet(3.5, 70, 30) === 129);  // 3.5*3.5*70/200*30 = 128.6
 const wk = H.weeklyActivity([{ type: 'walkingBrisk', minutes: 100, date: 'a' }, { type: 'running', minutes: 30, date: 'b' }, { type: 'strength', minutes: 20, date: 'c' }, { type: 'strength', minutes: 20, date: 'd' }]);
-ok('WHO weekly: vigorous counts double', wk.moderateEquivalentMin === 200 && wk.metsAerobicGoal && wk.metsStrengthGoal, wk);
+ok('WHO weekly: vigorous counts double, strength counted separately', wk.moderateEquivalentMin === 160 && wk.metsAerobicGoal && wk.metsStrengthGoal, wk);
+ok('strength minutes are not aerobic minutes', H.weeklyActivity([{ type: 'strength', minutes: 200, date: 'a' }]).moderateEquivalentMin === 0);
+ok('light activity (stretching) is not counted as moderate', H.weeklyActivity([{ type: 'stretching', minutes: 60, date: 'a' }]).moderateEquivalentMin === 0);
 ok('sleep across midnight', H.sleepHours('22:30', '06:45') === 8.25);
 ok('sleep bad input', H.sleepHours('late', '7') === null);
 
+ok('goal timeline: underweight goal refused', H.goalTimeline(70, 45, 0.5, 170).refused === true);
+ok('goal timeline: 5 kg at 0.5 kg a week is 10 weeks', H.goalTimeline(80, 75, 0.5, 175).weeks === 10);
+ok('goal timeline: faster rates are capped', H.goalTimeline(80, 75, 2, 175).weeks === 10 && H.goalTimeline(80, 75, 2, 175).capped === true);
+ok('goal timeline: gain is flagged, not planned', H.goalTimeline(60, 65, 0.5, 170).gain === true && H.goalTimeline(60, 65, 0.5, 170).weeks === 0);
 console.log(`health engine: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
