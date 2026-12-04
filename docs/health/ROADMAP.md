@@ -62,7 +62,7 @@ security and consent checks, is ready for that decision and passes 55 isolation 
 |---|---|---|
 | Grocery list generator | Built | Part of every meal plan, sorted by food group, printable. |
 | Recipe calculator | Built | Nutrition per serving and per 100 g; saved recipes can be logged. |
-| Barcode scanning | Partly built | Typing the barcode number looks the product up in Open Food Facts and asks the person to confirm before saving; values can always be entered by hand. Camera scanning is not built: the site's Permissions-Policy blocks the camera, and a scanner needs a privacy review. |
+| Barcode scanning | Partly built | Typing the barcode number looks the product up in Open Food Facts and asks the person to confirm before saving; values can always be entered by hand. Camera scanning is not built: the site's intended Permissions-Policy (in `netlify.toml`) turns the camera off, and a scanner needs a privacy review. |
 | Activity tracking | Built | Minutes or steps; weekly minutes against the WHO 150 to 300 guidance; strength days. |
 | Hydration tracking | Built | A reference amount marked "not a rule", hidden for anyone whose clinician limits fluids. |
 | Sleep tracking | Built | Bedtime, wake time and quality; the CDC's 7 hours or more for adults. |

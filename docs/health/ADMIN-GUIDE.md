@@ -30,6 +30,7 @@ design (not built) has no administrator rule at all (see [ARCHITECTURE.md](ARCHI
 | Update USDA food values | [CONTENT-SOP.md](CONTENT-SOP.md) section 5 ("Rebuilding the USDA food file"). Never edit `health-foods-data.js` by hand. |
 | Change the shared site header or menu | Edit `tools/build-shell.js` and `site-shell.js`, then run `node build-pages.js` and commit every regenerated page. The automated checks reject pages that are out of date. |
 | Hide the My Health tab quickly | [DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md) section 6. |
+| Change a redirect, a 404 rule or a security header | Edit `netlify.toml`, never `_redirects` or `_headers`: this site's Netlify build ignores those two files ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1). Then run `npm run test:netlify` and check the change on the pull request's Netlify preview. |
 | Someone says their entries are gone | Entries live only in that browser. Clearing browser data, private windows, "Don't save (this visit only)" or a different device or browser all explain it. If they downloaded a backup, **My data**, **Restore from a backup** brings it back. Nobody at Habesha Hub can recover it. |
 | Someone asks you to delete or send them their data | Habesha Hub holds no copy. Explain that **My data** shows, downloads and deletes everything, and that clearing the browser's site data also deletes it. Keep a record of the request and your reply, without any health details. Counsel should confirm this reply before launch ([PRIVACY-IMPACT.md](PRIVACY-IMPACT.md), sections 10 and 11). |
 | Someone reports a wrong allergen, a wrong crisis number or a safety problem | Treat it as an incident (section 4). |
@@ -44,6 +45,7 @@ only.
 npm install --ignore-scripts
 npx playwright install chromium     # once, for the browser tests
 node tools/validate-data.js
+npm run test:netlify                # the site's Netlify rules: 404 pages, redirects, security headers
 node build-pages.js && git diff --exit-code -- '*.html' sitemap.xml   # pages must already be up to date
 npm run test:health                 # My Health: calculations, database isolation, browser and accessibility
 npm test && npm run test:quality && npm run test:resume && npm run test:family
@@ -55,6 +57,7 @@ node tools/test-public-data.js
 | `tools/test-health-engine.mjs` | Formulas, unit conversions, energy floors, refusals for pregnancy, kidney disease and eating disorders, "missing is not zero", allergen screening that never says "safe", and meal plans that respect patterns and allergies. |
 | `tools/test-health-db.mjs` | The account sync database design in a local in-memory Postgres (PGlite): one person cannot read or change another's rows, admins get nothing, nothing is saved without consent, export and deletion work. Nothing is sent to Supabase. |
 | `tools/test-my-health.mjs` | The real page in Chromium: consent, saving, every view, allergy wording, the barcode lookup (with the network call replaced by a test reply), reports, backup and restore, deletion, no outside requests, no Content Security Policy violations, layouts at phone sizes, keyboard checks, and 30 axe accessibility scans. Set `HH_OUTPUT_DIR=<folder>` to keep screenshots. |
+| `tools/test-netlify-config.mjs` | The rules in `netlify.toml`, read with Netlify's own parsers: maintainer files such as `/docs/health/*` and `/supabase/health-phase1.sql` get the 404 page, no public page is hidden, old `/listing?id=` addresses move to the place pages, every page gets the security headers, and no page uses what those headers turn off (camera, microphone, location, payments, frames). `_redirects` and `_headers` must hold no rules, because Netlify does not apply them on this site. It checks the file, not the live site: a Netlify preview confirms the rules. |
 
 The same commands run in GitHub Actions on every push (`.github/workflows/validate.yml`).
 

@@ -4,7 +4,9 @@
 22.23.5, Playwright 1.63.0 with Chromium 158, axe-core 4.14.0 and PGlite 0.6.1 (an in-memory Postgres).
 GitHub Actions runs the same suites with Playwright 1.62.1 on every push. All data used in testing is made up.
 On 2026-12-04 one check was added to the site quality suite and two to the My Health page suite (section 3), and
-every suite was run again: all pass.
+every suite was run again: all pass. Later that day a new suite for the site's Netlify rules was added (60
+checks, section 1), after the 404 rules and security headers turned out not to be in effect on the live site
+(issue 10), and every suite was run once more: all pass.
 
 **Result: every check passed.** Nothing was skipped. The whole run takes about 70 seconds.
 
@@ -19,6 +21,7 @@ every suite was run again: all pass.
 | `tools/test-improvements.js` | Existing Daily Life Tools | 125 passed | 5.1 s |
 | `tools/test-resume.js` | Existing resume builder | 134 passed | 21.9 s |
 | `npm run test:family` | Existing Family Hub (two database suites and the browser suite) | 52, 26 and 90 passed | 19.2 s |
+| `tools/test-netlify-config.mjs` | The site's rules in `netlify.toml`, read with Netlify's own parsers: the 404 page for maintainer files, no public page hidden, the old `/listing?id=` move, the security headers, `_redirects` and `_headers` empty of rules, and no page using what the headers turn off. It checks the file, not the live site | **60 passed**, 0 failed | 0.2 s |
 | `tools/test-public-data.js` | No private notes or database clients in public files | Passed | 0.1 s |
 | `tools/validate-data.js` | Directory data | 0 errors, 3 warnings (existing directory listings, unrelated to My Health) | 0.0 s |
 | `node build-pages.js` then `git diff --exit-code` | Generated pages are up to date | No differences | 0.2 s |
@@ -63,6 +66,7 @@ every suite was run again: all pass.
 | The homepage menu overflowed at 1280 px (already failing on `main` before this work; the new menu link made it slightly worse) | Existing quality suite | Header layout fixed in `redesign.css` | Existing quality suite |
 | Daily Life Tools buttons had too little contrast while the mouse was over them: 4.29:1, under the 4.5:1 minimum. The shared site styles make their text `#0e7c57`, which is too light for that page's hover color. Already the case on `main` | The existing site quality suite, which caught it only now and then (section 6) | Darker text while hovered (`#0a5e42`, 6.35:1) in `daily-tools.css`; red buttons and the selected tool keep their colors | A new scan hovers a tool button on purpose |
 | The skip link changed the address to `#mh-main`. The page reads the address to pick the view, so it switched to Today, dropped anything typed but not saved, and moved focus to the Today heading a moment later | The page suite on GitHub after the merge, which saw the late focus move only sometimes (section 6) | The skip link moves focus itself and leaves the address alone | Two checks: the address stays the same, and from the Food diary the view and the typed text stay |
+| The site's 404 rules and security headers were never applied: the build set in the Netlify dashboard publishes its own `_redirects` and `_headers`. The live site served `/docs/health/README.md`, and old `/listing?id=` links moved only through the browser script | A check after the second release: the owner opened `/docs/health/README.md` on the live site and the document showed. Netlify's deploy summaries and request logs then confirmed it (issue 10) | The same rules moved to `netlify.toml`, which Netlify reads at the start of every build; `_redirects` and `_headers` hold only a note. Not in effect until a Netlify preview confirms it and the owner approves a merge | `tools/test-netlify-config.mjs`, run in CI on every push |
 
 Test mistakes that were fixed (not product problems): a database test expected 12 tables instead of 11, two
 browser tests waited for a view without opening it first, and an accessibility-scanner option itself
@@ -71,6 +75,12 @@ requested a font that the page's security policy correctly blocked.
 **Proof that the tests can fail:** a deliberately weakened copy of the database design (everyone can read
 every row) failed 6 isolation tests; the layout test fails without the checkbox fix; the focus test finds up
 to 12 hidden controls without the scroll-padding fix; the new hover scan fails without the Daily Life Tools fix; the two new skip link checks fail without the skip link fix.
+The Netlify suite was run on a scratch copy broken in eight ways: with the old `_redirects` restored (1 check
+failed), without the `/docs/health/*` rule (21 failed), with a 404 rule for `/places/*` (1), with an `<iframe>`
+added to a page (1), with `X-Frame-Options` weakened to `SAMEORIGIN` (1), with a `[build]` section added (1),
+with broken TOML (48), and with an emergency 404 rule for My Health but without the step that marks it as
+deliberate (1). With the full emergency steps in [DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 6,
+all 60 checks pass.
 
 ## 4. Unresolved issues and limits
 
@@ -85,7 +95,7 @@ to 12 hidden controls without the scroll-padding fix; the new hover scan fails w
 | 7 | Fonts load from Google Fonts | Visitors' IP addresses reach Google; the tests replace the font files | Self-host the fonts |
 | 8 | The "dancing" activity uses a mid-range MET value (5.0), not one Compendium entry | Small error in activity calorie estimates | Re-check all MET values against the 2024 Compendium tables |
 | 9 | No Amharic or Tigrinya version; Amharic names are drafts; Tigrinya names hidden | Not yet usable in those languages | Phase 3 translation and review |
-| 10 | Netlify's last production deploy summary reported 4 redirect rules and 1 header rule, while the files hold 16 and 2 | The 404 rules for maintainer folders might not all be active | Check the deploy log ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) |
+| 10 | Confirmed on 2026-12-04: none of the rules in `_redirects` and `_headers` were applied, because the build set in the Netlify dashboard publishes its own copies. Every deploy checked since 2026-11-03 reported 4 redirect rules and 1 header rule, whatever the files held | Maintainer files such as `/docs/health/README.md` could be downloaded from the site (no personal data, and public on GitHub anyway); old `/listing?id=` links moved only through the browser script; the security headers are probably missing on every page (not checked directly) | Rules moved to `netlify.toml` on the branch. Confirm them on a Netlify preview, then the owner decides on a merge ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) |
 | 11 | No independent security test | Automated checks cannot replace one | Before account sync at the latest |
 | 12 | Reminders show only while the page is open | By design (nothing leaves the device) | None needed; explained in the user guide |
 

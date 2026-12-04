@@ -11,7 +11,8 @@ dashboard, food diary, food search, traditional foods, recipe calculator, meal p
 allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
 deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
 
-**Pending:** the remaining decisions in
+**Pending:** the `netlify.toml` fix for the site's 404 rules and security headers (a Netlify preview check,
+then the owner's approval to merge); the remaining decisions in
 [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
 cross-browser and screen-reader testing; translations; account sync and later phases.
 
@@ -41,6 +42,8 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 03:59 | The owner asked for the work to be merged into `main`, which publishes it, before the professional reviews in the readiness checklist. Opened a pull request to merge it once the checks pass. The page stays out of search results for now (`noindex`). | The pull request on GitHub |
 | 2026-12-04, 04:02 | Pull request #13 merged into `main` after every check passed on it. Netlify published it to habeshahubusa.com at 04:02 (production deploy of the merge commit `d006611`). | Pull request #13; Netlify deploy log |
 | 2026-12-04, 04:03 to 04:15 | The first check run on `main` stalled on the package mirror again; the re-run failed one My Health check. Found a real bug behind it: the skip link changed the address, which switched the view to Today and dropped typed text. Fixed it with two new checks, on the branch restarted from `main`. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
+| 2026-12-04, 16:35 to 16:37 | The owner approved merging the skip link fix. Pull request #14 merged into `main` after every check passed on it, and Netlify published the merge commit `526070e` at 16:37. | Pull request #14; Netlify deploy log |
+| 2026-12-04, 16:40 to 17:20 | A check after that release failed: the owner opened `/docs/health/README.md` on the live site, and the document showed instead of the 404 page. The cause: the build set in the Netlify dashboard publishes its own `_redirects` and `_headers` (a commit of 2026-11-16, `5953b89`, had already noted this), so the repository's rules were never applied, for the whole site. Every deploy checked since 2026-11-03 reported the same 4 redirect rules and 1 header rule; the request logs showed the README served with status 200 and every old `/listing?id=` address answering 200. The description of pull request #13 had said the website returns 404 for these files; that was wrong. Moved the rules to `netlify.toml`, added a check with Netlify's own parsers to CI (60 checks; it caught all eight deliberate breakages), corrected the documents that said the rules worked, and replaced the emergency step that relied on `_redirects`. The session's network access was widened to habeshahubusa.com (the owner approved it at the prompt), but direct requests to the live site from the build environment were still not permitted, so the live response headers were not checked from here. No pull request, merge or deploy for this yet. | [DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1; [TEST-RESULTS.md](TEST-RESULTS.md), issue 10 |
 
 ## 2. Decisions made during the work
 
@@ -63,6 +66,10 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 | Fix the Daily Life Tools hover contrast on this branch | A real contrast failure on the live site that also made the checks fail at random; one CSS rule on one page, with a test. |
 | "Account sync" as the name for the held-back part of Phase 2 | Avoids confusion with the brief's phase numbers. |
 | Merge with a merge commit and keep `noindex` | Keeps the separate commits, including the two site-wide fixes, and matches the rollback steps. Search listing is still the owner's open decision. |
+| Redirect, 404 and header rules in `netlify.toml` (2026-12-04) | The build set in the Netlify dashboard publishes its own `_redirects` and `_headers`, while Netlify reads `netlify.toml` at the start of every build. The file has no `[build]` section, so the dashboard's build settings stay as they are. The earlier decision rows that say the site's Permissions-Policy blocks the camera describe the intended policy: it is not in effect yet. |
+| `_redirects` and `_headers` kept, holding only a note | In case the dashboard build copies them, and so that anyone who opens them learns where the rules went. A check makes sure they hold no rules. |
+| The 30-day cache rule for `/assets/*` left out of `netlify.toml` | It never took effect, and images there keep their names when they are replaced, so visitors could see an old image for a month. |
+| Netlify's own parsers (`@netlify/redirect-parser` and `@netlify/headers-parser`, MIT licensed) as development tools | The check reads the rules the way Netlify does. They run only in tests and are never sent to browsers. |
 
 ## 3. Evidence
 
@@ -78,7 +85,7 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 |---|---|---|
 | Owner approvals not yet given (staging, launch, account sync, paid services) | Nothing can go live | The owner's decisions |
 | No professional reviewers engaged | Content stays marked "not yet reviewed" | The owner engages reviewers |
-| The live site could not be reached from the build environment | Production headers and redirects could not be checked directly | A check from any normal browser ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) |
+| Direct requests to the live site were not permitted from the build environment, even after its network access included habeshahubusa.com | Production headers could not be checked directly; the 404 problem was found through the owner's own check and Netlify's records | A check from any normal browser, or the Netlify preview of a pull request ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) |
 | Only Chromium is installed in the build environment | No Firefox, Safari or Edge testing | Real devices, or a CI browser matrix |
 | Some official health sites were blocked from the build environment | A few sources were confirmed through search results rather than opened directly | The link check before launch in [CONTENT-SOP.md](CONTENT-SOP.md), section 5 |
 | Google Fonts unreachable from the build environment | Screenshots show a fallback font | None needed; self-hosting fonts would also fix it |

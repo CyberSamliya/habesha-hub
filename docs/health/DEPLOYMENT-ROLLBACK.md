@@ -1,7 +1,8 @@
 # Deployment and rollback procedures
 
 Written 2026-12-03. On 2026-12-04 the owner asked for the branch `feature/health-wellness-center` to be merged
-into `main`, which publishes My Health (section 3); the rollback steps in section 6 apply from then on. No paid
+into `main`, which publishes My Health (section 3); the rollback steps in section 6 apply from then on. Later
+that day section 1 was corrected: the site's 404 rules and security headers had never been in effect. No paid
 service is needed for any step below.
 
 ## 1. How the site is deployed today
@@ -9,10 +10,18 @@ service is needed for any step below.
 - The Netlify project `habesha-hub` serves https://habeshahubusa.com. **Netlify publishes the `main` branch to
   production automatically.** The production deploy of 2026-12-03 came from merging pull request #12 into
   `main`, so merging is the same as publishing.
-- There is no build step on Netlify. The pages are generated on a computer with `node build-pages.js` and
-  committed; the automated checks reject a change whose generated pages are out of date.
-- Netlify reads `_headers` (security headers, caching) and `_redirects` (404 rules for maintainer folders such
-  as `/tools/*`, `/docs/health/*` and `/supabase/health-phase1.sql`) from the repository root.
+- The pages are generated on a computer with `node build-pages.js` and committed; the automated checks reject
+  a change whose generated pages are out of date. Netlify also runs a short build of its own, set in the
+  Netlify dashboard rather than in the repository. A commit of 2026-11-16 (`5953b89`) recorded that this build
+  publishes its own output: it rewrites the old GitHub Pages address in the top-level pages and does not apply
+  the repository's `_redirects` and `_headers`. Every deploy reports the same 4 redirect rules and 1 header rule
+  of its own (below).
+- Because of that build, the copies of `_redirects` and `_headers` in the repository were never applied. On the
+  branch `feature/health-wellness-center` the same rules live in `netlify.toml`, which Netlify reads at the
+  start of every build: the 404 page for maintainer folders such as `/tools/*`, `/docs/health/*` and
+  `/supabase/health-phase1.sql`, the move of old `/listing?id=` addresses to the place pages, and the security
+  headers. `_redirects` and `_headers` now hold only a note. `tools/test-netlify-config.mjs` reads
+  `netlify.toml` with Netlify's own parsers on every push.
 - GitHub Actions runs "Validate website" (data checks, page build check, all test suites including My Health)
   and "Public data security" on every push and pull request. They only block a merge if branch protection on
   `main` requires them; turning that on is recommended ([PRODUCTION-READINESS.md](PRODUCTION-READINESS.md)).
@@ -20,13 +29,38 @@ service is needed for any step below.
   this branch) keeps the planning documents in `docs/health/` from being published as web pages; they remain
   readable on GitHub because the repository is public.
 
-**Please check one thing in Netlify before relying on the 404 rules.** The summary of the 2026-12-03
-production deploy reported "4 redirect rules processed" and "1 header rule processed", while `main` holds 16
-redirect rules and 2 header blocks. The live site could not be reached from the build environment to see what
-is actually served. Open that deploy's log in Netlify and spot-check a blocked address such as
-`https://habeshahubusa.com/tools/validate-data.js` (it should show the 404 page). This affects the whole site,
-not only My Health. For reference, `_redirects` on `main` mixes Windows (CRLF) and Unix (LF) line endings, while
-`_headers` uses Unix endings only; this branch keeps both files' endings as they were.
+**Found on 2026-12-04: the 404 rules and security headers were not in effect.** After the second release that
+day, the owner opened `https://habeshahubusa.com/docs/health/README.md`, and the document showed instead of
+the 404 page. Netlify's own records explain it:
+
+- Every deploy checked, from 2026-11-03 to 2026-12-04 (the previews of pull requests #5 to #14 and the two
+  production deploys of 2026-12-04), reported "4 redirect rules processed" and "1 header rule processed",
+  whatever the repository's files held. One of them had no `_headers` file in the repository at all.
+- The request logs showed `/docs/health/README.md` served with status 200 after the latest production deploy.
+  All 33 requests for old `/listing?id=` addresses in the logs answered 200 instead of moving to the place
+  page; the move written in `places.js`, which runs in the browser, is what took visitors there.
+- Netlify's open-source parsers read the repository's `_redirects` (18 rules) and `_headers` (2 blocks)
+  without errors, so the files themselves were not the problem. Their mixed line endings were harmless.
+
+This affects the whole site, not only My Health. Maintainer files could be downloaded from the website: only
+`/docs/health/README.md` appears in the logs, but `/tools/*`, `/workflows/*` and `/supabase/health-phase1.sql`
+were most likely served too. None of them holds personal data, and all of them are public on GitHub anyway.
+The security headers are probably missing on every page. That could not be checked directly, because requests
+to the live site from the build environment were not permitted.
+
+**Before relying on the fix,** open a pull request so that Netlify builds a preview (section 2, B), then check
+that:
+
+1. The preview's deploy summary reports more than 4 redirect rules and 1 header rule. The same counts appear on
+   the pull request itself, as Netlify's "Redirect rules" and "Header rules" checks. If nothing overlaps, expect
+   22 and 2: the 18 redirect rules and 1 header block in `netlify.toml`, plus the 4 and 1 that the dashboard
+   build adds.
+2. `/docs/health/README.md` on the preview shows the 404 page, and the browser's developer tools (Network tab)
+   show `X-Frame-Options: DENY` among the response headers.
+
+If the counts stay at 4 and 1, the build settings in the Netlify dashboard are needed to go further (Project
+configuration, Build & deploy, Build settings: base directory, build command and publish directory; menu names
+may differ slightly).
 
 ## 2. Staging
 
@@ -42,7 +76,7 @@ python3 -m http.server 8080          # or: npx serve -l 8080 .
 ```
 
 Open http://localhost:8080/my-health.html. The page's own Content Security Policy (in the page) applies
-here too, but `_headers` and `_redirects` do not, because those are Netlify features. The automated browser
+here too, but the rules in `netlify.toml` do not, because those are Netlify features. The automated browser
 test uses the same kind of local server.
 
 ### B. A Netlify Deploy Preview (best for trying it on phones)
@@ -50,8 +84,9 @@ test uses the same kind of local server.
 Open a pull request from `feature/health-wellness-center` to `main`; a draft pull request is enough. If
 Deploy Previews are on (Netlify's default for projects linked to GitHub; the setting could not be read from
 here), Netlify posts a link like `https://deploy-preview-<number>--habesha-hub.netlify.app/my-health.html` on
-the pull request. Opening a pull request does not merge or publish anything. Previews use `_headers` and
-`_redirects` like production. Each new push to the branch updates the preview.
+the pull request. Opening a pull request does not merge or publish anything. Previews apply `netlify.toml`
+like production, so a preview is where its rules can be confirmed before a merge (section 1). Each new push to
+the branch updates the preview.
 
 ### C. A branch deploy
 
@@ -97,10 +132,11 @@ On https://habeshahubusa.com, with made-up data:
 - [ ] Save a made-up diary entry, reload, see it again, then **My data**, **Delete all My Health data**.
 - [ ] A barcode lookup works (for example a common packaged food) and asks before saving.
 - [ ] The browser console shows no Content Security Policy errors on `/my-health.html`.
-- [ ] `/docs/health/README.md` and `/supabase/health-phase1.sql` show the 404 page.
+- [ ] `/docs/health/README.md` and `/supabase/health-phase1.sql` show the 404 page. Until the `netlify.toml`
+      fix is merged, both are still served (section 1).
 - [ ] The response headers include `Strict-Transport-Security`, `X-Frame-Options: DENY` and
-      `X-Content-Type-Options: nosniff`.
-- [ ] Netlify's deploy summary reports the expected number of redirect and header rules (section 1).
+      `X-Content-Type-Options: nosniff`. The same condition applies.
+- [ ] Netlify's deploy summary reports more than 4 redirect rules and 1 header rule (section 1).
 
 ## 6. Rollback
 
@@ -126,8 +162,26 @@ page, because the regenerated pages are part of the same merge.
 
 1. Remove `['my-health.html', 'My Health']` from the menu list in `tools/build-shell.js` and in
    `site-shell.js`, then run `node build-pages.js`.
-2. If the page itself must not be reachable (a safety or security problem), add `/my-health.html /404.html 404!`
-   to `_redirects`. Otherwise leave it reachable so people can still download their entries.
+2. If the page itself must not be reachable (a safety or security problem), add the two blocks below to
+   `netlify.toml`, next to the other 404 rules. `_redirects` would not work: this site ignores it (section 1).
+   Also add `'/my-health.html'` to the `hiddenOnPurpose` list in `tools/test-netlify-config.mjs`, whose check
+   otherwise rejects a 404 rule for a public page. Without a safety or security problem, leave the page
+   reachable so people can still download their entries.
+
+   ```toml
+   [[redirects]]
+     from = "/my-health.html"
+     to = "/404.html"
+     status = 404
+     force = true
+
+   [[redirects]]
+     from = "/my-health"
+     to = "/404.html"
+     status = 404
+     force = true
+   ```
+
 3. Run the checks, open a pull request and merge.
 
 ### What a rollback does not change
