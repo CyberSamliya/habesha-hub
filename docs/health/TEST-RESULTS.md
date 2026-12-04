@@ -90,3 +90,16 @@ to 12 hidden controls without the scroll-padding fix.
 The commands are in [ADMIN-GUIDE.md](ADMIN-GUIDE.md), section 3. With `HH_OUTPUT_DIR=<folder>` set, the
 browser suites also save screenshots and the axe results. Logs from this run are not committed; the numbers
 above are copied from it.
+
+## 6. GitHub Actions on the pushed branch
+
+The branch was pushed on 2026-12-04 (latest commit `2c703ce` at the time), and both workflows ran on it:
+
+| Workflow | Result |
+|---|---|
+| Public data security | Passed. |
+| Validate website, first attempt | Cancelled by the job's 10-minute limit before any test ran. The runner's Ubuntu package mirror stalled while installing the browser's system packages; the same step took 15 seconds on `main` the day before. No code was involved. |
+| Validate website, re-run | Passed in about 80 seconds, with the same counts as section 1: engine 106, database 55, browser 249 with 30 axe scans, site quality 929 with 41 scans, Daily Life Tools 125, resume builder 134. |
+
+If the stall happens again, re-run the job. If it keeps happening, raise `timeout-minutes` in
+`.github/workflows/validate.yml`.
