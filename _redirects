@@ -7,6 +7,9 @@
 /soc-lab/* /404.html 404!
 /tools/* /404.html 404!
 /workflows/* /404.html 404!
+# My Health planning documents and the (not yet applied) database schema are for maintainers, not visitors.
+/docs/health/* /404.html 404!
+/supabase/health-phase1.sql /404.html 404!
 /ISSUE_TEMPLATE/* /404.html 404!
 /2026-09-28-phase5-ca-ny-nj.json /404.html 404!
 /2026-09-28-phase6-metros.json /404.html 404!

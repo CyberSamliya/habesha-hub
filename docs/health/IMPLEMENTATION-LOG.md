@@ -1,0 +1,76 @@
+# Implementation log
+
+Work on the Habesha Health & Wellness Center ("My Health") on the branch `feature/health-wellness-center`.
+All times are UTC, on 2026-12-03 unless another date is given. Nothing has been merged or deployed to
+production.
+
+## Status
+
+**Completed:** research and architecture documents; the My Health page (on-device storage) with profile,
+dashboard, food diary, food search, traditional foods, recipe calculator, meal planner with grocery lists,
+allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
+deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
+
+**Pending:** the owner's staging review and the decisions in
+[PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
+cross-browser and screen-reader testing; translations; account sync and later phases.
+
+## 1. Chronological log
+
+| Time | Work | Evidence |
+|---|---|---|
+| 20:17 | Request received. Repository attached; work branched from `main` at `fee9a3c`. | Branch history |
+| 20:18 | Asked for network access to USDA FoodData Central and Open Food Facts through a personal cloud environment for this session (shown to the owner for approval at the prompt). Access worked from 21:24. | Hosts reachable |
+| 21:24 to 21:28 | Food data: chose USDA's bulk downloads (public domain) over the rate-limited API, wrote `tools/health/build-foods.js`, kept missing nutrients unknown and recorded each food's USDA ID and dataset date. 71 foods at first, 76 after adding dish ingredients. | Commit `2461561` |
+| 21:28 | Checked the 2025 to 2030 Dietary Guidelines for added sugar and sodium, which the targets use. | [CALCULATIONS.md](CALCULATIONS.md) |
+| 21:30 to 21:34 | Calculation engine and dish library (24 Ethiopian and Eritrean dishes and drinks, 9 everyday meals), computed from ingredients and labeled as estimates. Tests found and fixed: a loss target above maintenance for people already below the energy floor, grocery rounding, and repeated dishes within a day. | Commit `7fceea7`, 90 tests then |
+| 21:35 | Database design in a separate `health` schema, tested on a local database (44 tests then). A deliberately weakened copy was caught by 6 failing tests, proving the tests can fail. | Commit `620ef01` |
+| 21:36 | Checked how the site's language toggle works; confirmed official source pages; wrote 10 education articles, each with sources, the date written and "not yet reviewed". | `health-content.js` |
+| 21:50 to 22:20 | Page script, markup and styles, including a weight-goal timeline that refuses unsafe goals. | `my-health.html`, `.css`, `.js` |
+| 22:20 to 22:33 | Page build stable; existing suites run. Found the homepage menu overflowing at 1280 px (it was already failing the checks on `main`) and fixed it in `redesign.css`. | Existing quality suite |
+| 22:36 to 22:41 | Browser test written (240 checks, 30 accessibility scans). Fixed: BMI label versus shown value, a leftover download link, checkbox size on phones, and mistakes in the test itself. | `tools/test-my-health.mjs` |
+| 22:45 to 22:46 | Status messages no longer say "saved" when saving is off. Added `npm run test:health` and the CI step. | `.github/workflows/validate.yml` |
+| 22:47 | Some official sites were blocked from the build environment, so the remaining sources were confirmed through search results. Added CDC and NIDDK sources to the diabetes article and softened one unsourced legal statement. | `health-content.js` |
+| 22:48 to 23:12 | Research, features, calculations, data sources, architecture, threat model, privacy impact and cost documents. Added a storage-use note to My data, with a test. While documenting the database, closed gaps between it and the page's data (18th-birthday answer, other allergies, "may contain" on custom foods, saved recipes, one water total per day, the eating-disorder rule); 55 database tests. | `docs/health/`, `supabase/health-phase1.sql` |
+| 23:12 to 23:22 | Screenshot review found six display problems (doubled serving weight, a misplaced checkbox, nested brackets, "(s)" plurals, a number without a comma, coffee or tea as a doubled snack); all fixed with tests. Found and fixed a WCAG 2.2 focus problem under the sticky header (12 hidden controls before, 0 after). Design and accessibility documents. | [DESIGN.md](DESIGN.md), [ACCESSIBILITY.md](ACCESSIBILITY.md); 249 browser checks |
+| 23:26 to 23:45 | User guide, admin guide, deployment and rollback, roadmap, test results, readiness assessment and this log. Reran every suite: all pass. Aligned all phase numbers with the brief's six phases. Corrected four documents that said custom allergies were screened automatically (they are listed with a reminder instead). Confirmed from GitHub that `main` fails "Validate website" on the 1280 px overflow. | [TEST-RESULTS.md](TEST-RESULTS.md) |
+| 2026-12-04, 03:10 | Restored the original line endings of three unrelated lines in `_redirects` that an edit had changed, so the file's only change is the three new lines. Committed the work in four commits and pushed the branch. No pull request, merge or deploy. | Branch history |
+
+## 2. Decisions made during the work
+
+All are reversible. Decisions the brief reserves for the owner were not made; they are listed in
+[PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions).
+
+| Decision | Reason |
+|---|---|
+| Keep entries only in the person's browser for now | Storing health data on a server is an owner decision that needs legal review. The account sync design is ready for that decision. |
+| USDA bulk files, built into a generated file | Public domain, no key, repeatable; every value traces to a USDA ID and date. |
+| Unknown nutrient values stay unknown | The brief forbids treating missing values as zero or inventing them. Totals say when they are partial. |
+| Dish nutrition from illustrative home recipes written for this project | No copying from cookbooks; each dish shows its assumptions and a confidence level. |
+| Allergy results never say "safe"; custom allergies are listed, not screened | Free-text names cannot be matched reliably, so the page tells the person to check those themselves. |
+| Energy floors (1,200 and 1,500 kcal), at most about 1 pound a week, no energy targets in pregnancy, breastfeeding, kidney disease or an eating disorder, no weight-loss goal with diabetes medicines | Prevents unsafe restriction, as the brief requires. |
+| Barcode lookup by typed number, confirmed before saving; no camera | The site's Permissions-Policy blocks the camera, and a scanner needs a privacy review. Manual entry always works. |
+| Separate `health` schema with forced row-level security and no admin rule; a separate Supabase project recommended | Keeps health data apart from the directory and its admins. Not applied. |
+| Strict Content Security Policy on My Health, no analytics, `noindex` during staging | Keeps health entries away from outside scripts and search engines. |
+| English only; Amharic names marked as drafts; Tigrinya names hidden | Health translations must be reviewed before publication. |
+| Fix the homepage overflow on this branch | It was failing the checks for the whole site; the fix is small and in one stylesheet. |
+| "Account sync" as the name for the held-back part of Phase 2 | Avoids confusion with the brief's phase numbers. |
+
+## 3. Evidence
+
+- Test numbers, problems found and limits: [TEST-RESULTS.md](TEST-RESULTS.md).
+- Screenshots taken with made-up data: `docs/health/screenshots/`.
+- Sources for every food, formula and article: [DATA-SOURCES.md](DATA-SOURCES.md),
+  [CALCULATIONS.md](CALCULATIONS.md) and the source lists in `health-content.js`.
+- Commits on the branch, and the GitHub Actions run for each push.
+
+## 4. Blockers and limits of the build environment
+
+| Blocker | Effect | What would remove it |
+|---|---|---|
+| Owner approvals not yet given (staging, launch, account sync, paid services) | Nothing can go live | The owner's decisions |
+| No professional reviewers engaged | Content stays marked "not yet reviewed" | The owner engages reviewers |
+| The live site could not be reached from the build environment | Production headers and redirects could not be checked directly | A check from any normal browser ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) |
+| Only Chromium is installed in the build environment | No Firefox, Safari or Edge testing | Real devices, or a CI browser matrix |
+| Some official health sites were blocked from the build environment | A few sources were confirmed through search results rather than opened directly | The link check before launch in [CONTENT-SOP.md](CONTENT-SOP.md), section 5 |
+| Google Fonts unreachable from the build environment | Screenshots show a fallback font | None needed; self-hosting fonts would also fix it |
