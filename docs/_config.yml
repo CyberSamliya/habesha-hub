@@ -1,0 +1,5 @@
+# GitHub Pages: this folder only serves the "Habesha Hub has moved" redirect page (404.html).
+# The My Health planning documents in health/ are for maintainers. They stay readable on GitHub
+# but must not be published as web pages, so the Pages build skips them.
+exclude:
+  - health

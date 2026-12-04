@@ -26,3 +26,10 @@ jobs:
         env:
           HH_OUTPUT_DIR: test-results
       - run: node tools/test-resume.js
+      - name: My Health tests (calculations, database isolation, browser and accessibility)
+        run: |
+          node tools/test-health-engine.mjs
+          node tools/test-health-db.mjs
+          node tools/test-my-health.mjs
+        env:
+          HH_OUTPUT_DIR: test-results

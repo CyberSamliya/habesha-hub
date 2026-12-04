@@ -1,0 +1,903 @@
+{
+ "_about": "Foods included in the My Health database. Each entry names a USDA FoodData Central record by fdcId; build-foods.js checks that the record's description starts with `expect`, so a mistyped id fails the build instead of silently loading the wrong food. `proxy` explains when a USDA food stands in for a traditional ingredient that USDA does not list. `am` names are drafts awaiting review by a fluent Amharic speaker. Allergen keys: milk, egg, fish, shellfish, treenut, peanut, wheat, soy, sesame (FDA major allergens) plus gluten (barley/rye, not an FDA major allergen).",
+ "foods": [
+  {
+   "key": "teff-grain",
+   "dataset": "sr",
+   "fdcId": 169747,
+   "expect": "Teff, uncooked",
+   "name": "Teff grain or flour, uncooked",
+   "am": "ጤፍ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "teff-cooked",
+   "dataset": "sr",
+   "fdcId": 168918,
+   "expect": "Teff, cooked",
+   "name": "Teff, cooked (porridge-style)",
+   "am": "የበሰለ ጤፍ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "injera-usda",
+   "dataset": "fndds",
+   "fdcId": 2707796,
+   "expect": "Injera, Ethiopian bread",
+   "name": "Injera, USDA recipe (buckwheat flour, not teff)",
+   "am": "እንጀራ (የUSDA አሰራር)",
+   "group": "grain",
+   "allergens": [],
+   "plant": true,
+   "note": "USDA's recipe for this entry uses buckwheat flour, yeast, honey, baking soda and salt. It does not describe traditional teff injera. Honey means it is not strictly vegan."
+  },
+  {
+   "key": "lentils-red-raw",
+   "dataset": "sr",
+   "fdcId": 174284,
+   "expect": "Lentils, pink or red, raw",
+   "name": "Red lentils, dry",
+   "am": "ቀይ ምስር",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "lentils-cooked",
+   "dataset": "sr",
+   "fdcId": 172421,
+   "expect": "Lentils, mature seeds, cooked, boiled, without salt",
+   "name": "Lentils, boiled, no salt",
+   "am": "የበሰለ ምስር",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "split-peas-cooked",
+   "dataset": "sr",
+   "fdcId": 172429,
+   "expect": "Peas, split, mature seeds, cooked, boiled, without salt",
+   "name": "Yellow or green split peas, boiled, no salt",
+   "am": "ክክ",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "chickpea-flour",
+   "dataset": "sr",
+   "fdcId": 174288,
+   "expect": "Chickpea flour (besan)",
+   "name": "Chickpea flour",
+   "am": "የሽምብራ ዱቄት",
+   "group": "legume",
+   "allergens": [],
+   "plant": true,
+   "proxyFor": "Shiro powder (ground chickpea or pea flour with spices). USDA has no shiro entry; spices add little weight."
+  },
+  {
+   "key": "chickpeas-cooked",
+   "dataset": "sr",
+   "fdcId": 173757,
+   "expect": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+   "name": "Chickpeas, boiled, no salt",
+   "am": "ሽምብራ",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "fava-cooked",
+   "dataset": "sr",
+   "fdcId": 173753,
+   "expect": "Broadbeans (fava beans), mature seeds, cooked, boiled, without salt",
+   "name": "Fava beans, boiled, no salt",
+   "am": "ባቄላ",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "collards-cooked",
+   "dataset": "sr",
+   "fdcId": 170407,
+   "expect": "Collards, cooked, boiled, drained, without salt",
+   "name": "Collard greens, boiled, no salt",
+   "am": "ጎመን",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "kale-cooked",
+   "dataset": "sr",
+   "fdcId": 169238,
+   "expect": "Kale, cooked, boiled, drained, without salt",
+   "name": "Kale, boiled, no salt",
+   "am": "ጎመን (ኬል)",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "spinach-cooked",
+   "dataset": "sr",
+   "fdcId": 168463,
+   "expect": "Spinach, cooked, boiled, drained, without salt",
+   "name": "Spinach, boiled, no salt",
+   "am": "ቆስጣ",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "cabbage-cooked",
+   "dataset": "sr",
+   "fdcId": 168514,
+   "expect": "Cabbage, common, cooked, boiled, drained, with salt",
+   "name": "Cabbage, boiled (USDA value includes salt)",
+   "am": "ጥቅል ጎመን",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "potato-boiled",
+   "dataset": "sr",
+   "fdcId": 170440,
+   "expect": "Potatoes, boiled, cooked without skin",
+   "name": "Potato, boiled, no skin",
+   "am": "ድንች",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "carrot-cooked",
+   "dataset": "sr",
+   "fdcId": 170394,
+   "expect": "Carrots, cooked, boiled, drained, without salt",
+   "name": "Carrots, boiled, no salt",
+   "am": "ካሮት",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "onion",
+   "dataset": "sr",
+   "fdcId": 170000,
+   "expect": "Onions, raw",
+   "name": "Onion, raw",
+   "am": "ቀይ ሽንኩርት",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "garlic",
+   "dataset": "sr",
+   "fdcId": 169230,
+   "expect": "Garlic, raw",
+   "name": "Garlic, raw",
+   "am": "ነጭ ሽንኩርት",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "ginger",
+   "dataset": "sr",
+   "fdcId": 169231,
+   "expect": "Ginger root, raw",
+   "name": "Ginger root, raw",
+   "am": "ዝንጅብል",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "tomato",
+   "dataset": "sr",
+   "fdcId": 170457,
+   "expect": "Tomatoes, red, ripe, raw",
+   "name": "Tomato, raw",
+   "am": "ቲማቲም",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "green-chili",
+   "dataset": "sr",
+   "fdcId": 170497,
+   "expect": "Peppers, hot chili, green, raw",
+   "name": "Green chili pepper, raw",
+   "am": "ቃሪያ",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "jalapeno",
+   "dataset": "sr",
+   "fdcId": 168576,
+   "expect": "Peppers, jalapeno, raw",
+   "name": "Jalapeño pepper, raw",
+   "am": "ቃሪያ (ሀላፔኞ)",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "lettuce",
+   "dataset": "sr",
+   "fdcId": 169247,
+   "expect": "Lettuce, cos or romaine, raw",
+   "name": "Romaine lettuce, raw",
+   "am": "ሰላጣ",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "beets-cooked",
+   "dataset": "sr",
+   "fdcId": 168506,
+   "expect": "Beets, cooked",
+   "name": "Beets, boiled",
+   "am": "ቀይ ስር",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "paprika",
+   "dataset": "sr",
+   "fdcId": 171329,
+   "expect": "Spices, paprika",
+   "name": "Paprika",
+   "am": "ፓፕሪካ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true,
+   "proxyFor": "Berbere (a blend of chili, paprika and many spices). USDA has no berbere entry. Packaged blends can contain other ingredients; read the label."
+  },
+  {
+   "key": "cayenne",
+   "dataset": "sr",
+   "fdcId": 170932,
+   "expect": "Spices, pepper, red or cayenne",
+   "name": "Ground red (cayenne) pepper",
+   "am": "ሚጥሚጣ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true,
+   "proxyFor": "Mitmita (a hot chili blend). USDA has no mitmita entry."
+  },
+  {
+   "key": "salt",
+   "dataset": "sr",
+   "fdcId": 173468,
+   "expect": "Salt, table",
+   "name": "Table salt",
+   "am": "ጨው",
+   "group": "other",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "butter-oil",
+   "dataset": "sr",
+   "fdcId": 173412,
+   "expect": "Butter oil, anhydrous",
+   "name": "Clarified butter (ghee)",
+   "am": "ቅቤ",
+   "group": "fat",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false,
+   "proxyFor": "Niter kibbeh (spiced clarified butter). Spices and herbs add little weight; values are for plain clarified butter."
+  },
+  {
+   "key": "butter",
+   "dataset": "sr",
+   "fdcId": 173430,
+   "expect": "Butter, without salt",
+   "name": "Butter, unsalted",
+   "am": "ቅቤ (ያልነጠረ)",
+   "group": "fat",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false
+  },
+  {
+   "key": "canola-oil",
+   "dataset": "sr",
+   "fdcId": 172336,
+   "expect": "Oil, canola",
+   "name": "Canola oil",
+   "am": "የካኖላ ዘይት",
+   "group": "fat",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "olive-oil",
+   "dataset": "sr",
+   "fdcId": 171413,
+   "expect": "Oil, olive",
+   "name": "Olive oil",
+   "am": "የወይራ ዘይት",
+   "group": "fat",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "flaxseed",
+   "dataset": "sr",
+   "fdcId": 169414,
+   "expect": "Seeds, flaxseed",
+   "name": "Flaxseed",
+   "am": "ተልባ",
+   "group": "seed",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "cottage-cheese",
+   "dataset": "sr",
+   "fdcId": 173417,
+   "expect": "Cheese, cottage, lowfat, 1% milkfat",
+   "name": "Cottage cheese, 1% fat",
+   "am": "አይብ",
+   "group": "dairy",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false,
+   "proxyFor": "Ayib (fresh Ethiopian cheese). Ayib is made differently; values are an approximation."
+  },
+  {
+   "key": "egg-boiled",
+   "dataset": "sr",
+   "fdcId": 173424,
+   "expect": "Egg, whole, cooked, hard-boiled",
+   "name": "Egg, hard-boiled",
+   "am": "እንቁላል",
+   "group": "protein",
+   "allergens": [
+    "egg"
+   ],
+   "plant": false
+  },
+  {
+   "key": "chicken-drumstick-stewed",
+   "dataset": "sr",
+   "fdcId": 172377,
+   "expect": "Chicken, broilers or fryers, drumstick, meat only, cooked, stewed",
+   "name": "Chicken drumstick, stewed, meat only",
+   "am": "ዶሮ",
+   "group": "protein",
+   "allergens": [],
+   "plant": false
+  },
+  {
+   "key": "beef-round-raw",
+   "dataset": "sr",
+   "fdcId": 171743,
+   "expect": "Beef, round, top round steak, boneless, separable lean and fat, trimmed to 0\" fat, all grades, raw",
+   "name": "Beef top round, trimmed, raw",
+   "am": "ቀይ ስጋ (ጥሬ)",
+   "group": "protein",
+   "allergens": [],
+   "plant": false
+  },
+  {
+   "key": "beef-sirloin-cooked",
+   "dataset": "sr",
+   "fdcId": 168634,
+   "expect": "Beef, top sirloin, steak, separable lean only, trimmed to 0\" fat, all grades, cooked, broiled",
+   "name": "Beef top sirloin, lean, broiled",
+   "am": "ቀይ ስጋ (የበሰለ)",
+   "group": "protein",
+   "allergens": [],
+   "plant": false
+  },
+  {
+   "key": "barley-flour",
+   "dataset": "sr",
+   "fdcId": 169739,
+   "expect": "Barley flour or meal",
+   "name": "Barley flour",
+   "am": "የገብስ ዱቄት",
+   "group": "grain",
+   "allergens": [
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "barley-pearled-cooked",
+   "dataset": "sr",
+   "fdcId": 170285,
+   "expect": "Barley, pearled, cooked",
+   "name": "Barley, pearled, cooked",
+   "am": "ገብስ",
+   "group": "grain",
+   "allergens": [
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "wheat-whole-grain",
+   "dataset": "sr",
+   "fdcId": 168890,
+   "expect": "Wheat, hard red winter",
+   "name": "Whole wheat kernels, dry",
+   "am": "ስንዴ",
+   "group": "grain",
+   "allergens": [
+    "wheat",
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "wheat-flour-whole",
+   "dataset": "sr",
+   "fdcId": 168893,
+   "expect": "Wheat flour, whole-grain",
+   "name": "Whole wheat flour",
+   "am": "የስንዴ ዱቄት (ሙሉ)",
+   "group": "grain",
+   "allergens": [
+    "wheat",
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "wheat-flour-white",
+   "dataset": "sr",
+   "fdcId": 168894,
+   "expect": "Wheat flour, white, all-purpose, enriched, bleached",
+   "name": "White wheat flour, enriched",
+   "am": "ነጭ የስንዴ ዱቄት",
+   "group": "grain",
+   "allergens": [
+    "wheat",
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "bread-white",
+   "dataset": "sr",
+   "fdcId": 174924,
+   "expect": "Bread, white, commercially prepared",
+   "name": "White bread",
+   "am": "ዳቦ",
+   "group": "grain",
+   "allergens": [
+    "wheat",
+    "gluten"
+   ],
+   "plant": true,
+   "note": "Commercial breads often contain milk, egg, soy or sesame. Check the label."
+  },
+  {
+   "key": "bread-wholewheat",
+   "dataset": "sr",
+   "fdcId": 172688,
+   "expect": "Bread, whole-wheat, commercially prepared",
+   "name": "Whole-wheat bread",
+   "am": "ሙሉ ስንዴ ዳቦ",
+   "group": "grain",
+   "allergens": [
+    "wheat",
+    "gluten"
+   ],
+   "plant": true,
+   "note": "Commercial breads often contain milk, egg, soy or sesame. Check the label."
+  },
+  {
+   "key": "sorghum",
+   "dataset": "sr",
+   "fdcId": 169716,
+   "expect": "Sorghum grain",
+   "name": "Sorghum grain",
+   "am": "ማሽላ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "rice-white",
+   "dataset": "sr",
+   "fdcId": 168878,
+   "expect": "Rice, white, long-grain, regular, enriched, cooked",
+   "name": "White rice, cooked",
+   "am": "ሩዝ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "rice-brown",
+   "dataset": "sr",
+   "fdcId": 169704,
+   "expect": "Rice, brown, long-grain, cooked",
+   "name": "Brown rice, cooked",
+   "am": "ቡናማ ሩዝ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "oats-cooked",
+   "dataset": "sr",
+   "fdcId": 173905,
+   "expect": "Cereals, oats, regular and quick, unenriched, cooked with water",
+   "name": "Oatmeal, cooked with water",
+   "am": "አጃ",
+   "group": "grain",
+   "allergens": [],
+   "plant": true,
+   "note": "Oats are often processed with wheat; look for certified gluten-free oats if needed."
+  },
+  {
+   "key": "sweet-potato",
+   "dataset": "sr",
+   "fdcId": 168483,
+   "expect": "Sweet potato, cooked, baked in skin, flesh, without salt",
+   "name": "Sweet potato, baked",
+   "am": "ስኳር ድንች",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "broccoli-cooked",
+   "dataset": "sr",
+   "fdcId": 169967,
+   "expect": "Broccoli, cooked, boiled, drained, without salt",
+   "name": "Broccoli, boiled, no salt",
+   "am": "ብሮኮሊ",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "peas-green",
+   "dataset": "sr",
+   "fdcId": 170017,
+   "expect": "Peas, green, frozen, cooked, boiled, drained, without salt",
+   "name": "Green peas, cooked",
+   "am": "አተር",
+   "group": "vegetable",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "black-beans",
+   "dataset": "sr",
+   "fdcId": 173735,
+   "expect": "Beans, black, mature seeds, cooked, boiled, without salt",
+   "name": "Black beans, boiled, no salt",
+   "am": "ጥቁር ባቄላ",
+   "group": "legume",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "tofu-firm",
+   "dataset": "sr",
+   "fdcId": 172475,
+   "expect": "Tofu, raw, firm, prepared with calcium sulfate",
+   "name": "Tofu, firm",
+   "am": "ቶፉ",
+   "group": "protein",
+   "allergens": [
+    "soy"
+   ],
+   "plant": true
+  },
+  {
+   "key": "banana",
+   "dataset": "sr",
+   "fdcId": 173944,
+   "expect": "Bananas, raw",
+   "name": "Banana",
+   "am": "ሙዝ",
+   "group": "fruit",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "apple",
+   "dataset": "sr",
+   "fdcId": 171688,
+   "expect": "Apples, raw, with skin",
+   "name": "Apple, with skin",
+   "am": "ፖም",
+   "group": "fruit",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "orange",
+   "dataset": "sr",
+   "fdcId": 169097,
+   "expect": "Oranges, raw, all commercial varieties",
+   "name": "Orange",
+   "am": "ብርቱካን",
+   "group": "fruit",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "avocado",
+   "dataset": "sr",
+   "fdcId": 171705,
+   "expect": "Avocados, raw, all commercial varieties",
+   "name": "Avocado",
+   "am": "አቮካዶ",
+   "group": "fruit",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "lemon-juice",
+   "dataset": "sr",
+   "fdcId": 167747,
+   "expect": "Lemon juice, raw",
+   "name": "Lemon juice",
+   "am": "የሎሚ ጭማቂ",
+   "group": "fruit",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "orange-juice",
+   "dataset": "sr",
+   "fdcId": 169098,
+   "expect": "Orange juice, raw",
+   "name": "Orange juice, fresh",
+   "am": "የብርቱካን ጭማቂ",
+   "group": "beverage",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "milk-2pct",
+   "dataset": "sr",
+   "fdcId": 171267,
+   "expect": "Milk, reduced fat, fluid, 2% milkfat",
+   "name": "Milk, 2% fat",
+   "am": "ወተት",
+   "group": "dairy",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false
+  },
+  {
+   "key": "yogurt-plain-lowfat",
+   "dataset": "sr",
+   "fdcId": 170886,
+   "expect": "Yogurt, plain, low fat",
+   "name": "Plain yogurt, low fat",
+   "am": "እርጎ",
+   "group": "dairy",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false
+  },
+  {
+   "key": "yogurt-greek",
+   "dataset": "sr",
+   "fdcId": 170894,
+   "expect": "Yogurt, Greek, plain, nonfat",
+   "name": "Greek yogurt, plain, nonfat",
+   "am": "የግሪክ እርጎ",
+   "group": "dairy",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false
+  },
+  {
+   "key": "cheddar",
+   "dataset": "sr",
+   "fdcId": 173414,
+   "expect": "Cheese, cheddar",
+   "name": "Cheddar cheese",
+   "am": "ቸዳር አይብ",
+   "group": "dairy",
+   "allergens": [
+    "milk"
+   ],
+   "plant": false
+  },
+  {
+   "key": "peanut-butter",
+   "dataset": "sr",
+   "fdcId": 172470,
+   "expect": "Peanut butter, smooth style, without salt",
+   "name": "Peanut butter, no salt",
+   "am": "የኦቾሎኒ ቅቤ",
+   "group": "protein",
+   "allergens": [
+    "peanut"
+   ],
+   "plant": true
+  },
+  {
+   "key": "almonds",
+   "dataset": "sr",
+   "fdcId": 170567,
+   "expect": "Nuts, almonds",
+   "name": "Almonds",
+   "am": "ለውዝ (አልሞንድ)",
+   "group": "protein",
+   "allergens": [
+    "treenut"
+   ],
+   "plant": true
+  },
+  {
+   "key": "salmon",
+   "dataset": "sr",
+   "fdcId": 175168,
+   "expect": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+   "name": "Salmon, cooked",
+   "am": "ሳልሞን ዓሣ",
+   "group": "protein",
+   "allergens": [
+    "fish"
+   ],
+   "plant": false
+  },
+  {
+   "key": "tilapia",
+   "dataset": "sr",
+   "fdcId": 175177,
+   "expect": "Fish, tilapia, cooked, dry heat",
+   "name": "Tilapia, cooked",
+   "am": "ቆሮሶ ዓሣ",
+   "group": "protein",
+   "allergens": [
+    "fish"
+   ],
+   "plant": false
+  },
+  {
+   "key": "shrimp",
+   "dataset": "sr",
+   "fdcId": 175180,
+   "expect": "Crustaceans, shrimp, cooked",
+   "name": "Shrimp, cooked",
+   "am": "ሽሪምፕ",
+   "group": "protein",
+   "allergens": [
+    "shellfish"
+   ],
+   "plant": false
+  },
+  {
+   "key": "honey",
+   "dataset": "sr",
+   "fdcId": 169640,
+   "expect": "Honey",
+   "name": "Honey",
+   "am": "ማር",
+   "group": "sweet",
+   "allergens": [],
+   "plant": false
+  },
+  {
+   "key": "sugar",
+   "dataset": "sr",
+   "fdcId": 169655,
+   "expect": "Sugars, granulated",
+   "name": "Sugar, granulated",
+   "am": "ስኳር",
+   "group": "sweet",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "coffee-brewed",
+   "dataset": "sr",
+   "fdcId": 171890,
+   "expect": "Beverages, coffee, brewed, prepared with tap water",
+   "name": "Coffee, brewed",
+   "am": "ቡና",
+   "group": "beverage",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "tea-black",
+   "dataset": "sr",
+   "fdcId": 173227,
+   "expect": "Beverages, tea, black, brewed, prepared with tap water",
+   "name": "Black tea, brewed",
+   "am": "ሻይ",
+   "group": "beverage",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "barley-hulled",
+   "dataset": "sr",
+   "fdcId": 170283,
+   "expect": "Barley, hulled",
+   "name": "Barley grain, hulled",
+   "am": "ገብስ (ቆሎ)",
+   "group": "grain",
+   "allergens": [
+    "gluten"
+   ],
+   "plant": true
+  },
+  {
+   "key": "peanuts-roasted",
+   "dataset": "sr",
+   "fdcId": 173806,
+   "expect": "Peanuts, all types, dry-roasted, without salt",
+   "name": "Peanuts, dry-roasted, no salt",
+   "am": "ኦቾሎኒ",
+   "group": "protein",
+   "allergens": [
+    "peanut"
+   ],
+   "plant": true
+  },
+  {
+   "key": "sesame-seeds",
+   "dataset": "sr",
+   "fdcId": 170150,
+   "expect": "Seeds, sesame seeds, whole, dried",
+   "name": "Sesame seeds",
+   "am": "ሰሊጥ",
+   "group": "seed",
+   "allergens": [
+    "sesame"
+   ],
+   "plant": true
+  },
+  {
+   "key": "turmeric",
+   "dataset": "sr",
+   "fdcId": 172231,
+   "expect": "Spices, turmeric, ground",
+   "name": "Turmeric, ground",
+   "am": "እርድ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true
+  },
+  {
+   "key": "fenugreek",
+   "dataset": "sr",
+   "fdcId": 171324,
+   "expect": "Spices, fenugreek seed",
+   "name": "Fenugreek seed",
+   "am": "አብሽ",
+   "group": "spice",
+   "allergens": [],
+   "plant": true
+  }
+ ]
+}
