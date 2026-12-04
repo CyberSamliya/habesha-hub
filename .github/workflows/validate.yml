@@ -16,6 +16,8 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium --only-shell
       - run: node tools/validate-data.js
+      - name: Netlify redirect rules and security headers (netlify.toml)
+        run: node tools/test-netlify-config.mjs
       - run: node build-pages.js
       - name: Reject stale generated pages
         run: git diff --exit-code -- '*.html' sitemap.xml
