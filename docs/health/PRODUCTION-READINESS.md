@@ -25,7 +25,7 @@ site-wide security fixes.
 | Allergy features | Never says "safe"; incomplete data warns; emergency steps shown first | Tests in both suites | Clinician and dietitian review of the wording |
 | Privacy | Nothing stored without consent; nothing leaves the device except a barcode number on request; no analytics or ads | [PRIVACY-IMPACT.md](PRIVACY-IMPACT.md) | Counsel review; privacy policy update |
 | Security of the page | Strict Content Security Policy on My Health; no outside requests; injection tests pass | [THREAT-MODEL.md](THREAT-MODEL.md) | Site-wide fixes in section 2 |
-| Accessibility | 30 automated scans and keyboard checks pass | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Screen-reader testing |
+| Accessibility | 34 automated scans and keyboard checks pass | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Screen-reader testing |
 | Browsers and devices | Chromium, including emulated phones | [TEST-RESULTS.md](TEST-RESULTS.md) | Safari, Firefox, Edge, real iPhone and Android |
 | Content | 10 articles with sources, each marked "Not yet reviewed" | `health-content.js`, [CONTENT-SOP.md](CONTENT-SOP.md) | Reviews, then update the status labels |
 | Culture and language | 24 dishes and drinks with culture notes; Amharic names marked as drafts; Tigrinya hidden; English only; no photos | [CONTENT-SOP.md](CONTENT-SOP.md) | Cultural review; translations can follow launch |
@@ -57,10 +57,10 @@ Everything here should be done, or knowingly accepted in writing by the owner, b
 - [ ] Activity MET values re-checked against the 2024 Compendium tables.
 
 **Site and security**
-- [ ] The redirect, 404 and header rules in `netlify.toml` confirmed on a Netlify preview (done on
-      2026-12-04 for pull request #15: 22 redirect rules, 2 header rules, the 404 page shown), then merged and
-      checked on the live site. The copies in `_redirects` and `_headers` were never applied
-      ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1).
+- [ ] The rules in `netlify.toml` checked on the live site in a browser: the 404 page at
+      `/docs/health/README.md` and the security headers. They were confirmed on a Netlify preview and published
+      on 2026-12-04 (pull request #15: 22 redirect rules, 2 header rules). The copies in `_redirects` and
+      `_headers` were never applied ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1).
 - [ ] A Content Security Policy on the 18 pages that lack one, or My Health on its own subdomain.
 - [ ] Fonts self-hosted, or the privacy text mentions Google Fonts.
 - [ ] Branch protection on `main` that requires the checks to pass, and two-step sign-in on the GitHub and
@@ -83,19 +83,21 @@ section 9.
 
 ## 5. Notes about the rest of the site
 
-- **`main` is failing its checks.** The "Validate website" workflow failed on the last two commits of `main`
-  (2026-12-02 and 2026-12-03) because the homepage menu overflows at 1280 px. The fix in `redesign.css` is on
-  this branch, and the full suite passes with it.
-- **Daily Life Tools buttons had low contrast while hovered (fixed on this branch).** The shared site styles made
-  their text too light for that page's hover color (4.29:1, under the 4.5:1 minimum). This is on the live site
-  today, and it made the site checks fail at random. The fix is one rule in `daily-tools.css`, with a new test.
+- **`main` was failing its checks (fixed 2026-12-04).** The "Validate website" workflow failed on the last two
+  commits of `main` before this work (2026-12-02 and 2026-12-03) because the homepage menu overflowed at
+  1280 px. The fix in `redesign.css` was released with My Health (pull request #13). The checks on `main` have
+  passed since the skip link fix (pull request #14); the release of #13 itself failed one My Health check
+  because of that bug ([TEST-RESULTS.md](TEST-RESULTS.md), section 6).
+- **Daily Life Tools buttons had low contrast while hovered (fixed 2026-12-04, pull request #13).** The shared
+  site styles made their text too light for that page's hover color (4.29:1, under the 4.5:1 minimum). This was
+  on the live site until then, and it made the site checks fail at random. The fix is one rule in `daily-tools.css`, with a new test.
 - **None of the site's 404 rules or security headers were in effect (found 2026-12-04).** The build set in
   the Netlify dashboard publishes its own `_redirects` and `_headers`, so the repository's copies were ignored
   for the whole site, not only My Health. Maintainer files could be downloaded from the website, old
   `/listing?id=` links moved only through the browser script in `places.js`, and the security headers were
   probably missing. Nothing private was exposed: those files hold no personal data and are public on GitHub.
-  The fix on the branch moves the same rules to `netlify.toml`, with a check on every push. Its Netlify
-  preview (pull request #15) showed the rules in effect; it needs the owner's approval to merge.
+  The fix moved the same rules to `netlify.toml`, with a check on every push, and was published on 2026-12-04
+  (pull request #15) after its Netlify preview showed the rules in effect.
 - **The `security/` folder has no 404 rule.** It holds an October release-risk note and a read-only database
   inventory script. Both are already public on GitHub, so serving them on the website adds little exposure,
   but a `[[redirects]]` block for `/security/*` in `netlify.toml` would match how `/tools/*` is handled. This

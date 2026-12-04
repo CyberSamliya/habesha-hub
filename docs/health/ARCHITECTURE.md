@@ -47,6 +47,7 @@ flowchart TB
     F2["health-foods-data.js<br>HH_HEALTH_FOODS"] --> UI
     R["health-recipes.js<br>HH_HEALTH_DISHES, 33 dishes"] --> UI
     E["health-engine.js<br>HHHealth: pure functions"] --> UI
+    G["health-charts.js<br>HHCharts: SVG charts"] --> UI
     C["health-content.js<br>HH_HEALTH_CONTENT: articles,<br>allergy guidance, crisis lines"] --> UI
     UI["my-health.js<br>views, consent, storage,<br>reports, barcode lookup"] --> S["site-shell.js, quality-i18n.js,<br>bilingual.js (shared site scripts)"]
   end
@@ -54,14 +55,19 @@ flowchart TB
 
 | File | Responsibility | Has side effects? |
 |---|---|---|
-| `health-engine.js` | Units, BMI, resting and daily energy, safe goals, reference values, nutrient scaling and sums, recipe math, dish building, allergen screening, meal plans, grocery lists, observations, activity minutes, sleep hours | No. No storage, network or page access. Runs in Node for tests |
+| `health-engine.js` | Units, BMI, resting and daily energy, safe goals, reference values, nutrient scaling and sums, recipe math, dish building, allergen screening, meal plans, grocery lists, observations, activity minutes, sleep hours, progress over time (rolling 7-day and 30-day periods, weight trend) | No. No storage, network or page access. Runs in Node for tests |
+| `health-charts.js` | Column and line charts for My progress: numbers and labels in, SVG markup out. Only classes and geometry, no inline styles (the page's Content Security Policy blocks them); colors come from `my-health.css` | No. Runs in Node for tests |
 | `health-foods-data.js` | Food records with source, dataset date, confidence, portions and per-100 g nutrients (`null` when unknown) | No. Generated; never edited by hand |
 | `health-recipes.js` | Dish definitions: ingredients by weight, servings, culture notes, steps, assumptions, confidence | No |
 | `health-content.js` | Articles with sources and review status; allergy and crisis text | No |
-| `my-health.js` | Hash routing (`#today`, `#diary`, `#traditional/<id>` and so on), rendering, forms, consent dialog, storage, backup and restore, CSV and print, reminders, barcode lookup | Yes. The only file that touches storage, the network or the page |
+| `my-health.js` | Hash routing (`#today`, `#progress`, `#diary`, `#traditional/<id>` and so on), rendering, forms, consent dialog, storage, backup and restore, CSV and print, reminders, barcode lookup, drawing the charts at the width they get and reading their values by pointer, touch or keyboard | Yes. The only file that touches storage, the network or the page |
 
 Keeping every calculation in `health-engine.js` means the safety rules (energy floors, refusals, allergen
-statuses) are tested directly in `tools/test-health-engine.mjs`, without a browser.
+statuses) are tested directly in `tools/test-health-engine.mjs`, without a browser. The same suite checks the
+chart markup from `health-charts.js`.
+
+My progress (`#progress`) reads only what the page already stores (diary, activity, sleep, water and, when weight
+tracking is on, weights). It stores nothing new, sends nothing anywhere and never reads mood or gratitude notes.
 
 ## 3. Data kept in the browser
 
@@ -126,13 +132,14 @@ stateDiagram-v2
 | Control | Where | Protects against |
 |---|---|---|
 | Content Security Policy: `default-src 'self'`, `script-src 'self'`, `connect-src 'self' https://world.openfoodfacts.org`, `img-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` | `my-health.html` meta tag | Injected scripts, data sent to other hosts |
-| `X-Frame-Options: DENY`, HSTS (habeshahubusa.com, not its subdomains), `nosniff`, Referrer-Policy, Permissions-Policy (camera, microphone, location, payments and USB off), `Cross-Origin-Opener-Policy: same-origin` | `netlify.toml` (site-wide). **Not in effect yet:** the same headers in `_headers` were never applied, and the fix (pull request #15) waits for the owner's approval ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) | Clickjacking, downgrade, MIME confusion, device access, other windows reaching this one |
+| `X-Frame-Options: DENY`, HSTS (habeshahubusa.com, not its subdomains), `nosniff`, Referrer-Policy, Permissions-Policy (camera, microphone, location, payments and USB off), `Cross-Origin-Opener-Policy: same-origin` | `netlify.toml` (site-wide), published on 2026-12-04 with pull request #15; the same headers in `_headers` had never been applied. The response headers have not been looked at on the live site yet ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) | Clickjacking, downgrade, MIME confusion, device access, other windows reaching this one |
 | Every value from storage, backups, the food list or Open Food Facts is escaped (`esc()`) before it is placed in the page | `my-health.js` | Cross-site scripting from data |
+| Chart labels are escaped in `health-charts.js`; chart tooltips are filled with `textContent` and placed through the CSSOM, never with inline style markup | `health-charts.js`, `my-health.js` | Cross-site scripting through chart text; Content Security Policy violations |
 | `sanitize()` on load and restore; lookup tables created with `Object.create(null)` | `my-health.js` | Malformed or hostile backups, prototype pollution (`__proto__` keys) |
 | CSV cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading apostrophe | Diary CSV export | Formula injection when the file is opened in a spreadsheet |
 | Open Food Facts requests: digits only (8 to 14), no cookies, no referrer, 12 second timeout | Barcode lookup | Leaking more than the barcode; hanging requests |
 | `robots: noindex, nofollow`, referrer `no-referrer` | `my-health.html` | Search indexing, leaking the page address |
-| The 404 page for `/docs/health/*`, `/supabase/health-phase1.sql` and `/tools/*` | `netlify.toml`. **Not in effect yet:** the same rules in `_redirects` were never applied, and the site served `/docs/health/README.md` on 2026-12-04 | Serving maintainer files as web pages |
+| The 404 page for `/docs/health/*`, `/supabase/health-phase1.sql` and `/tools/*` | `netlify.toml`, published on 2026-12-04 with pull request #15. Before that, the same rules in `_redirects` were never applied, and the site served `/docs/health/README.md` | Serving maintainer files as web pages |
 | No analytics, advertising or third-party scripts | Whole site | Tracking of health activity |
 
 ## 5. Account sync design (not built, not applied)

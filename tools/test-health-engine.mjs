@@ -1,10 +1,11 @@
-// Unit tests for health-engine.js, health-foods-data.js and health-recipes.js (synthetic data only).
+// Unit tests for health-engine.js, health-charts.js, health-foods-data.js and health-recipes.js (synthetic data only).
 //   node tools/test-health-engine.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const H = require('../health-engine.js');
 const FOODS = require('../health-foods-data.js').foods;
 const DISHES = require('../health-recipes.js');
+const HC = require('../health-charts.js');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log('FAIL:', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
@@ -171,5 +172,108 @@ ok('goal timeline: underweight goal refused', H.goalTimeline(70, 45, 0.5, 170).r
 ok('goal timeline: 5 kg at 0.5 kg a week is 10 weeks', H.goalTimeline(80, 75, 0.5, 175).weeks === 10);
 ok('goal timeline: faster rates are capped', H.goalTimeline(80, 75, 2, 175).weeks === 10 && H.goalTimeline(80, 75, 2, 175).capped === true);
 ok('goal timeline: gain is flagged, not planned', H.goalTimeline(60, 65, 0.5, 170).gain === true && H.goalTimeline(60, 65, 0.5, 170).weeks === 0);
+
+// ---- progress over time (the My progress view)
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ok('three 7-day windows, oldest first, the last ending on the given day', same(H.dayWindows('2026-12-04', 3, 7),
+  [{ start: '2026-11-14', end: '2026-11-20' }, { start: '2026-11-21', end: '2026-11-27' }, { start: '2026-11-28', end: '2026-12-04' }]), H.dayWindows('2026-12-04', 3, 7));
+ok('two 30-day windows: the last 30 days and the 30 days before', same(H.dayWindows('2026-12-04', 2, 30), [{ start: '2026-10-06', end: '2026-11-04' }, { start: '2026-11-05', end: '2026-12-04' }]), H.dayWindows('2026-12-04', 2, 30));
+ok('windows cross the end of daylight saving time without losing a day', same(H.dayWindows('2026-11-03', 1, 7), [{ start: '2026-10-28', end: '2026-11-03' }]), H.dayWindows('2026-11-03', 1, 7));
+ok('windows cross a new year and a leap day', H.dayWindows('2027-01-02', 1, 7)[0]?.start === '2026-12-27' && H.dayWindows('2028-03-01', 1, 2)[0]?.start === '2028-02-29');
+ok('no windows for a date that is not a date', H.dayWindows('2026-13-45', 2, 7).length === 0 && H.dayWindows('soon', 2, 7).length === 0);
+
+const week = { start: '2026-11-28', end: '2026-12-04' };
+const rec = {
+  activity: [{ date: '2026-11-27', type: 'running', minutes: 60 }, { date: '2026-11-28', type: 'walkingBrisk', minutes: 30 }, { date: '2026-12-01', type: 'running', minutes: 20 },
+    { date: '2026-12-02', type: 'strength', minutes: 20 }, { date: '2026-12-03', type: 'walkingModerate', minutes: null, steps: 6000 }, { date: '2026-12-05', type: 'walkingBrisk', minutes: 45 }],
+  sleep: { '2026-11-27': { bed: '23:00', wake: '07:00' }, '2026-11-28': { bed: '22:30', wake: '06:30' }, '2026-11-30': { bed: '00:30', wake: '06:30' }, '2026-12-04': { bed: '23:00', wake: '06:00' } },
+  water: { '2026-11-28': 1000, '2026-11-29': 0, '2026-12-01': 2000, '2026-12-06': 5000 },
+  diary: { '2026-11-20': [{ nutrients: { kcal: 9999, fiber: 99, sodium: 9999 } }], '2026-11-29': [{ nutrients: { kcal: 500, fiber: 5, sodium: null } }, { nutrients: { kcal: 300, fiber: null, sodium: 400 } }],
+    '2026-12-02': [{ nutrients: { kcal: 1000, fiber: 10, sodium: 1000 } }], '2026-12-03': [{ nutrients: { kcal: 200, fiber: null, sodium: null } }], '2026-12-04': [] },
+  weights: [{ date: '2026-11-20', kg: 80 }, { date: '2026-11-29', kg: 79 }, { date: '2026-12-03', kg: 78.5 }]
+};
+const ps = H.periodSummary(week, rec);
+ok('period length in days', ps.days === 7 && ps.start === '2026-11-28' && ps.end === '2026-12-04', ps);
+ok('activity in the window only: vigorous minutes count double, strength days apart, steps added up', same(ps.activity, { minutes: 70, perWeek: 70, strengthDays: 1, entries: 4, steps: 6000 }), ps.activity);
+ok('sleep: average of the nights logged (8, 6 and 7 hours)', ps.sleep && ps.sleep.nights === 3 && near(ps.sleep.avgHours, 7, 1e-9), ps.sleep);
+ok('water: average of the days with water logged; a day at 0 and unlogged days are left out', same(ps.water, { avgMl: 1500, days: 2 }), ps.water);
+ok('food: days with entries only; an empty day is not a logged day', ps.food.days === 3, ps.food);
+ok('food: average calories per logged day', near(ps.food.avg.kcal, 2000 / 3, 1e-9) && ps.food.partial.kcal === false, ps.food);
+ok('food: a day where no food reports fiber is left out of the fiber average, not counted as 0 g', near(ps.food.avg.fiber, 7.5, 1e-9) && ps.food.partial.fiber === true, ps.food);
+ok('food: sodium averaged over the days that report it, marked partial', near(ps.food.avg.sodium, 700, 1e-9) && ps.food.partial.sodium === true, ps.food);
+ok('weight: weigh-ins in the window only', ps.weight && ps.weight.count === 2 && near(ps.weight.avgKg, 78.75, 1e-9) && ps.weight.first.kg === 79 && ps.weight.last.kg === 78.5, ps.weight);
+const empty = H.periodSummary({ start: '2026-10-01', end: '2026-10-07' }, rec);
+ok('a period with nothing logged is reported as not logged, never as zero', empty.activity === null && empty.sleep === null && empty.water === null && empty.weight === null && empty.food.days === 0 && empty.food.avg.kcal === null && empty.food.avg.fiber === null, empty);
+ok('activity per week over 30 days (the Nov 27 run is inside this window: 120 + 30 + 40 minutes)', near(H.periodSummary({ start: '2026-11-05', end: '2026-12-04' }, rec).activity?.perWeek ?? null, 190 * 7 / 30, 1e-9));
+ok('a summary with no records at all', H.periodSummary(week, {}).activity === null && H.periodSummary(week, {}).food?.days === 0);
+ok('food keys can be chosen', Object.keys(H.periodSummary(week, rec, ['protein']).food?.avg || {}).join() === 'protein');
+
+const weekly = kgs => kgs.map((kg, i) => ({ date: ['2026-11-13', '2026-11-20', '2026-11-27', '2026-12-04'][i], kg }));
+const twelve = { start: '2026-09-12', end: '2026-12-04' };
+const t1 = H.weightTrend(weekly([90, 89, 88, 87]), twelve);
+ok('weight trend: change from the first to the last weigh-in', t1?.points?.length === 4 && t1.first.kg === 90 && t1.last.kg === 87 && t1.changeKg === -3 && t1.spanDays === 21, t1);
+ok('weight trend: weekly rate from all weigh-ins (1 kg a week)', near(t1?.ratePerWeekKg ?? null, -1, 1e-9), t1);
+ok('losing 1 kg (2.2 lb) a week is flagged as faster than gradual loss', t1?.fastLoss === true);
+ok('losing 0.5 kg (1.1 lb) a week is not flagged', H.weightTrend(weekly([90, 89.5, 89, 88.5]), twelve)?.fastLoss === false);
+ok('losing 0.9 kg (just under 2 lb) a week is not flagged', H.weightTrend(weekly([90, 89.1, 88.2, 87.3]), twelve)?.fastLoss === false);
+ok('gaining is never flagged as fast loss', H.weightTrend(weekly([80, 81, 82, 83]), twelve)?.fastLoss === false);
+const drop = H.weightTrend([{ date: '2026-12-01', kg: 80 }, { date: '2026-12-04', kg: 78 }], twelve);
+ok('two weigh-ins a few days apart give a change but no weekly rate and no flag', drop?.changeKg === -2 && drop.ratePerWeekKg === null && drop.fastLoss === false, drop);
+ok('three weigh-ins over 13 days give no weekly rate', H.weightTrend([{ date: '2026-11-21', kg: 80 }, { date: '2026-11-27', kg: 79 }, { date: '2026-12-04', kg: 77 }], twelve)?.ratePerWeekKg === null);
+const blip = H.weightTrend([{ date: '2026-11-19', kg: 80 }, { date: '2026-11-26', kg: 80 }, { date: '2026-12-03', kg: 80 }, { date: '2026-12-04', kg: 77.5 }], twelve);
+ok('one low weigh-in at the end does not set the rate (least-squares slope, -15/146 kg a day)', near(blip?.ratePerWeekKg ?? null, -15 / 146 * 7, 1e-9) && blip.fastLoss === false, blip);
+const mixed = H.weightTrend([{ date: '2026-12-03', kg: 70 }, { date: '2026-08-01', kg: 99 }, { date: '2026-11-01', kg: 71 }, { date: '2026-12-09', kg: 50 }], twelve);
+ok('weight trend: only weigh-ins in the window, sorted by date', same(mixed?.points, [{ date: '2026-11-01', kg: 71 }, { date: '2026-12-03', kg: 70 }]) && mixed.changeKg === -1, mixed);
+ok('one weigh-in: no change yet', H.weightTrend([{ date: '2026-12-01', kg: 70 }], twelve)?.changeKg === null);
+ok('no weigh-ins in the window: no trend', H.weightTrend([{ date: '2026-01-01', kg: 70 }], twelve) === null && H.weightTrend([], twelve) === null);
+// ---- progress charts (health-charts.js): numbers in, SVG markup out
+// Elements of an SVG string with a given class: { tag, a: attributes, text }.
+const parts = (svg, cls) => [...svg.matchAll(/<(\w+)\b([^>]*?)\/?>(?:([^<]*)<\/\1>)?/g)]
+  .map(m => ({ tag: m[1], a: Object.fromEntries([...m[2].matchAll(/([\w:-]+)="([^"]*)"/g)].map(x => [x[1], x[2]])), text: m[3] || '' }))
+  .filter(t => (t.a.class || '').split(' ').includes(cls));
+const labelBox = (t, px) => { const w = t.text.length * px * 0.6, x = +t.a.x, anchor = t.a['text-anchor'] || 'start'; return anchor === 'middle' ? [x - w / 2, x + w / 2] : anchor === 'end' ? [x - w, x] : [x, x + w]; };
+const W12 = ['Sep 18', 'Sep 25', 'Oct 2', 'Oct 9', 'Oct 16', 'Oct 23', 'Oct 30', 'Nov 6', 'Nov 13', 'Nov 20', 'Nov 27', 'Dec 4'];
+const minutes = [30, null, 0, 150, 200, 90, 120, 60, null, 45, 180, 140];
+const colOpts = { width: 320, fontPx: 12, points: W12.map((label, i) => ({ label, value: minutes[i] })), ref: { value: 150, label: '150 (WHO)' } };
+const col = HC.columns(colOpts);
+const bars = parts(col, 'mh-bar'), hits = parts(col, 'mh-hit'), base = parts(col, 'mh-base')[0];
+ok('a column for each week with minutes; none for a week with nothing logged or with 0 minutes', same(bars.map(b => +b.a['data-mark']), [0, 3, 4, 5, 6, 7, 9, 10, 11]), bars.map(b => b.a['data-mark']));
+ok('one hover and focus area per week, side by side across the whole plot', hits.length === 12 && hits.every((h, i) => i === 0 || near(+h.a.x, +hits[i - 1].a.x + +hits[i - 1].a.width, 0.11)) && near(+hits[11].a.x + +hits[11].a.width, 320 - 8, 0.11), hits.map(h => [h.a.x, h.a.width]));
+ok('columns grow from one baseline in proportion to the values (200 and 60 minutes)', base && near((+base.a.y1 - +hits[4].a['data-y']) / (+base.a.y1 - +hits[7].a['data-y']), 200 / 60, 0.02), [base, hits[4], hits[7]]);
+ok('a week with nothing logged anchors its tooltip at the baseline', base && hits[1].a['data-y'] === base.a.y1);
+const band = parts(col, 'mh-band')[0];
+ok('a hidden band, drawn behind the columns, can mark the week being read (even one with nothing logged)', band && band.tag === 'rect' && band.a.visibility === 'hidden' && col.indexOf('class="mh-band"') < col.indexOf('class="mh-bar"'), band);
+const refLine = parts(col, 'mh-ref')[0], grids = parts(col, 'mh-grid');
+ok('the scale reaches past the reference line, so it is always drawn inside the chart', refLine && grids.length >= 1 && +refLine.a.y1 > Math.min(...grids.map(g => +g.a.y1)) && +refLine.a.y1 < +base.a.y1, [refLine, grids.map(g => g.a.y1)]);
+const lowRef = HC.columns(Object.assign({}, colOpts, { points: W12.map(label => ({ label, value: 10 })) })), lowLine = parts(lowRef, 'mh-ref')[0];
+ok('small values still show the reference line inside the chart', lowLine && +lowLine.a.y1 > Math.min(...parts(lowRef, 'mh-grid').map(g => +g.a.y1)) - 0.01);
+ok('the newest week is labeled on the axis and with its value', parts(col, 'mh-xlab').some(t => t.text === 'Dec 4') && same(parts(col, 'mh-val').map(t => t.text), ['140']), parts(col, 'mh-val'));
+for (const width of [272, 320, 700]) {
+  const c = HC.columns(Object.assign({}, colOpts, { width })), xl = parts(c, 'mh-xlab').map(t => labelBox(t, 12)).sort((a, b) => a[0] - b[0]);
+  ok('axis labels do not overlap at ' + width + 'px', xl.length >= 3 && xl.every((b, i) => i === 0 || b[0] >= xl[i - 1][1] + 4), xl);
+  const all = [...c.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map(m => labelBox({ a: Object.fromEntries([...m[1].matchAll(/([\w:-]+)="([^"]*)"/g)].map(x => [x[1], x[2]])), text: m[2] }, 12));
+  ok('every label stays inside the chart at ' + width + 'px', all.length >= 8 && all.every(([a, b]) => a >= -0.5 && b <= width + 0.5), all.filter(([a, b]) => a < -0.5 || b > width + 0.5));
+}
+ok('chart markup has no inline styles, scripts or event handlers (the Content Security Policy would block them)', col.includes('<svg') && !/style=|<script|\son\w+=/i.test(col));
+ok('chart labels are escaped', HC.columns(Object.assign({}, colOpts, { points: [{ label: '<b onmouseover=x>', value: 5 }] })).includes('&lt;b onmouseover=x&gt;') && !HC.columns(Object.assign({}, colOpts, { points: [{ label: '<b>', value: 5 }] })).includes('<b>'));
+const none = HC.columns(Object.assign({}, colOpts, { points: W12.map(label => ({ label, value: null })) }));
+ok('nothing logged at all: no columns, but the axis and hover areas stay', parts(none, 'mh-bar').length === 0 && parts(none, 'mh-hit').length === 12 && parts(none, 'mh-val').length === 0);
+ok('the chart is hidden from screen readers (the summary and the table carry the values)', /^<svg\b[^>]*aria-hidden="true"/.test(col));
+
+const lb = [150.2, 150.6, 150.4, 149.8, 149.9];
+const ln = HC.line({ width: 320, fontPx: 12, xMax: 83, minSpan: 10, points: lb.map((value, i) => ({ x: i * 14, value, label: 'w' + i })), xTicks: [{ x: 0, label: 'Sep 12' }, { x: 83, label: 'Dec 4' }] });
+const path = parts(ln, 'mh-line')[0];
+ok('a weight line through every weigh-in', path && (path.a.d.match(/[ML]/g) || []).length === 5, path);
+ok('a dot on each weigh-in when there are few', parts(ln, 'mh-dot').length === 5);
+const many = HC.line({ width: 320, fontPx: 12, xMax: 83, minSpan: 10, points: Array.from({ length: 30 }, (_, i) => ({ x: i * 2, value: 150 + (i % 3), label: 'd' + i })) });
+ok('only the newest weigh-in gets a dot when there are many', parts(many, 'mh-dot').length === 1 && parts(many, 'mh-hit').length === 30);
+const yt = parts(ln, 'mh-tick').map(t => Number(t.text));
+ok('the weight scale spans at least 10 units, so small day-to-day changes do not look dramatic', yt.length >= 2 && yt.every(Number.isFinite) && Math.max(...yt) - Math.min(...yt) >= 10, yt);
+ok('the newest weigh-in is labeled with its value', same(parts(ln, 'mh-val').map(t => t.text), ['149.9']));
+const lhits = parts(ln, 'mh-hit');
+ok('one hover area per weigh-in, splitting the space between neighbors', lhits.length === 5 && lhits.every((h, i) => i === 0 || near(+h.a.x, +lhits[i - 1].a.x + +lhits[i - 1].a.width, 0.11)), lhits.map(h => [h.a.x, h.a.width]));
+const one = HC.line({ width: 320, fontPx: 12, xMax: 83, minSpan: 10, points: [{ x: 40, value: 70, label: 'only' }] });
+ok('one weigh-in: a dot and no line', parts(one, 'mh-line').length === 0 && parts(one, 'mh-dot').length === 1);
+ok('weight chart markup has no inline styles or scripts', [ln, many, one].every(x => x.includes('<svg')) && !/style=|<script|\son\w+=/i.test(ln + many + one));
 console.log(`health engine: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

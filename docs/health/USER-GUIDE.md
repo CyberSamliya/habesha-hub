@@ -3,8 +3,8 @@
 *Eat Well. Live Well. Stay Healthy.*
 
 My Health is a free wellness space on Habesha Hub for adults (18 and older). It helps you keep a food diary
-that understands injera, shiro and fasting days, plan meals, check foods against your allergies, and track
-water, movement, sleep and mood.
+that understands injera, shiro and fasting days, plan meals, check foods against your allergies, track
+water, movement, sleep and mood, and see how your entries change over the weeks.
 
 **My Health gives general information, not medical care.** It does not diagnose or treat any condition. For
 medical questions, talk with a doctor, nurse or registered dietitian. **In an emergency, call 911.**
@@ -36,6 +36,7 @@ needs are not shown.
 | Section | What you can do |
 |---|---|
 | **Today** | See what you logged for the day, or averages for the week, month or year: calories (if you show them), protein, carbohydrate, fat, fiber, sodium, added sugar, water, activity and sleep. After 3 logged days you may see a few plain observations, such as "fiber has been low". Set reminders that show while the page is open. |
+| **My progress** | See how your entries changed: the last 30 days next to the 30 days before, and charts of the last 12 weeks for activity, sleep, water and, if you track it, weight. Move the mouse over a chart, tap it, or press Tab and then the arrow keys to read each week. **Show the numbers** under a chart lists the same numbers as a table. |
 | **My profile** | Update your details, goals, eating patterns and allergies. Switch calories or weight features off at any time. |
 | **Food diary** | Search for a food or dish in English (or by its Amharic name), pick a portion, and add it to breakfast, lunch, dinner, a snack or a drink. Use **Copy the previous day's meals** to save typing. Remove an entry with **Remove**. Add your own foods, or look up a packaged food by its **barcode number** (see section 6). |
 | **Food search** | Look at a food's nutrients per portion, where the data comes from and how reliable it is. |
@@ -61,6 +62,12 @@ needs are not shown.
   breastfeeding, kidney disease or an eating disorder. Meal plans warn you if a day comes out below that floor.
   If you take insulin or other diabetes medicines, weight-loss goals are off and you are encouraged to plan
   changes with your care team.
+- **Progress counts only what you logged.** On My progress, a "month" is the last 30 days and a "week" is the
+  7 days ending on a given day, so the numbers do not jump at the start of a calendar month. Averages use only
+  the days, nights and weigh-ins you logged: a day with nothing logged is left out, not counted as zero. The
+  water average on **Today** works the same way, and the water lists on **Move, water & sleep** and in reports
+  say "not logged" or leave such days out. If your weigh-ins show a loss faster than about 2 pounds a
+  week, My progress suggests talking with a doctor. Mood and gratitude notes are never shown there.
 
 ## 5. Allergies: please read
 

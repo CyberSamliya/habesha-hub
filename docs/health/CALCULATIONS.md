@@ -170,3 +170,31 @@ patterns in what you logged, not a medical finding."
   aerobic minutes.
 - **Sleep:** hours between bedtime and wake time, crossing midnight when needed. Reference: 7 or more hours
   (CDC).
+
+## 12. Progress over time (My progress)
+
+Code: `dayWindows`, `periodSummary` and `weightTrend` in `health-engine.js`; the page only draws the results.
+
+- **Periods:** the last 30 days (today and the 29 days before) against the 30 days before those, and 12 weeks of
+  7 days each, the last one ending today. Days follow the device's own calendar. Rolling periods are used because
+  calendar months differ in length and a new month has only a few days.
+- **Food:** "days with food logged" are days with at least one diary entry. Calories, fiber and sodium are
+  averaged over those days only. A nutrient that no food on a day reports is left out of that day, and the card
+  says the average is partial (section 7).
+- **Activity:** moderate-equivalent minutes (section 11) added up over the period. For a 7-day week the chart
+  shows the total; for 30 days the card shows it per week, `total x 7 / 30`. Strength days are counted per week.
+- **Sleep:** average hours over the nights logged. **Water:** average over the days with water logged.
+- **Weight:** the 30-day cards show the average weigh-in of each period. The chart shows every weigh-in of the
+  12 weeks; "since" is the last weigh-in minus the first one in those weeks.
+- **Differences** on the cards are taken between the two rounded values shown, so the numbers on screen agree.
+- **Nothing logged is never zero:** a day, night or week with no entry is left out of every average and is shown
+  as "nothing logged".
+- **Fast loss notice:** the weekly rate is the least-squares slope of all weigh-ins in the 12 weeks (kg a day,
+  times 7), given only for 3 or more weigh-ins at least 14 days apart, so one unusual day cannot set it. A loss
+  faster than 2 lb (0.907 kg) a week shows a notice to talk with a doctor. Source:
+  [CDC, Steps for Losing Weight](https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html), which
+  describes 1 to 2 pounds a week as gradual, steady weight loss. The notice sets no goal.
+- **Reference lines:** 150 minutes of activity a week (WHO 2020, section 11), 7 hours of sleep (CDC, section 11)
+  and the general drinks reference for water (section 6), which is left out when a fluid limit is noted.
+- **Not shown:** mood scores and gratitude notes; weight and calories when an eating disorder is noted; weight
+  when weight tracking is off.
