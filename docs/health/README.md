@@ -2,8 +2,8 @@
 
 "Eat Well. Live Well. Stay Healthy." These documents cover the My Health tab of habeshahubusa.com.
 
-**Status on 2026-12-04:** the owner asked for the branch `feature/health-wellness-center` to be merged into
-`main`, which publishes My Health on habeshahubusa.com. The page stays out of search results for now
+**Status on 2026-12-04:** My Health is live on habeshahubusa.com, published from `main` at the owner's request.
+The page stays out of search results for now
 (`noindex`, not in the sitemap). Nothing in it has been reviewed by a physician, registered dietitian, lawyer, cultural
 reviewer or translator yet. The repository is public, so everything in this folder is public on GitHub.
 The live site does not serve this folder (`_redirects` returns 404 for `/docs/health/*`, and
