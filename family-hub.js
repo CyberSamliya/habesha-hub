@@ -27,6 +27,25 @@
     grandchild: 'Grandchild', cousin: 'Cousin', aunt: 'Aunt', uncle: 'Uncle', niece: 'Niece', nephew: 'Nephew', 'in-law': 'In-law', child: 'Child', other: 'Relative' };
   const connected = !!(UP.url && UP.key);
   const msgOf = e => String((e && e.message) || e || 'Something went wrong.');
+  // Amharic for sentences with names or numbers in them (family-hub-i18n.js). Fixed phrases
+  // are translated by the site's language switch, so they stay in English here.
+  const amharic = () => { try { return localStorage.getItem('hh_lang') === 'am'; } catch (e) { return false; } };
+  const t = (en, vars) => {
+    let out = (amharic() && window.FH_AM && window.FH_AM[en]) || en;
+    Object.entries(vars || {}).forEach(([k, v]) => { out = out.split('{' + k + '}').join(v); });
+    return out;
+  };
+  const plural = (n, one, many, vars) => t(n === 1 ? one : many, Object.assign({ n }, vars || {}));
+
+  // Larger text, remembered on this device.
+  const TKEY = 'hh-fh-text';
+  function textSize() {
+    const big = !!store.get(TKEY, false), b = $('textSize');
+    document.documentElement.classList.toggle('fh-big', big);
+    b.setAttribute('aria-pressed', String(big)); b.textContent = big ? 'A− Normal text' : 'A+ Larger text';
+  }
+  $('textSize').addEventListener('click', () => { store.set(TKEY, !store.get(TKEY, false)); textSize(); window.dispatchEvent(new Event('resize')); });
+  textSize();
 
   // ---------------------------------------------------------------- address bar
   // Links from emails bring a session (sign-up confirmation, password reset) or an error in
@@ -131,7 +150,7 @@
   const famPlace = picker('f'), aboutPlace = picker('ab');
 
   // ---------------------------------------------------------------- screens
-  const STEPS = ['stepRole', 'stepPreview', 'stepAccount', 'stepEmail', 'stepFamily', 'stepAbout', 'stepSignin', 'stepReset', 'stepNoFamily'];
+  const STEPS = ['stepRole', 'stepPreview', 'stepAccount', 'stepEmail', 'stepFamily', 'stepAbout', 'stepSignin', 'stepCode', 'stepReset', 'stepNoFamily'];
   let mode = '', me = null;
   function screen(name) {
     $('fhLoading').hidden = true;
@@ -306,6 +325,39 @@
       err.textContent = 'If ' + email + ' has an account, a password reset email is on its way. Tap the link in it to choose a new password.';
     } catch (x) { err.textContent = 'Could not send the reset email: ' + msgOf(x); }
   });
+  // Sign in with a code sent by email: easier than a password for many relatives. The same
+  // email also has a sign-in link, which works through the "#" part like the other links.
+  let codeEmail = '';
+  const sendCode = email => raw('/auth/v1/otp?redirect_to=' + encodeURIComponent(back()), { method: 'POST', body: JSON.stringify({ email, create_user: false }) });
+  const codeTrouble = x => /signups? not allowed|user not found|otp_disabled/i.test(msgOf(x) + ' ' + (x.code || '')) ? 'No account uses this email. Check the spelling, or ask the head of your family for an invite.'
+    : (x.status === 429 || /rate limit|security purposes|seconds/i.test(msgOf(x))) ? 'Please wait a minute, then ask for a new code.' : msgOf(x);
+  $('codeBtn').addEventListener('click', async () => {
+    const err = $('siErr'), email = $('siEmail').value.trim();
+    if (!email || !$('siEmail').checkValidity()) { err.textContent = 'Please type your email address first.'; $('siEmail').focus(); return; }
+    err.textContent = 'Sending your code…';
+    try {
+      await sendCode(email);
+      codeEmail = email; err.textContent = ''; $('codeErr').textContent = ''; $('codeIn').value = ''; $('codeTo').textContent = email;
+      step('stepCode', 'Enter your code', 0); $('codeIn').focus();
+    } catch (x) { err.textContent = codeTrouble(x); }
+  });
+  $('codeResend').addEventListener('click', async () => {
+    $('codeErr').textContent = 'Sending your code…';
+    try { await sendCode(codeEmail); $('codeErr').textContent = 'A new code is on its way.'; $('codeIn').value = ''; $('codeIn').focus(); }
+    catch (x) { $('codeErr').textContent = codeTrouble(x); }
+  });
+  $('codeBack').addEventListener('click', () => { $('siEmail').value = codeEmail; step('stepSignin', 'Sign in', 0); });
+  $('stepCode').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('codeErr'), code = $('codeIn').value.replace(/\D/g, '');
+    if (code.length < 6) { err.textContent = 'Type the code from the email.'; $('codeIn').focus(); return; }
+    err.textContent = 'Checking your code…';
+    try {
+      const s = await raw('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: 'email', email: codeEmail, token: code }) });
+      saveSession(s); err.textContent = ''; $('codeIn').value = '';
+      await boot();
+    } catch (x) { err.textContent = /expired|invalid|not found|otp/i.test(msgOf(x) + ' ' + (x.code || '')) ? 'That code did not work. Use the newest email, or ask for a new code.' : msgOf(x); }
+  });
   $('stepReset').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('rErr'), pw = $('rPass').value;
@@ -397,31 +449,31 @@
     const approved = me.status === 'approved' || me.is_admin, leads = me.role === 'head' || me.role === 'co-head';
     $('todo').textContent = '';
     const waiting = families.filter(f => f.status === 'pending').length;
-    if (me.is_admin && waiting) todo(waiting + (waiting === 1 ? ' new family is' : ' new families are') + ' waiting for your approval', '#admin');
-    if (leads && me.status === 'approved' && people.length && !people.some(p => p.user_id && p.user_id !== me.user_id)) todo('Invite your relatives to the ' + famName(me.family), '#inviteCard');
+    if (me.is_admin && waiting) todo(plural(waiting, '{n} new family is waiting for your approval', '{n} new families are waiting for your approval'), '#admin');
+    if (leads && me.status === 'approved' && people.length && !people.some(p => p.user_id && p.user_id !== me.user_id)) todo(t('Invite your relatives to the {family} family', { family: me.family }), '#inviteCard');
     if (leads && fam && !fam.intro) todo('Write a short introduction for your family', '#introForm');
     if (!me.family_id) todo('Start your family, or join with an invite', '#family');
     $('adminBadge').textContent = waiting; $('adminBadge').hidden = !waiting;
     $('adminBadge').setAttribute('aria-label', waiting + ' waiting');
     // My family
     if (me.family_id) {
-      $('tfTitle').textContent = 'The ' + famName(me.family);
+      $('tfTitle').textContent = t('The {family} family', { family: me.family });
       const adults = people.filter(p => !p.is_child).length, kids = people.length - adults;
-      $('tfMeta').textContent = people.length ? adults + (adults === 1 ? ' adult' : ' adults') + (kids ? ', ' + kids + (kids === 1 ? ' child' : ' children') : '') + (fam ? ' · ' + place(fam) : '') : '';
+      $('tfMeta').textContent = people.length ? plural(adults, '{n} adult', '{n} adults') + (kids ? ', ' + plural(kids, '{n} child', '{n} children') : '') + (fam ? ' · ' + place(fam) : '') : '';
     } else { $('tfTitle').textContent = 'You are not in a family yet'; $('tfMeta').textContent = 'Start your family, or join with an invite.'; }
     if (!approved) return;
     // Church teaching: where to continue
     const next = D.parts.find(p => !done.has(p.part));
-    $('tlTitle').textContent = !done.size ? 'Start Part 1: ' + D.parts[0].title : next ? 'Continue with Part ' + next.part + ': ' + next.title : 'All ten parts complete';
+    $('tlTitle').textContent = !done.size ? t('Start Part 1: {title}', { title: D.parts[0].title }) : next ? t('Continue with Part {n}: {title}', { n: next.part, title: next.title }) : 'All ten parts complete';
     $('tlFill').style.width = Math.round(done.size / (D.parts.length || 1) * 100) + '%';
-    $('tlMeta').textContent = done.size + ' of ' + D.parts.length + ' parts complete';
+    $('tlMeta').textContent = t('{done} of {total} parts complete', { done: done.size, total: D.parts.length });
     $('tileLearn').onclick = () => { if (next) { current = D.parts.indexOf(next); renderParts(); } };
     // Community
     const posts = (D.announcements || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    $('tcMeta').textContent = (dirCount ? dirCount + (dirCount === 1 ? ' family' : ' families') + ' in the hub' : 'Families of the hub') + (posts[0] ? ' · Latest: ' + posts[0].title : '');
+    $('tcMeta').textContent = (dirCount ? plural(dirCount, '{n} family in the hub', '{n} families in the hub') : 'Families of the hub') + (posts[0] ? ' · ' + t('Latest: {title}', { title: posts[0].title }) : '');
     // Live lessons (the banner above shows the next one in detail)
     const now = Date.now(), up = sessions.filter(x => !x.cancelled && endOf(x) > now);
-    $('tvMeta').textContent = up.length ? up.length + (up.length === 1 ? ' session coming up' : ' sessions coming up') : 'No sessions scheduled right now';
+    $('tvMeta').textContent = up.length ? plural(up.length, '{n} session coming up', '{n} sessions coming up') : 'No sessions scheduled right now';
   }
   let dirCount = 0;
   $('manageBtn').addEventListener('click', () => {
@@ -430,11 +482,20 @@
     $('people').classList.toggle('fh-managing', on);
   });
 
+  let welcomeNote = '';
+  function welcome() {
+    if (!me) return;
+    $('fhWelcome').textContent = (welcomeNote ? welcomeNote + ' ' : '') + (me.family_id ? t('Selam, {name}! · The {family} family', { name: String(me.name || '').split(' ')[0], family: me.family }) : t('Selam. You are signed in as an admin.'));
+  }
+  // Re-draw the sentences with names and numbers when the language changes.
+  document.addEventListener('click', e => { if (e.target.closest('[data-language-toggle]')) setTimeout(() => { welcome(); renderHome(); }, 0); });
+
   async function hub(note) {
     screen('hub');
     const approved = me.status === 'approved' || me.is_admin, leads = me.role === 'head' || me.role === 'co-head';
     $('fhWelcome').hidden = false;
-    $('fhWelcome').textContent = (note ? note + ' ' : '') + (me.family_id ? 'Selam, ' + String(me.name || '').split(' ')[0] + '! · ' + 'The ' + famName(me.family) : 'Selam. You are signed in as an admin.');
+    welcomeNote = note || '';
+    welcome();
     document.querySelectorAll('#hub [data-approved]').forEach(n => { n.hidden = !approved; });
     document.querySelectorAll('#tabs [data-lead]').forEach(n => { n.hidden = !leads; });
     document.querySelectorAll('#hub [data-admin]').forEach(n => { n.hidden = !me.is_admin; });
