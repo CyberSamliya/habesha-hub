@@ -236,6 +236,9 @@ body.rd .footlinks a.foot-ad{color:var(--gold);font-weight:700}
  body.rd .nav-panel,body.rd .nav-group:last-child .nav-panel{position:static;margin-top:10px;min-width:0;box-shadow:none;background:#fff}
 }
 @media(max-width:1139px){body.rd #mainNav .nav-resume{align-self:flex-start}}
+/* The full menu no longer fits on one row below about 1500px. From 1140px up it wraps onto a second
+ * row, as the shared header on the other pages does, instead of pushing the language button off screen. */
+@media(min-width:1140px){body.rd #mainNav{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}}
 @media(max-width:900px){
  body.rd .hero-grid,body.rd .hh-spot-grid,body.rd .state-layout{grid-template-columns:1fr}
  body.rd .hero-visual{min-height:0}
