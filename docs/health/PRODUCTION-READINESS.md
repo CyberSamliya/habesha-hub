@@ -6,6 +6,9 @@ Assessed 2026-12-03 for the staging version on the branch `feature/health-wellne
 
 **Ready for the owner's staging review. Not ready for public launch yet.**
 
+**Update, 2026-12-04:** the owner decided to merge and publish My Health before the checklist in section 2 was
+finished. The open items still apply, and the page keeps saying its content has not been reviewed yet.
+
 The built features work and pass every automated test ([TEST-RESULTS.md](TEST-RESULTS.md)). They keep health
 information on the person's own device, so launching them adds no server-side health data and no new cost.
 What is missing before a public launch is mostly outside code: the professional reviews the brief asks for

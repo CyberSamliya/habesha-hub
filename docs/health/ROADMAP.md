@@ -1,8 +1,8 @@
 # Roadmap: six phases
 
 The six phases are the ones in the project brief. Status on 2026-12-03. **Built** means it works in the
-staging version and passes automated tests with made-up data; nothing is live until the owner approves the
-launch in Phase 6. Features that are not ready are listed as "Not available yet" on the page instead of being
+staging version and passes automated tests with made-up data. On 2026-12-04 the owner approved publishing
+the built features (Phase 6), before the professional reviews were done. Features that are not ready are listed as "Not available yet" on the page instead of being
 switched on half-finished.
 
 ## Summary
@@ -14,7 +14,7 @@ switched on half-finished.
 | 3. Advanced wellness tools | Mostly built early. Not built: camera barcode scanning, and Amharic and Tigrinya versions. |
 | 4. Intelligent capabilities | Not built. The AI assistant is designed (consent first, costs estimated). |
 | 5. Sensitive health functionality | Not built. Health records stay switched off. |
-| 6. Validation and launch | Automated testing done. Manual, real-device and cross-browser testing, professional reviews, community testing and the owner's approval remain. |
+| 6. Validation and launch | Automated testing done. The owner approved publishing on 2026-12-04. Manual, real-device and cross-browser testing, professional reviews and community testing remain. |
 
 The other documents call the held-back part of Phase 2 **"account sync"** (sign-in plus a secure copy of a
 person's entries on a server).
@@ -102,17 +102,16 @@ security and consent checks, is ready for that decision and passes 55 isolation 
 | Performance | Measured: about 100 KB on a first visit; a 30-day plan builds in under 1 ms. |
 | User acceptance testing | Not done; should include community members, older adults and people who fast. |
 | Documentation | Done (this folder). |
-| Production deployment approval | Waiting for the owner. |
+| Production deployment approval | Given by the owner on 2026-12-04, before the reviews above. |
 
 ## Recommended order for what remains
 
-1. The owner tries the staging version ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 2).
+1. Check the live page with made-up data ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 5).
 2. Quick technical fixes: a Content Security Policy for the 18 pages that lack one (or a separate My Health
    subdomain), self-hosted fonts, the Netlify redirect check, and branch protection with two-step sign-in.
 3. Professional reviews: counsel, a registered dietitian, a clinician, cultural reviewers, and screen-reader
    testing. Then real-device and cross-browser testing and community testing.
-4. Launch the on-device version (Phase 6 approval).
-5. Amharic and Tigrinya versions (rest of Phase 3).
-6. Account sync (rest of Phase 2), only after counsel's advice and the owner's approval.
+4. Amharic and Tigrinya versions (rest of Phase 3).
+5. Account sync (rest of Phase 2), only after counsel's advice and the owner's approval.
 7. Phase 4 features, one at a time, each with its own consent and review.
 8. Phase 5 last, after independent security and clinical-safety reviews.

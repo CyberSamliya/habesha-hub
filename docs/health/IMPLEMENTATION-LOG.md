@@ -1,8 +1,8 @@
 # Implementation log
 
 Work on the Habesha Health & Wellness Center ("My Health") on the branch `feature/health-wellness-center`.
-All times are UTC, on 2026-12-03 unless another date is given. Nothing has been merged or deployed to
-production.
+All times are UTC, on 2026-12-03 unless another date is given. On 2026-12-04 the owner asked for the branch
+to be merged into `main`, which publishes it (last entry below).
 
 ## Status
 
@@ -11,7 +11,7 @@ dashboard, food diary, food search, traditional foods, recipe calculator, meal p
 allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
 deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
 
-**Pending:** the owner's staging review and the decisions in
+**Pending:** the remaining decisions in
 [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
 cross-browser and screen-reader testing; translations; account sync and later phases.
 
@@ -38,6 +38,7 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 03:13 to 03:25 | GitHub Actions on the pushed branch: "Public data security" passed; "Validate website" was cancelled once by a stalled package mirror on the runner, then passed on a re-run with the same counts as the local run. | [TEST-RESULTS.md](TEST-RESULTS.md), section 6 |
 | 2026-12-04, 03:26 to 03:31 | The next push (documents only) failed one existing Daily Life Tools accessibility scan on GitHub; the re-run passed. | [TEST-RESULTS.md](TEST-RESULTS.md), section 6 |
 | 2026-12-04, 03:32 to 03:50 | Reproduced that failure locally (8 in 240 scans; 2 in 240 on `main`, so it predates this work) and found the cause: Daily Life Tools buttons had 4.29:1 contrast while hovered, which the scan saw only when a click's scroll left a button under the pointer. Darkened the hover text, added a scan that hovers a button on purpose (it failed before the fix), and reran every suite: all pass, and the 240 scans show no failures. | [TEST-RESULTS.md](TEST-RESULTS.md), sections 3 and 6 |
+| 2026-12-04, 03:59 | The owner asked for the work to be merged into `main`, which publishes it, before the professional reviews in the readiness checklist. Opened a pull request to merge it once the checks pass. The page stays out of search results for now (`noindex`). | The pull request on GitHub |
 
 ## 2. Decisions made during the work
 
@@ -59,6 +60,7 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 | Fix the homepage overflow on this branch | It was failing the checks for the whole site; the fix is small and in one stylesheet. |
 | Fix the Daily Life Tools hover contrast on this branch | A real contrast failure on the live site that also made the checks fail at random; one CSS rule on one page, with a test. |
 | "Account sync" as the name for the held-back part of Phase 2 | Avoids confusion with the brief's phase numbers. |
+| Merge with a merge commit and keep `noindex` | Keeps the separate commits, including the two site-wide fixes, and matches the rollback steps. Search listing is still the owner's open decision. |
 
 ## 3. Evidence
 

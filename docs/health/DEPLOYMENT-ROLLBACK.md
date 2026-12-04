@@ -1,8 +1,8 @@
 # Deployment and rollback procedures
 
-Written 2026-12-03. **Nothing from My Health is deployed to production.** The work is on the branch
-`feature/health-wellness-center`. It goes live only when the owner approves the staging version and merges it
-(section 3). No paid service is needed for any step below.
+Written 2026-12-03. On 2026-12-04 the owner asked for the branch `feature/health-wellness-center` to be merged
+into `main`, which publishes My Health (section 3); the rollback steps in section 6 apply from then on. No paid
+service is needed for any step below.
 
 ## 1. How the site is deployed today
 
@@ -59,8 +59,8 @@ In Netlify: Project configuration, Build & deploy, Continuous deployment, Branch
 deploys, then add `feature/health-wellness-center` (menu names may differ slightly). The branch then gets its
 own address, like `https://feature-health-wellness-center--habesha-hub.netlify.app/my-health.html`.
 
-While in staging, `my-health.html` carries `noindex,nofollow` and is not in `sitemap.xml`, so search engines
-are asked not to list it. Each preview address is its own website to the browser, so entries saved there
+Until the owner decides on search listing, `my-health.html` carries `noindex,nofollow` and is not in
+`sitemap.xml`, so search engines are asked not to list it. Each preview address is its own website to the browser, so entries saved there
 never mix with entries on habeshahubusa.com.
 
 ## 3. Approval gates
