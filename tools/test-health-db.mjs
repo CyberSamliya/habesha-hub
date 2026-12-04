@@ -59,6 +59,10 @@ ok('with consent, A can log', r.rows && r.rows.length === 1, r);
 const aEntry = r.rows[0].id;
 await as('a', `insert into health.profiles (birth_year, height_cm, weight_kg, sex, allergens, considerations) values (1990, 170, 70, 'female', '{peanut}', '{"diabetesMeds": true}')`);
 await as('a', `insert into health.water_logs (logged_on, ml) values ($1, 500)`, [today]);
+r = await as('a', `insert into health.custom_foods (name, ingredients_text, allergens, may_contain) values ('Synthetic kolo', 'roasted barley, chickpeas', '{}', '{peanut}') returning allergens_known, source, may_contain`);
+ok('custom food keeps may-contain and defaults to allergens unknown', r.rows && r.rows[0].allergens_known === false && r.rows[0].source === 'user' && r.rows[0].may_contain.join() === 'peanut', r);
+r = await as('a', `insert into health.saved_recipes (name, per100g, serving_grams, allergens) values ('Synthetic family shiro', '{"kcal":120}', 250, '{wheat}') returning id`);
+ok('A can save a recipe', r.rows && r.rows.length === 1, r);
 await as('b', "select health.set_consent('core_storage', true, '2026-12-03')");
 await diary('b', 'Shiro');
 
@@ -67,6 +71,8 @@ r = await as('b', 'select * from health.diary_entries');
 ok('B sees only B rows', r.rows.length === 1 && r.rows[0].label === 'Shiro', r);
 ok('B cannot read A profile', (await as('b', 'select * from health.profiles')).rows.length === 0);
 ok('B cannot read A water', (await as('b', 'select * from health.water_logs')).rows.length === 0);
+ok('B cannot read A custom foods', (await as('b', 'select * from health.custom_foods')).rows.length === 0);
+ok('B cannot read A saved recipes', (await as('b', 'select * from health.saved_recipes')).rows.length === 0);
 ok('B cannot read A consents', (await as('b', `select * from health.consents where user_id = '${U.a}'`)).rows.length === 0);
 r = await as('b', `update health.diary_entries set label = 'hacked' where id = ${aEntry} returning id`);
 ok('B cannot update A row', !r.error && r.rows.length === 0, r);
@@ -90,6 +96,11 @@ ok('nobody can call purge from the API', !!(await as('admin', 'select health.pur
 ok('grams must be positive', !!(await as('a', `insert into health.diary_entries (eaten_on, meal, item_kind, item_ref, label, grams, data_quality) values ('${today}', 'lunch', 'food', 'x', 'y', -5, 'user-entered')`)).error);
 ok('meal must be known', !!(await as('a', `insert into health.diary_entries (eaten_on, meal, item_kind, item_ref, label, grams, data_quality) values ('${today}', 'brunchy', 'food', 'x', 'y', 5, 'user-entered')`)).error);
 ok('adults only (birth year)', !!(await as('b', `insert into health.profiles (birth_year) values (${new Date().getFullYear() - 10})`)).error);
+ok('boundary birth year needs the 18th-birthday answer', !!(await as('b', `insert into health.profiles (birth_year) values (${new Date().getFullYear() - 18})`)).error);
+ok('eating-disorder answer forces calorie and weight features off', !!(await as('b', `insert into health.profiles (considerations) values ('{"eatingDisorder": true}')`)).error);
+r = await as('b', `insert into health.profiles (birth_year, had_18, considerations, track_calories, track_weight) values (${new Date().getFullYear() - 18}, true, '{"eatingDisorder": true}', false, false) returning user_id`);
+ok('boundary year with the answer, tracking off: accepted', r.rows && r.rows.length === 1, r);
+ok('one water total per day', !!(await as('a', `insert into health.water_logs (logged_on, ml) values ($1, 250)`, [today])).error);
 ok('activity source manual only', !!(await as('a', `insert into health.activity_logs (logged_on, activity, minutes, source) values ('${today}', 'walk', 30, 'fitbit')`)).error);
 
 // ---- withdrawing consent stops new writes but keeps reads and deletes
@@ -102,6 +113,7 @@ ok('after withdrawal, can still update nothing', !!(await as('a', `update health
 r = await as('a', 'select health.export_my_data() d');
 const ex = r.rows[0].d;
 ok('export includes own diary', ex.diary.length === 1 && ex.diary[0].label === 'Misir wat', ex);
+ok('export includes custom foods and saved recipes', ex.custom_foods.length === 1 && ex.saved_recipes.length === 1 && ex.saved_recipes[0].name === 'Synthetic family shiro', ex);
 ok('export includes profile without user_id', ex.profile && ex.profile.weight_kg && !('user_id' in ex.profile));
 ok('export has no other user data', !JSON.stringify(ex).includes('Shiro') && !JSON.stringify(ex).includes(U.b));
 r = await as('a', 'select event from health.audit_events order by id');
@@ -112,7 +124,7 @@ ok('audit table has no value columns', cols === 'created_at,event,id,user_id', c
 // ---- deletion
 r = await as('a', 'select health.delete_my_data()');
 ok('delete runs', !r.error, r);
-for (const t of ['profiles', 'diary_entries', 'water_logs', 'consents', 'audit_events']) {
+for (const t of ['profiles', 'diary_entries', 'water_logs', 'custom_foods', 'saved_recipes', 'consents', 'audit_events']) {
   const n = (await db.query(`select count(*)::int n from health.${t} where user_id = '${U.a}'`)).rows[0].n;
   ok('A rows gone from ' + t, n === 0, n);
 }
@@ -125,7 +137,7 @@ ok('deleting the login deletes health rows', (await db.query(`select count(*)::i
 
 // ---- RLS is on and forced everywhere
 r = await db.query("select c.relname, c.relrowsecurity, c.relforcerowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'health' and c.relkind = 'r'");
-ok('every health table has forced RLS', r.rows.length >= 10 && r.rows.every(x => x.relrowsecurity && x.relforcerowsecurity), r.rows.filter(x => !x.relrowsecurity || !x.relforcerowsecurity));
+ok('every health table has forced RLS', r.rows.length === 11 && r.rows.every(x => x.relrowsecurity && x.relforcerowsecurity), r.rows.filter(x => !x.relrowsecurity || !x.relforcerowsecurity));
 
 console.log(`health database: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

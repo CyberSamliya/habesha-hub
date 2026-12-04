@@ -1,4 +1,4 @@
--- Habesha Health & Wellness Center, Phase 1 schema (NOT APPLIED; needs owner approval).
+-- Habesha Health & Wellness Center: account sync schema, version 1 (NOT APPLIED; needs owner approval).
 -- Target: the Habesha Hub Supabase project, in its own schema `health`, separate from the
 -- directory and Family Hub tables in `public`.
 --
@@ -9,8 +9,12 @@
 --     it stops new writes; health.delete_my_data() erases everything.
 --   * Signed-out visitors (anon) have no access to this schema at all.
 --   * The audit log records what happened (consent changed, export, deletion), never health values.
---   * Clinical measurements (blood pressure, glucose, labs) are NOT part of Phase 1. They stay out
+--   * Clinical measurements (blood pressure, glucose, labs) are NOT part of this schema. They stay out
 --     until the privacy, security, legal and clinical-safety reviews in docs/health are done.
+--   * Mood check-ins, mood notes, gratitude notes, reminders and display settings have no tables on
+--     purpose: they stay in the person's browser even if sync is approved.
+--   * Columns mirror the page's own data model (my-health.js sanitize()); see docs/health/ARCHITECTURE.md
+--     section 5 for the mapping and the values the sync code must not send (out-of-range or empty).
 --
 -- Deploy notes: add `health` to API > Exposed schemas only when the feature is approved.
 -- Re-run tools/test-health-db.mjs after any change to this file.
@@ -44,6 +48,8 @@ grant execute on function health.has_consent(text) to authenticated;
 create table if not exists health.profiles (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   birth_year int check (birth_year between 1900 and extract(year from now())::int - 18),
+  -- Born in the boundary year: the page asks whether the 18th birthday has passed.
+  had_18 boolean not null default false,
   height_cm numeric(5,1) check (height_cm between 120 and 230),
   weight_kg numeric(5,1) check (weight_kg between 30 and 300),
   sex text not null default 'unspecified' check (sex in ('female', 'male', 'unspecified')),
@@ -52,11 +58,15 @@ create table if not exists health.profiles (
   goals text[] not null default '{}' check (cardinality(goals) <= 12),
   diet_patterns text[] not null default '{}' check (cardinality(diet_patterns) <= 10),
   allergens text[] not null default '{}' check (cardinality(allergens) <= 30),
+  other_allergies text[] not null default '{}' check (cardinality(other_allergies) <= 10),
   intolerances text[] not null default '{}' check (cardinality(intolerances) <= 30),
   considerations jsonb not null default '{}' check (jsonb_typeof(considerations) = 'object' and pg_column_size(considerations) < 2000),
   track_calories boolean not null default true,
-  track_weight boolean not null default false,
-  updated_at timestamptz not null default now()
+  track_weight boolean not null default true,
+  updated_at timestamptz not null default now(),
+  check (birth_year is null or birth_year < extract(year from now())::int - 18 or had_18),
+  -- Same rule as the page: an eating-disorder answer switches calorie and weight features off.
+  check ((considerations -> 'eatingDisorder') is distinct from 'true'::jsonb or (not track_calories and not track_weight))
 );
 
 -- ---------------------------------------------------------------- logs
@@ -79,10 +89,11 @@ create table if not exists health.water_logs (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   logged_on date not null check (logged_on between date '2020-01-01' and current_date + 1),
-  ml int not null check (ml between 1 and 5000),
-  created_at timestamptz not null default now()
+  -- One total per day, as on the page.
+  ml int not null check (ml between 1 and 20000),
+  created_at timestamptz not null default now(),
+  unique (user_id, logged_on)
 );
-create index if not exists water_user_day_idx on health.water_logs (user_id, logged_on);
 
 create table if not exists health.activity_logs (
   id bigint generated always as identity primary key,
@@ -120,9 +131,25 @@ create table if not exists health.custom_foods (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 120),
-  ingredients_text text not null default '' check (char_length(ingredients_text) <= 2000),
-  allergens text[] not null default '{}',
+  ingredients_text text not null default '' check (char_length(ingredients_text) <= 3000),
+  allergens text[] not null default '{}' check (cardinality(allergens) <= 30),
+  may_contain text[] not null default '{}' check (cardinality(may_contain) <= 30),
+  -- false means "allergen information unknown": allergy screening then says so instead of "not found".
+  allergens_known boolean not null default false,
+  source text not null default 'user' check (source in ('user', 'open_food_facts')),
   per100g jsonb not null default '{}' check (jsonb_typeof(per100g) = 'object' and pg_column_size(per100g) < 4000),
+  portions jsonb not null default '[]' check (jsonb_typeof(portions) = 'array' and pg_column_size(portions) < 2000),
+  created_at timestamptz not null default now()
+);
+
+-- "My recipes" from the recipe calculator.
+create table if not exists health.saved_recipes (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 80),
+  per100g jsonb not null default '{}' check (jsonb_typeof(per100g) = 'object' and pg_column_size(per100g) < 4000),
+  serving_grams numeric(6,1) not null check (serving_grams between 1 and 5000),
+  allergens text[] not null default '{}' check (cardinality(allergens) <= 30),
   created_at timestamptz not null default now()
 );
 
@@ -147,7 +174,7 @@ create table if not exists health.audit_events (
 do $$
 declare t text;
 begin
-  foreach t in array array['profiles', 'diary_entries', 'water_logs', 'activity_logs', 'sleep_logs', 'weight_logs', 'custom_foods', 'meal_plans'] loop
+  foreach t in array array['profiles', 'diary_entries', 'water_logs', 'activity_logs', 'sleep_logs', 'weight_logs', 'custom_foods', 'saved_recipes', 'meal_plans'] loop
     execute format('alter table health.%I enable row level security', t);
     execute format('alter table health.%I force row level security', t);
     execute format('drop policy if exists own_read on health.%I', t);
@@ -205,6 +232,7 @@ begin
     'sleep', coalesce((select jsonb_agg(to_jsonb(s) - 'user_id' order by s.id) from health.sleep_logs s where s.user_id = uid), '[]'),
     'weight', coalesce((select jsonb_agg(to_jsonb(x) - 'user_id' order by x.id) from health.weight_logs x where x.user_id = uid), '[]'),
     'custom_foods', coalesce((select jsonb_agg(to_jsonb(f) - 'user_id' order by f.id) from health.custom_foods f where f.user_id = uid), '[]'),
+    'saved_recipes', coalesce((select jsonb_agg(to_jsonb(x) - 'user_id' order by x.id) from health.saved_recipes x where x.user_id = uid), '[]'),
     'meal_plans', coalesce((select jsonb_agg(to_jsonb(m) - 'user_id' order by m.id) from health.meal_plans m where m.user_id = uid), '[]')
   ) into result;
   insert into health.audit_events (user_id, event) values (uid, 'data_exported');
@@ -224,6 +252,7 @@ begin
   delete from health.sleep_logs where user_id = uid;
   delete from health.weight_logs where user_id = uid;
   delete from health.custom_foods where user_id = uid;
+  delete from health.saved_recipes where user_id = uid;
   delete from health.meal_plans where user_id = uid;
   delete from health.profiles where user_id = uid;
   delete from health.consents where user_id = uid;
@@ -243,6 +272,7 @@ begin
     delete from health.diary_entries where user_id = r.user_id; delete from health.water_logs where user_id = r.user_id;
     delete from health.activity_logs where user_id = r.user_id; delete from health.sleep_logs where user_id = r.user_id;
     delete from health.weight_logs where user_id = r.user_id; delete from health.custom_foods where user_id = r.user_id;
+    delete from health.saved_recipes where user_id = r.user_id;
     delete from health.meal_plans where user_id = r.user_id; delete from health.profiles where user_id = r.user_id;
     n := n + 1;
   end loop;
