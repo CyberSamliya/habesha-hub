@@ -38,7 +38,7 @@ in that browser.
 | Sign-in and sync across devices | P2 (Phase 2 item, deferred) | Designed: `supabase/health-phase1.sql` with row-level security, tested on a local database. No page code. | Needs owner approval, legal review of state health-data laws and the FTC Health Breach Notification Rule, and a security review. |
 | Amharic and Tigrinya versions | P1 (Phase 3) | Not built | Health text must be translated and reviewed by qualified translators first. |
 | Content admin screen | P2 | Not built | Content is managed through reviewed Git changes. Any admin screen must never read health tables ([ADMIN-GUIDE.md](ADMIN-GUIDE.md)). |
-| Camera barcode scanning | P2 | Not built | The site's intended Permissions-Policy (in `netlify.toml`) turns the camera off; scanning would need that changed, a vetted scanner and a privacy review. |
+| Camera barcode scanning | P2 | Not built | The site's Permissions-Policy (in `netlify.toml`) turns the camera off; scanning would need that changed, a vetted scanner and a privacy review. |
 | AI wellness assistant | P2 (Phase 4) | Not built | Needs explicit opt-in consent, a vendor privacy review and safety testing; personal data would never be sent without consent. |
 | Food photo and label photo estimates | P3 (Phase 4) | Not built | A photo cannot reliably show ingredients, allergens, portions or nutrients; any estimate would need the person's confirmation and a manual fallback. |
 | Phone and watch health apps, voice logging | P3 (Phase 4) | Not built | These need native apps and platform permissions; a website alone cannot do them. |

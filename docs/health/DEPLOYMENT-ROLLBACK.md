@@ -16,9 +16,9 @@ service is needed for any step below.
   publishes its own output: it rewrites the old GitHub Pages address in the top-level pages and does not apply
   the repository's `_redirects` and `_headers`. Every deploy reports the same 4 redirect rules and 1 header rule
   of its own (below).
-- Because of that build, the copies of `_redirects` and `_headers` in the repository were never applied. On the
-  branch `feature/health-wellness-center` the same rules live in `netlify.toml`, which Netlify reads at the
-  start of every build: the 404 page for maintainer folders such as `/tools/*`, `/docs/health/*` and
+- Because of that build, the copies of `_redirects` and `_headers` in the repository were never applied. Since
+  2026-12-04 (pull request #15) the same rules live in `netlify.toml`, which Netlify reads at the start of every
+  build: the 404 page for maintainer folders such as `/tools/*`, `/docs/health/*` and
   `/supabase/health-phase1.sql`, the move of old `/listing?id=` addresses to the place pages, and the security
   headers. `_redirects` and `_headers` now hold only a note. `tools/test-netlify-config.mjs` reads
   `netlify.toml` with Netlify's own parsers on every push.
@@ -64,9 +64,11 @@ may differ slightly).
 
 **Checked on 2026-12-04, on the preview of pull request #15:** Netlify reported 22 redirect rules and 2 header
 rules, and the owner saw the 404 page at `/docs/health/README.md`. That page had lost its styles and menu at
-nested addresses; this is fixed on the branch ([TEST-RESULTS.md](TEST-RESULTS.md), section 3). The response
-headers themselves were not checked: Netlify's records do not include them, and requests to the site from the
-build environment are not permitted. Check them in the browser's developer tools after the merge (section 5).
+nested addresses; this was fixed before the merge ([TEST-RESULTS.md](TEST-RESULTS.md), section 3). Pull
+request #15 was merged and published at 17:53 the same day, and the production deploy also reported 22 redirect
+rules and 2 header rules. The response headers themselves were not checked: Netlify's records do not include
+them, and requests to the site from the build environment are not permitted. Check them in the browser's
+developer tools (section 5).
 
 ## 2. Staging
 
@@ -139,9 +141,9 @@ On https://habeshahubusa.com, with made-up data:
 - [ ] A barcode lookup works (for example a common packaged food) and asks before saving.
 - [ ] The browser console shows no Content Security Policy errors on `/my-health.html`.
 - [ ] `/docs/health/README.md` and `/supabase/health-phase1.sql` show the 404 page, with the site's styles
-      and menu. Until the `netlify.toml` fix is merged, both are still served (section 1).
+      and menu.
 - [ ] The response headers include `Strict-Transport-Security`, `X-Frame-Options: DENY` and
-      `X-Content-Type-Options: nosniff`. The same condition applies.
+      `X-Content-Type-Options: nosniff`.
 - [ ] Netlify's deploy summary reports more than 4 redirect rules and 1 header rule (section 1).
 
 ## 6. Rollback
