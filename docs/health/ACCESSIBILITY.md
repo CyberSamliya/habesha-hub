@@ -9,7 +9,7 @@ launch condition. Passing automated tools does not prove conformance.
 | Method | What it covers | Where |
 |---|---|---|
 | axe-core 4.14 | 30 scans with the WCAG 2.0, 2.1 and 2.2 A and AA rule sets: every main view in the light theme, eight views in the dark theme with large text, and phone layouts | `tools/test-my-health.mjs` |
-| Keyboard tests | Skip link is first and lands on the main content; dialogs open and close with the keyboard (Escape means "no"); Shift+Tab never leaves a focused control hidden under the sticky header (desktop with large text, two phone sizes) | Same file |
+| Keyboard tests | Skip link is first, lands on the main content and keeps the current view; dialogs open and close with the keyboard (Escape means "no"); Shift+Tab never leaves a focused control hidden under the sticky header (desktop with large text, two phone sizes) | Same file |
 | Layout tests | No sideways scrolling at 320 px and on a Pixel 7 profile for all 14 views; every button, tab, input and select at least 24 px | Same file |
 | Contrast measurement | Every text and control color pair in both themes, computed from the CSS values | Section 3 |
 | Screenshot review | Visual problems the tools miss (found and fixed a checkbox placed above its label) | [DESIGN.md](DESIGN.md) section 6 |

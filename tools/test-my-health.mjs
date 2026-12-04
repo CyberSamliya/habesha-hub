@@ -119,11 +119,19 @@ ok('badge says nothing is saved yet', (await page.locator('#mhStageBadge').inner
 await axe(page, 'today (first visit)');
 await collect(page);
 
-// ---- skip link moves focus to the main content
+// ---- skip link moves focus to the main content. The address after "#" picks the view, so the link must not
+// change it: if it did, the page would switch to Today, drop anything typed, and move focus a moment later.
 await page.keyboard.press('Tab');
 ok('skip link is first in tab order', (await page.evaluate(() => document.activeElement.className)) === 'skip');
 await page.keyboard.press('Enter');
+ok('skip link keeps the address', (await page.evaluate(() => location.hash)) === '');
 ok('skip link lands on main', (await page.evaluate(() => document.activeElement.id)) === 'mh-main');
+await go(page, 'diary');
+await page.fill('#mhSearch', 'typed but not saved');
+await page.focus('a.skip');
+await page.keyboard.press('Enter');
+ok('skip link keeps the current view and what was typed', await page.evaluate(() => location.hash === '#diary' && document.activeElement.id === 'mh-main' && document.getElementById('mhSearch').value === 'typed but not saved'));
+await page.fill('#mhSearch', '');
 
 // ---- profile: age gate
 const year = new Date().getFullYear();

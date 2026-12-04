@@ -2,7 +2,7 @@
 
 Work on the Habesha Health & Wellness Center ("My Health") on the branch `feature/health-wellness-center`.
 All times are UTC, on 2026-12-03 unless another date is given. On 2026-12-04 the owner asked for the branch
-to be merged into `main`, which publishes it (last entry below).
+to be merged into `main`, which publishes it (entries for 2026-12-04 below).
 
 ## Status
 
@@ -39,6 +39,8 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 03:26 to 03:31 | The next push (documents only) failed one existing Daily Life Tools accessibility scan on GitHub; the re-run passed. | [TEST-RESULTS.md](TEST-RESULTS.md), section 6 |
 | 2026-12-04, 03:32 to 03:50 | Reproduced that failure locally (8 in 240 scans; 2 in 240 on `main`, so it predates this work) and found the cause: Daily Life Tools buttons had 4.29:1 contrast while hovered, which the scan saw only when a click's scroll left a button under the pointer. Darkened the hover text, added a scan that hovers a button on purpose (it failed before the fix), and reran every suite: all pass, and the 240 scans show no failures. | [TEST-RESULTS.md](TEST-RESULTS.md), sections 3 and 6 |
 | 2026-12-04, 03:59 | The owner asked for the work to be merged into `main`, which publishes it, before the professional reviews in the readiness checklist. Opened a pull request to merge it once the checks pass. The page stays out of search results for now (`noindex`). | The pull request on GitHub |
+| 2026-12-04, 04:02 | Pull request #13 merged into `main` after every check passed on it. Netlify published it to habeshahubusa.com at 04:02 (production deploy of the merge commit `d006611`). | Pull request #13; Netlify deploy log |
+| 2026-12-04, 04:03 to 04:15 | The first check run on `main` stalled on the package mirror again; the re-run failed one My Health check. Found a real bug behind it: the skip link changed the address, which switched the view to Today and dropped typed text. Fixed it with two new checks, on the branch restarted from `main`. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
 
 ## 2. Decisions made during the work
 
