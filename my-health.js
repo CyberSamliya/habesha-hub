@@ -490,6 +490,10 @@
     applyDisplay();
   }
   window.addEventListener('hashchange', () => { if (window.speechSynthesis) speechSynthesis.cancel(); render(true); });
+  // The skip link moves focus to the main content itself. The address after "#" picks the view, so following the
+  // link to #mh-main would switch to Today and drop anything typed.
+  const skipLink = document.querySelector('a.skip[href="#mh-main"]');
+  if (skipLink) skipLink.addEventListener('click', e => { e.preventDefault(); document.getElementById('mh-main').focus(); });
 
   // ---------------------------------------------------------------- events
   const num = v => { const s = String(v ?? '').trim().replace(',', '.'); const x = Number(s); return s !== '' && Number.isFinite(x) ? x : null; };
