@@ -1,0 +1,144 @@
+# Netlify settings for habeshahubusa.com: redirect rules and security headers. Netlify reads this file at the
+# start of every build. It has no [build] section on purpose, so the build settings in the Netlify dashboard
+# stay as they are.
+#
+# Why this file exists: the build command set in the Netlify dashboard publishes its own output, with its own
+# _redirects and _headers, so the copies of those files in this repository were never applied (a commit on
+# 2026-11-16, 5953b89, already noted this). All 12 deploys checked, from 2026-11-03 to 2026-12-04, reported
+# the same "4 redirect rules" and "1 header rule", even one with no _headers file in the repository. On
+# 2026-12-04 the request logs showed /docs/health/README.md served with status 200, and every old /listing?id=
+# address answered 200 instead of moving to its place page.
+#
+# Netlify applies the build output's own rules first, then these. When both set the same header for the same
+# path, this file wins (the values are not combined). Keep rules here only: _redirects and _headers in the
+# repository hold no rules. tools/test-netlify-config.mjs checks this file with Netlify's own parsers.
+
+# Retired administration surfaces must stay unavailable (defense in depth; none of these files exist).
+[[redirects]]
+  from = "/admin"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin-login.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/soc-lab.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/soc-lab/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Maintainer files: test scripts, workflow copies and templates. They stay readable on GitHub.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/workflows/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/ISSUE_TEMPLATE/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# My Health planning documents and the (not yet applied) database design are for maintainers, not visitors.
+[[redirects]]
+  from = "/docs/health/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/health-phase1.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Retired data files from September 2026 (none of these files exist).
+[[redirects]]
+  from = "/2026-09-28-phase5-ca-ny-nj.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/2026-09-28-phase6-metros.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/2026-09-28-phase7-states.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/2026-09-28-phase8-audit.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/2026-09-28-phase8-links.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Old client-rendered profile addresses move to the static profile pages. places.js also does this in the
+# browser, which is what has worked so far.
+[[redirects]]
+  from = "/listing.html"
+  query = { id = ":id" }
+  to = "/places/:id"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/listing"
+  query = { id = ":id" }
+  to = "/places/:id"
+  status = 301
+  force = true
+
+# Security headers for every page.
+# Not carried over from _headers: "Cache-Control: public, max-age=2592000" for /assets/*. It never took effect,
+# and images in assets/ keep their file name when they are replaced, so returning visitors could see an old
+# image for up to 30 days. Netlify's default caching stays until assets get versioned names.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"

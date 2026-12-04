@@ -1,10 +1,3 @@
-/*
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
-  Cross-Origin-Opener-Policy: same-origin
-
-/assets/*
-  Cache-Control: public, max-age=2592000
+# This file holds no rules on purpose. The Netlify build for this site publishes its own output, with its own
+# _headers file, so headers written here were never applied. The security headers now live in netlify.toml,
+# which Netlify reads at the start of every build.
