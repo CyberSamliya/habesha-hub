@@ -110,7 +110,7 @@ ok('page title', /My Health/.test(await page.title()));
 ok('hero headline', (await page.locator('h1').innerText()).includes('Your Health. Your Culture. Your Journey.'));
 ok('tagline', (await page.locator('.mh-hero').innerText()).toUpperCase().includes('EAT WELL. LIVE WELL. STAY HEALTHY.'));
 ok('not-medical-care notice with 911', /not medical care[\s\S]*911/i.test(await page.locator('.mh-notice').innerText()));
-ok('12 section tabs', (await page.locator('#mhTabs a').count()) === 12);
+ok('13 section tabs, with My progress after Today', (await page.locator('#mhTabs a').count()) === 13 && (await page.locator('#mhTabs a').nth(1).getAttribute('href')) === '#progress');
 ok('site nav marks My Health as current', (await page.locator('#shellNav a[aria-current="page"]').innerText()) === 'My Health');
 ok('noindex robots meta', (await page.locator('meta[name=robots]').getAttribute('content')).includes('noindex'));
 ok('nothing stored before consent', (await stored(page)) === null);
@@ -552,7 +552,7 @@ await page.selectOption('form[data-form=display] select[name=textSize]', 'large'
 await page.click('form[data-form=display] button');
 ok('dark theme applied', await page.evaluate(() => document.body.classList.contains('mh-dark') && getComputedStyle(document.body).backgroundColor === 'rgb(15, 23, 34)'));
 ok('large text applied', await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) > 18));
-for (const h of ['today', 'profile', 'diary', 'traditional/misir-wat', 'plan', 'allergy', 'mind', 'data']) { await go(page, h); await axe(page, 'dark + large text: ' + h); }
+for (const h of ['today', 'progress', 'profile', 'diary', 'traditional/misir-wat', 'plan', 'allergy', 'mind', 'data']) { await go(page, h); await axe(page, 'dark + large text: ' + h); }
 await go(page, 'profile');
 const deskHidden = await focusHiddenUnderHeader(page, 60);
 ok('desktop, large text: keyboard focus never hidden under the sticky header (profile)', deskHidden.length === 0, deskHidden);
@@ -629,12 +629,194 @@ await ctx.close();
   await c.close();
 }
 
+// ================================================================= my progress: seeded synthetic data and a fixed date
+// Twelve weeks of made-up entries ending on Friday, December 4, 2026. Every expected number below was worked out
+// by hand from these entries (see the comments), not by the page's own code.
+{
+  const shift = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const meal = (kcal, fiber, sodium) => [{ meal: 'lunch', kind: 'custom', ref: 'synthetic', label: 'Synthetic lunch', grams: 400, nutrients: { kcal, fiber, sodium }, quality: 'user-entered' }];
+  function seed(over = {}) {
+    const activity = [], add = (date, type, minutes) => activity.push({ date, type, minutes, steps: null });
+    // Week Nov 28 to Dec 4: brisk walks 3 x 30 + running 20 (vigorous, counts 40) = 130 minutes; strength on Dec 1.
+    ['2026-11-28', '2026-11-30', '2026-12-02'].forEach(d => add(d, 'walkingBrisk', 30)); add('2026-12-03', 'running', 20); add('2026-12-01', 'strength', 20);
+    // Week Nov 21 to Nov 27: 3 x 60 = 180. Week Nov 14 to Nov 20: nothing. Six weeks before that: 3 x 50 = 150 each.
+    ['2026-11-21', '2026-11-24', '2026-11-26'].forEach(d => add(d, 'walkingBrisk', 60));
+    for (const end of ['2026-11-13', '2026-11-06', '2026-10-30', '2026-10-23', '2026-10-16', '2026-10-09']) [1, 3, 5].forEach(k => add(shift(end, -k), 'walkingBrisk', 50));
+    // Sleep: 3 nights of 8 h and 3 of 7 h in the last week (7.5 h); 2 nights of 6 h early in November.
+    const sleep = {};
+    ['2026-11-28', '2026-11-29', '2026-11-30'].forEach(d => { sleep[d] = { bed: '22:30', wake: '06:30', quality: null }; });
+    ['2026-12-01', '2026-12-02', '2026-12-03'].forEach(d => { sleep[d] = { bed: '23:30', wake: '06:30', quality: null }; });
+    ['2026-11-01', '2026-11-02'].forEach(d => { sleep[d] = { bed: '00:30', wake: '06:30', quality: 3 }; });
+    // Food: 10 days in the last 30 (1,800 kcal, 20 g fiber, 2,000 mg sodium), 4 days in the 30 before (2,000, 14, 2,600).
+    const diary = {};
+    for (let i = 0; i < 10; i++) diary[shift('2026-12-04', -i)] = meal(1800, 20, 2000);
+    ['2026-10-10', '2026-10-20', '2026-10-25', '2026-11-01'].forEach(d => { diary[d] = meal(2000, 14, 2600); });
+    return Object.assign({ v: 1, consent: 'device', consentAt: '2026-11-01T15:00:00.000Z', policy: '2026-12-03',
+      profile: { units: 'imperial', birthYear: 1985, had18: true, sex: 'female', heightCm: 165, weightKg: 68.5, activity: 'light', goals: [], patterns: ['balanced'], allergens: [], otherAllergies: [], intolerances: [], considerations: {}, trackCalories: true, trackWeight: true },
+      diary, activity, sleep, water: { '2026-12-01': 1500, '2026-12-02': 2500, '2026-11-25': 1000 }, mood: { '2026-12-03': { score: 2, note: 'private note' } }, gratitude: {},
+      weights: [['2026-09-18', 70], ['2026-10-02', 69.8], ['2026-10-16', 69.5], ['2026-10-30', 69.3], ['2026-11-13', 69], ['2026-11-27', 68.7], ['2026-12-03', 68.5]].map(([date, kg]) => ({ date, kg })),
+      custom: [], customDishes: [], favorites: [], recent: [], reminders: [], plan: null, ui: { period: 'day', textSize: 'normal', theme: 'system' } }, over);
+  }
+  const c = await newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+  await c.clock.setFixedTime(new Date('2026-12-04T12:00:00-06:00'));
+  const p = await c.newPage(); const e4 = watch(p, 'progress');
+  async function load(state, hash = 'progress') {
+    await p.goto(BASE + '/my-health.html#' + hash); await p.waitForSelector('#mhView h2');
+    await p.evaluate(s => localStorage.setItem('hh_health_v1', JSON.stringify(s)), state);
+    await p.reload(); await p.waitForSelector('#mhView h2');
+  }
+  const plot = name => p.locator('.mh-plot[data-chart="' + name + '"]');
+  const section = name => p.locator('section:has(.mh-plot[data-chart="' + name + '"])');
+  const sectionText = async name => (await section(name).innerText({ timeout: 3000 }).catch(() => '')).replace(/\s+/g, ' ');
+  await load(seed());
+  ok('progress: the view opens from its tab', (await p.locator('#mhView h2').innerText()) === 'My progress' && (await p.locator('#mhTabs a[aria-current="page"]').innerText()) === 'My progress');
+  let pv = await viewText(p);
+  ok('progress: says averages leave out days with nothing logged', /never counted as zero/.test(pv));
+
+  // 30-day comparison: Nov 5 to Dec 4 against Oct 6 to Nov 4.
+  ok('progress: the two 30-day periods are named', pv.includes('Nov 5 to Dec 4') && pv.includes('Oct 6 to Nov 4'));
+  const cardText = async title => (await p.locator('.mh-card:has(h3:text-is("' + title + '"))').innerText({ timeout: 3000 }).catch(() => '')).replace(/\s+/g, ' ');
+  ok('progress: days with food logged, 10 against 4', /10 of 30 days.*The 30 days before: 4 of 30 days\. 6 more days\./.test(await cardText('Days with food logged')), await cardText('Days with food logged'));
+  ok('progress: calories per logged day, 1,800 against 2,000', /1,800 kcal.*The 30 days before: 2,000 kcal\. Down 200 kcal\./.test(await cardText('Calories')), await cardText('Calories'));
+  ok('progress: fiber per logged day, 20 g against 14 g', /20 g.*The 30 days before: 14 g\. Up 6 g\./.test(await cardText('Fiber')), await cardText('Fiber'));
+  ok('progress: sodium per logged day, 2,000 mg against 2,600 mg', /2,000 mg.*The 30 days before: 2,600 mg\. Down 600 mg\./.test(await cardText('Sodium')), await cardText('Sodium'));
+  // Activity: 130 + 180 + 150 (Nov 8 to 12) + 50 (Nov 5) = 510 min in 30 days, 119 a week; before: 650 min, 152 a week.
+  ok('progress: activity per week over 30 days, 119 against 152', /119 min a week.*The 30 days before: 152 min a week\. Down 33 min a week\./.test(await cardText('Activity')), await cardText('Activity'));
+  ok('progress: sleep, 7.5 h over 6 nights against 6 h over 2', /7\.5 h.*6 nights.*The 30 days before: 6 h, 2 nights\. Up 1\.5 h\./.test(await cardText('Sleep')), await cardText('Sleep'));
+  // Water: (1,000 + 1,500 + 2,500) / 3 days = 1,667 ml = 56 fl oz; nothing in the 30 days before.
+  ok('progress: water per logged day, nothing logged before', /56 fl oz.*The 30 days before: nothing logged\./.test(await cardText('Water')), await cardText('Water'));
+  // Weight: (69 + 68.7 + 68.5) / 3 = 68.73 kg = 151.5 lb; before (69.5 + 69.3) / 2 = 69.4 kg = 153 lb.
+  ok('progress: average weigh-in, 151.5 lb against 153 lb', /151\.5 lb.*The 30 days before: 153 lb, 2 weigh-ins\. Down 1\.5 lb\./.test(await cardText('Weight')), await cardText('Weight'));
+  ok('progress: mood is not shown', !/mood|private note/i.test(pv));
+
+  // Weekly activity: 8 columns (weeks with minutes), none for the 4 weeks with nothing logged.
+  ok('progress: an activity column for each week with minutes, none for the 4 empty weeks', (await plot('activity').locator('.mh-bar').count()) === 8 && (await plot('activity').locator('.mh-hit').count()) === 12);
+  const actText = await sectionText('activity');
+  ok('progress: activity summary', actText.includes('Last 7 days: 130 minutes. 150 minutes or more in 7 of the 12 weeks.'), actText.slice(0, 400));
+  ok('progress: activity reference line at 150 minutes', (await plot('activity').locator('.mh-ref').count()) === 1);
+  await section('activity').locator('summary').click({ timeout: 3000 }).catch(() => {});
+  const actRows = await section('activity').locator('tbody tr').allInnerTexts();
+  ok('progress: activity table, newest first, an empty week says so', actRows.length === 12 && /Nov 28 to Dec 4\s+130\s+1/.test(actRows[0]) && /Nov 14 to Nov 20\s+Nothing logged/.test(actRows[2]), actRows.slice(0, 3));
+
+  // Hover and keyboard reading.
+  await plot('activity').locator('.mh-hit[data-i="11"]').hover({ timeout: 3000 }).catch(() => {});
+  const tip = section('activity').locator('.mh-tip');
+  const tipText = () => tip.innerText({ timeout: 1000 }).catch(() => '');
+  ok('progress: hovering a week shows its numbers', await tip.isVisible() && /130 min[\s\S]*Nov 28 to Dec 4[\s\S]*1 strength day/.test(await tipText()), await tipText());
+  ok('progress: the hovered column is highlighted', (await plot('activity').locator('.mh-bar.is-on').getAttribute('data-mark', { timeout: 1000 }).catch(() => null)) === '11');
+  await p.mouse.move(5, 5);
+  ok('progress: the tooltip goes away when the pointer leaves', !(await tip.isVisible()));
+  // WCAG 1.4.13: a tooltip opened by hovering can be closed with Escape without moving the pointer or the focus.
+  await plot('activity').locator('.mh-hit[data-i="11"]').hover({ timeout: 3000 }).catch(() => {});
+  const focusBefore = await p.evaluate(() => document.activeElement && document.activeElement.className);
+  await p.keyboard.press('Escape');
+  ok('progress: Escape closes a tooltip opened by hovering, with the pointer still there', !(await tip.isVisible()) && (await p.evaluate(() => document.activeElement && document.activeElement.className)) === focusBefore && !/mh-plot/.test(focusBefore || ''), focusBefore);
+  await p.mouse.move(5, 5);
+  await plot('activity').focus({ timeout: 3000 }).catch(() => {});
+  ok('progress: focusing a chart reads the newest week', await tip.isVisible() && (await tipText()).includes('130 min') && (await p.locator('#mhChartLive').innerText({ timeout: 1000 }).catch(() => '')).includes('130 min'));
+  const valVis = () => plot('activity').locator('.mh-val').evaluate(t => getComputedStyle(t).visibility, null, { timeout: 1000 }).catch(() => null);
+  ok('progress: the printed newest value steps aside while a tooltip is open', (await valVis()) === 'hidden');
+  await p.keyboard.press('ArrowLeft');
+  ok('progress: the left arrow key reads the week before', (await tipText()).includes('180 min') && (await p.locator('#mhChartLive').innerText({ timeout: 1000 }).catch(() => '')).includes('180 min'));
+  await p.keyboard.press('ArrowLeft');
+  ok('progress: a week with nothing logged reads as nothing logged, not 0', (await tipText()).includes('Nothing logged') && !(await tipText()).includes('0 min'));
+  ok('progress: the week being read is marked on the chart, even with nothing logged', await plot('activity').evaluate(el => { const b = el.querySelector('.mh-band'), h = el.querySelector('.mh-hit[data-i="9"]'); return !!b && !!h && b.getAttribute('visibility') === 'visible' && b.getAttribute('x') === h.getAttribute('x') && b.getAttribute('width') === h.getAttribute('width'); }, null, { timeout: 1000 }).catch(() => false));
+  await p.keyboard.press('Home');
+  ok('progress: Home goes to the oldest week', (await tipText()).includes('Sep 12 to Sep 18'));
+  await p.keyboard.press('Escape');
+  ok('progress: Escape hides the tooltip', !(await tip.isVisible()));
+  ok('progress: the printed newest value comes back when the tooltip closes', (await valVis()) === 'visible');
+  await p.keyboard.press('Tab');
+  ok('progress: a chart is a single tab stop', (await p.evaluate(() => document.activeElement.closest('.mh-plot') === null)));
+
+  // Sleep and water.
+  const slText = await sectionText('sleep');
+  ok('progress: sleep summary, 7.5 hours over 6 nights', slText.includes('Last 7 days: 7.5 hours a night on average (6 nights logged).'), slText.slice(0, 300));
+  ok('progress: sleep columns only for weeks with nights logged (2 weeks)', (await plot('sleep').locator('.mh-bar').count()) === 2);
+  const waText = await sectionText('water');
+  ok('progress: water summary, 2,000 ml = 68 fl oz a day over 2 days', waText.includes('Last 7 days: 68 fl oz a day on average (2 days logged).'), waText.slice(0, 300));
+  ok('progress: water reference shown as general guidance (74 fl oz)', waText.includes('about 74 fl oz a day') && (await plot('water').locator('.mh-ref').count()) === 1, waText.slice(0, 300));
+
+  // Weight: 7 weigh-ins, down 1.5 kg = 3.3 lb since Sep 18, no fast-loss notice.
+  ok('progress: a dot for each of the 7 weigh-ins', (await plot('weight').locator('.mh-dot').count()) === 7 && (await plot('weight').locator('.mh-line').count()) === 1);
+  const wtText = await sectionText('weight');
+  ok('progress: latest weigh-in and change since the first one', wtText.includes('Latest: 151 lb on Thu, Dec 3. Since Fri, Sep 18: down 3.3 lb.'), wtText.slice(0, 300));
+  ok('progress: no fast-loss notice for slow, steady change', !wtText.includes('faster than'));
+
+  // The page's Content Security Policy: no inline styles in the drawn charts, no violations.
+  ok('progress: no style attributes in the view', (await p.locator('#mhView [style]').count()) === 0);
+  await axe(p, 'my progress (seeded data)');
+  if (OUT) await p.screenshot({ path: OUT + '/my-health-progress.png', fullPage: true });
+
+  // Charts follow the width they get: a narrow window redraws them, with nothing sticking out.
+  await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(150);
+  ok('progress at 320px: charts redrawn to fit', await p.evaluate(() => [...document.querySelectorAll('.mh-plot svg')].every(s => +s.getAttribute('width') <= innerWidth - 24 && s.getBoundingClientRect().right <= innerWidth)), await p.evaluate(() => [...document.querySelectorAll('.mh-plot svg')].map(s => s.getAttribute('width'))));
+  ok('progress at 320px: no sideways scrolling', await noOverflow(p));
+  await plot('activity').focus({ timeout: 3000 }).catch(() => {}); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+  const tipLines = await section('activity').locator('.mh-tip').evaluate(t => [...t.children].map(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; }), null, { timeout: 1000 }).catch(() => []);
+  ok('progress at 320px: each tooltip line stays on one line', tipLines.length === 2 && tipLines.every(n => n === 1), tipLines);
+  await p.keyboard.press('Escape');
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await axe(p, 'my progress, 320px, dark');
+  if (OUT) await p.screenshot({ path: OUT + '/my-health-progress-phone-dark.png', fullPage: true });
+  await p.emulateMedia({ colorScheme: 'light' }); await p.setViewportSize({ width: 1280, height: 900 });
+
+  // Metric units.
+  const metricState = seed(); metricState.profile.units = 'metric';
+  await load(metricState);
+  const wtMetric = await sectionText('weight'), waMetric = await sectionText('water');
+  ok('progress: metric units for weight and water', wtMetric.includes('Latest: 68.5 kg') && wtMetric.includes('down 1.5 kg') && waMetric.includes('2,000 ml a day'), [wtMetric.slice(0, 200), waMetric.slice(0, 200)]);
+
+  // Loss faster than about 2 lb a week over 4 weeks: 1.4 kg (3.1 lb) a week.
+  const fast = seed({ weights: [['2026-11-06', 72], ['2026-11-13', 70.6], ['2026-11-20', 69.2], ['2026-11-27', 67.8], ['2026-12-04', 66.4]].map(([date, kg]) => ({ date, kg })) });
+  await load(fast);
+  const fastText = await sectionText('weight');
+  ok('progress: fast loss gets a calm notice that points to a doctor', /loss of about 3\.1 lb a week/.test(fastText) && fastText.includes('faster than the 1 to 2 lb a week') && /talk with a doctor/.test(fastText), fastText.slice(0, 500));
+
+  // Eating disorder: no weight chart, no weight card, no calories anywhere on the view.
+  const ed = seed(); ed.profile.considerations = { eatingDisorder: true };
+  await load(ed);
+  pv = await viewText(p);
+  ok('progress, eating disorder: no weight or calories', (await plot('weight').count()) === 0 && !/weight|weigh-in|kcal|calorie/i.test(pv), (pv.match(/.{40}(weight|weigh-in|kcal|calorie).{40}/i) || [])[0]);
+  ok('progress, eating disorder: activity, sleep and water still shown', (await plot('activity').count()) === 1 && (await plot('sleep').count()) === 1 && (await plot('water').count()) === 1);
+
+  // Weight tracking switched off without an eating disorder: no weight either.
+  const off = seed(); off.profile.trackWeight = false; off.profile.trackCalories = false;
+  await load(off);
+  pv = await viewText(p);
+  ok('progress, tracking off: no weight chart or card and no calories', (await plot('weight').count()) === 0 && !/weigh-in|kcal|calorie/i.test(pv) && !(await p.locator('.mh-card h3').allInnerTexts()).includes('Weight'));
+
+  // Fluid restriction: no general water reference, the clinician's limit comes first.
+  const fluid = seed(); fluid.profile.considerations = { fluidRestriction: true };
+  await load(fluid);
+  const waFluid = await sectionText('water');
+  ok('progress, fluid restriction: no general water reference', (await plot('water').locator('.mh-ref').count()) === 0 && !/reference/i.test(waFluid) && waFluid.includes("follow your clinician's limit"), waFluid.slice(0, 300));
+
+  // Today's week view agrees with My progress: water is averaged over the days with water logged (Dec 1 and 2:
+  // 1,500 and 2,500 ml, so 2,000 ml = 68 fl oz), not spread over all 7 days as if the other 5 were 0.
+  await load(seed(), 'today');
+  await p.click('[data-act=period][data-period=week]', { timeout: 3000 }).catch(() => {});
+  ok('today, week: water is averaged over the days logged, not counted as 0 on the others', /68 fl oz.*2 days/.test(await cardText('Water')), await cardText('Water'));
+
+  // Nothing logged at all: a short explanation and where to start.
+  const blankState = seed({ diary: {}, activity: [], sleep: {}, water: {}, weights: [] });
+  await load(blankState);
+  pv = await viewText(p);
+  ok('progress, nothing logged: explains and links to where to start', pv.includes('Nothing to show yet') && (await p.locator('#mhView a[href="#move"]').count()) > 0 && (await p.locator('#mhView a[href="#diary"]').count()) > 0 && (await p.locator('.mh-plot').count()) === 0);
+  await axe(p, 'my progress (nothing logged)');
+
+  ok('progress: no Content-Security-Policy violations', (await p.evaluate(() => window.__csp)).length === 0, await p.evaluate(() => window.__csp));
+  ok('progress: no em or en dashes in the view', !/[\u2014\u2013]/.test(await viewText(p)));
+  ok('no page errors (progress)', e4.length === 0, e4);
+  await c.close();
+}
+
 // ================================================================= phones: layout, targets, accessibility
 for (const [label, opts] of [['Pixel 7', devices['Pixel 7']], ['320px phone', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
   const c = await newContext(Object.assign({}, opts, { colorScheme: label === '320px phone' ? 'dark' : 'light' }));
   const p = await c.newPage(); const e3 = watch(p, label);
   await p.goto(BASE + '/my-health.html'); await p.waitForSelector('#mhView h2');
-  for (const h of ['today', 'profile', 'diary', 'foods', 'traditional', 'traditional/doro-wat', 'recipe', 'plan', 'allergy', 'move', 'mind', 'learn', 'learn/sodium', 'data']) {
+  for (const h of ['today', 'progress', 'profile', 'diary', 'foods', 'traditional', 'traditional/doro-wat', 'recipe', 'plan', 'allergy', 'move', 'mind', 'learn', 'learn/sodium', 'data']) {
     await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(40);
     if (h === 'plan') { await p.click('button:has-text("Make my plan")'); await p.waitForSelector('#mhPlanOut table'); }
     ok(label + ': no sideways scrolling on #' + h, await noOverflow(p), await p.evaluate(() => [...document.querySelectorAll('#mhView *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mh-scroll')).slice(0, 4).map(e => e.tagName + '.' + e.className)));

@@ -228,8 +228,10 @@
     html += card('Fiber', fib === null ? NONE : esc(nf(fib)) + ' g', 'Reference: about ' + esc(nf(T.fiber.min)) + ' g a day (' + esc(T.fiber.basis) + ').' + (partial('fiber') ? ' Some foods do not report fiber, so the real amount may be higher.' : ''), meter(fib, T.fiber.min, 'Fiber compared with reference'));
     html += card('Sodium', na === null ? NONE : esc(nf(na)) + ' mg', 'Reference: reduce if above 2,300 mg a day.' + (partial('sodium') ? ' Some foods do not report sodium.' : ''), meter(na, 2300, 'Sodium compared with 2,300 mg'));
     html += card('Sugars', su === null ? NONE : esc(nf(su)) + ' g total', as === null ? 'Added sugar is unknown: most USDA reference foods do not separate it. Count the spoons of sugar in tea and coffee yourself.' : 'Added sugars logged: ' + esc(nf(as)) + ' g (only foods that report it).');
-    const w = days.map(d => state.water[d] || 0).reduce((a, b) => a + b, 0) / days.length;
-    html += card('Water', esc(water(w)), T.water.disabled ? esc(T.water.reason) : 'Drinks reference: about ' + esc(water(T.water.beveragesMl)) + ' a day for adults; more in heat or with exercise.', '<p><button type="button" class="mh-btn small" data-act="water" data-ml="240">+ 1 cup</button></p>');
+    // Day: today's running total. Longer periods: the average of the days with water logged, so a day with none
+    // logged is not counted as 0 (the same rule as My progress).
+    const wDays = days.filter(d => state.water[d] > 0), w = period === 'day' ? state.water[days[0]] || 0 : wDays.length ? wDays.reduce((a, d) => a + state.water[d], 0) / wDays.length : null;
+    html += card('Water', w === null ? NONE : esc(water(w)), (period !== 'day' && wDays.length ? 'Average on the ' + plural(wDays.length, 'day', 'days') + ' you logged water. ' : '') + (T.water.disabled ? esc(T.water.reason) : 'Drinks reference: about ' + esc(water(T.water.beveragesMl)) + ' a day for adults; more in heat or with exercise.'), '<p><button type="button" class="mh-btn small" data-act="water" data-ml="240">+ 1 cup</button></p>');
     const wk = H.weeklyActivity(state.activity.filter(a => a.date >= addDays(todayISO(), -6)));
     html += card('Activity, last 7 days', esc(wk.moderateEquivalentMin) + ' min', 'WHO: 150 to 300 moderate minutes a week (vigorous minutes count double) and muscle strengthening on 2 or more days. Strength days: ' + esc(wk.strengthDays) + '.', meter(wk.moderateEquivalentMin, 150, 'Weekly activity minutes compared with 150'));
     const ls = state.sleep[addDays(todayISO(), -1)] || state.sleep[todayISO()];
@@ -249,6 +251,100 @@
     html += '<section class="mh-panel"><h3>My reminders</h3>' + (state.reminders.length ? '<ul>' + state.reminders.map((r, i) => '<li>' + esc(r.time) + ' · ' + esc(r.text) + ' <button type="button" class="mh-btn small" data-act="del-reminder" data-i="' + i + '" aria-label="Remove reminder ' + esc(r.text) + '">Remove</button></li>').join('') + '</ul>' : '<p>No reminders yet.</p>') +
       '<form data-form="reminder" class="mh-inline"><label>Time <input type="time" name="time" required></label><label>Reminder <input name="text" maxlength="80" required placeholder="Drink a glass of water"></label><button class="mh-btn">Add reminder</button></form><p class="mh-sub">Reminders appear on this page while it is open. Phone notifications need an app and are planned for later.</p></section>';
     return html;
+  };
+
+  // ---------------------------------------------------------------- my progress: 30-day comparison and 12-week charts
+  // Built only from entries the page already keeps; mood and gratitude notes are never used here. A day, night or
+  // week with nothing logged is unknown, not zero: averages count only what was logged, and an empty week has no
+  // column. The charts (health-charts.js) are drawn by drawCharts() once the view knows how wide they can be.
+  const HC = window.HHCharts, WEEKS = 12;
+  let charts = {};
+  const md = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const span = w => md(w.start) + ' to ' + md(w.end);
+  const dayIndex = (from, iso) => Math.round((Date.parse(iso) - Date.parse(from)) / 864e5);
+  const waterIn = ml => metric() ? ml : H.units.mlToOz(ml), weightIn = kg => metric() ? kg : H.units.kgToLb(kg);
+  const amount = (v, d, unit) => esc(nf(v, d)) + ' ' + esc(unit);
+  // A 30-day card. The change is worked out from the rounded values shown, so the numbers on the card add up.
+  function pcard(title, now, then, d, unit, sub, thenNote) {
+    const a = now === null ? null : R(now, d), b = then === null ? null : R(then, d), diff = a === null || b === null ? null : R(a - b, d);
+    const change = diff === null ? '' : ' <strong>' + (diff === 0 ? 'About the same.' : (diff > 0 ? 'Up ' : 'Down ') + amount(Math.abs(diff), d, unit) + '.') + '</strong>';
+    return '<article class="mh-card"><h3>' + esc(title) + '</h3><p class="mh-big">' + (a === null ? NONE : amount(a, d, unit)) + '</p>' + (sub ? '<p class="mh-sub">' + sub + '</p>' : '') +
+      '<p>The 30 days before: ' + (b === null ? 'nothing logged.' : amount(b, d, unit) + (thenNote || '') + '.' + change) + '</p></article>';
+  }
+  // A chart section: summary, notes, the chart (an empty box until drawCharts fills it), its tooltip and its
+  // numbers as a table. With nothing to draw, it shows `empty` instead.
+  function chartSection(name, title, summary, notes, label, table, empty) {
+    return '<section class="mh-panel"><h3>' + esc(title) + '</h3>' + (empty ? '<p>' + empty + '</p>' : '<p>' + summary + '</p>' + notes +
+      '<div class="mh-plotwrap"><div class="mh-plot" data-chart="' + name + '" tabindex="0" role="group" aria-label="' + esc(label) + '"></div><div class="mh-tip" aria-hidden="true" hidden></div></div>' +
+      '<details><summary>Show the numbers</summary>' + table + '</details>') + '</section>';
+  }
+  const tableHtml = (caption, heads, rows) => '<div class="mh-scroll"><table class="mh-table"><caption>' + esc(caption) + '</caption><thead><tr>' + heads.map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+
+  VIEWS.progress = () => {
+    charts = {};
+    const p = state.profile, t = todayISO(), withWeight = p.trackWeight && !p.considerations.eatingDisorder, T = H.targets(profileForEngine(), null);
+    const rec = { diary: state.diary, activity: state.activity, sleep: state.sleep, water: state.water, weights: withWeight ? state.weights : [] };
+    const weeks = H.dayWindows(t, WEEKS, 7), wk = weeks.map(w => H.periodSummary(w, rec, [])), [before, now] = H.dayWindows(t, 2, 30).map(w => H.periodSummary(w, rec));
+    const trend = withWeight ? H.weightTrend(state.weights, { start: weeks[0].start, end: t }) : null, pts = trend ? trend.points : [];
+    const newest = WEEKS - 1, weekRows = cells => weeks.map((w, i) => '<tr><th scope="row">' + esc(span(w)) + '</th>' + cells(i) + '</tr>').reverse();
+    let html = '<h2>My progress</h2><p class="mh-vh" id="mhChartLive" aria-live="polite"></p>';
+    // The 12 weeks cover the two 30-day periods, so nothing in them means nothing to compare either.
+    if (!wk.some(s => s.activity || s.sleep || s.water || s.food.days) && !pts.length) return html + '<div class="mh-callout"><p><strong>Nothing to show yet.</strong> Your progress appears here once you log activity, water, sleep' + (withWeight ? ', weight' : '') + ' or meals. Start whenever you like: averages count only what you log.</p><p class="mh-actions"><a class="mh-btn primary" href="#move">Log activity, water and sleep</a><a class="mh-btn" href="#diary">Log a meal</a></p></div>';
+    html += '<p>How your entries changed over time. Averages count only the days' + (withWeight ? ', nights and weigh-ins' : ' and nights') + ' you logged, so anything not logged is never counted as zero. Activity adds up the minutes you logged.</p>';
+
+    // Last 30 days against the 30 days before.
+    const fd = now.food.days - before.food.days, foodSub = (k, name) => 'Average per day with food logged.' + (now.food.partial[k] || before.food.partial[k] ? ' Some foods do not report ' + name + ', so the real amount may be higher.' : '');
+    html += '<p><strong>Last 30 days</strong> (' + esc(span(now)) + ') compared with <strong>the 30 days before</strong> (' + esc(span(before)) + ').</p><div class="mh-cards">' +
+      '<article class="mh-card"><h3>Days with food logged</h3><p class="mh-big">' + esc(now.food.days) + ' of ' + esc(now.days) + ' days</p><p>The 30 days before: ' + esc(before.food.days) + ' of ' + esc(before.days) + ' days. <strong>' + (fd === 0 ? 'The same.' : esc(Math.abs(fd)) + (fd > 0 ? ' more ' : ' fewer ') + (Math.abs(fd) === 1 ? 'day' : 'days') + '.') + '</strong></p></article>';
+    if (showKcal()) html += pcard('Calories', now.food.avg.kcal, before.food.avg.kcal, 0, 'kcal', foodSub('kcal', 'calories'));
+    html += pcard('Fiber', now.food.avg.fiber, before.food.avg.fiber, 0, 'g', foodSub('fiber', 'fiber')) + pcard('Sodium', now.food.avg.sodium, before.food.avg.sodium, 0, 'mg', foodSub('sodium', 'sodium')) +
+      pcard('Activity', now.activity ? now.activity.perWeek : null, before.activity ? before.activity.perWeek : null, 0, 'min a week', 'Moderate-equivalent minutes logged, per week.') +
+      pcard('Sleep', now.sleep ? now.sleep.avgHours : null, before.sleep ? before.sleep.avgHours : null, 1, 'h', now.sleep ? 'A night on average (' + plural(now.sleep.nights, 'night', 'nights') + ' logged).' : '', before.sleep ? ', ' + plural(before.sleep.nights, 'night', 'nights') : '') +
+      pcard('Water', now.water ? waterIn(now.water.avgMl) : null, before.water ? waterIn(before.water.avgMl) : null, 0, metric() ? 'ml' : 'fl oz', now.water ? 'A day on average (' + plural(now.water.days, 'day', 'days') + ' logged).' : '', before.water ? ', ' + plural(before.water.days, 'day', 'days') : '');
+    if (withWeight) html += pcard('Weight', now.weight ? weightIn(now.weight.avgKg) : null, before.weight ? weightIn(before.weight.avgKg) : null, 1, metric() ? 'kg' : 'lb', now.weight ? 'Average of ' + plural(now.weight.count, 'weigh-in', 'weigh-ins') + '.' : '', before.weight ? ', ' + plural(before.weight.count, 'weigh-in', 'weigh-ins') : '');
+    html += '</div>';
+
+    // The last 12 weeks, one column for each 7 days ending today.
+    const actV = wk.map(s => s.activity ? s.activity.minutes : null), slV = wk.map(s => s.sleep ? s.sleep.avgHours : null), waV = wk.map(s => s.water ? waterIn(s.water.avgMl) : null);
+    const wu = metric() ? 'ml' : 'fl oz', wRef = T.water.disabled ? null : waterIn(T.water.beveragesMl), points = v => weeks.map((w, i) => ({ label: md(w.end), value: v[i] }));
+    if ([actV, slV, waV].some(v => v.some(x => x !== null)) || pts.length) html += '<p><strong>The last 12 weeks</strong>, one column for each 7 days, ending today. A week with nothing logged has no column. Point at or tap a column or dot to read it, or tab to a chart and use the arrow keys.</p>';
+    charts.activity = { n: WEEKS, tip: i => wk[i].activity ? [nf(actV[i]) + ' min', span(weeks[i]), plural(wk[i].activity.strengthDays, 'strength day', 'strength days')] : ['Nothing logged', span(weeks[i])],
+      draw: (width, fontPx, height) => HC.columns({ width, height, fontPx, points: points(actV), ref: { value: 150, label: '150 min (WHO)' }, tick: v => nf(v), valueLabel: v => nf(v) + ' min' }) };
+    const lastA = wk[newest].activity;
+    html += chartSection('activity', 'Activity by week', 'Last 7 days: ' + (lastA ? esc(nf(lastA.minutes)) + (lastA.minutes === 1 ? ' minute' : ' minutes') : 'nothing logged') + '. 150 minutes or more in ' + actV.filter(v => v !== null && v >= 150).length + ' of the ' + WEEKS + ' weeks.',
+      '<p class="mh-sub">Moderate-equivalent minutes: vigorous minutes count double, and strength training counts as strength days. The dashed line is 150 minutes, the low end of the 150 to 300 minutes a week that the WHO suggests for adults.</p>',
+      'Activity by week, last 12 weeks. Use the arrow keys to read each week.',
+      tableHtml('Activity by week, newest first', ['Week', 'Minutes', 'Strength days'], weekRows(i => wk[i].activity ? '<td>' + esc(nf(actV[i])) + '</td><td>' + esc(wk[i].activity.strengthDays) + '</td>' : '<td colspan="2">Nothing logged</td>')),
+      actV.every(v => v === null) ? 'No activity logged in the last 12 weeks. <a href="#move">Log activity</a>.' : '');
+    charts.sleep = { n: WEEKS, tip: i => wk[i].sleep ? [nf(slV[i], 1) + ' h a night', span(weeks[i]), plural(wk[i].sleep.nights, 'night', 'nights') + ' logged'] : ['Nothing logged', span(weeks[i])],
+      draw: (width, fontPx, height) => HC.columns({ width, height, fontPx, points: points(slV), ref: { value: 7, label: '7 h (CDC)' }, tick: v => nf(v, 1) + ' h', valueLabel: v => nf(v, 1) + ' h' }) };
+    const lastS = wk[newest].sleep;
+    html += chartSection('sleep', 'Sleep by week', 'Last 7 days: ' + (lastS ? esc(nf(lastS.avgHours, 1)) + ' hours a night on average (' + plural(lastS.nights, 'night', 'nights') + ' logged)' : 'no sleep logged') + '.',
+      '<p class="mh-sub">Average hours a night, counting only the nights you logged. The dashed line is 7 hours: adults need 7 or more hours a night (CDC).</p>',
+      'Sleep by week, last 12 weeks. Use the arrow keys to read each week.',
+      tableHtml('Sleep by week, newest first', ['Week', 'Hours a night', 'Nights logged'], weekRows(i => wk[i].sleep ? '<td>' + esc(nf(slV[i], 1)) + '</td><td>' + esc(wk[i].sleep.nights) + '</td>' : '<td colspan="2">Nothing logged</td>')),
+      slV.every(v => v === null) ? 'No sleep logged in the last 12 weeks. <a href="#move">Log sleep</a>.' : '');
+    charts.water = { n: WEEKS, tip: i => wk[i].water ? [nf(waV[i]) + ' ' + wu + ' a day', span(weeks[i]), plural(wk[i].water.days, 'day', 'days') + ' logged'] : ['Nothing logged', span(weeks[i])],
+      draw: (width, fontPx, height) => HC.columns({ width, height, fontPx, points: points(waV), ref: wRef === null ? null : { value: wRef, label: 'Drinks: ' + nf(wRef) + ' ' + wu }, tick: v => nf(v), valueLabel: v => nf(v) + ' ' + wu }) };
+    const lastW = wk[newest].water;
+    html += chartSection('water', 'Water by week', 'Last 7 days: ' + (lastW ? esc(water(lastW.avgMl)) + ' a day on average (' + plural(lastW.days, 'day', 'days') + ' logged)' : 'no water logged') + '.',
+      '<p class="mh-sub">Average a day, counting only the days you logged. ' + (T.water.disabled ? esc(T.water.reason) : 'The dashed line is a general reference for drinks: about ' + esc(water(T.water.beveragesMl)) + ' a day for adults; more in heat or with exercise. Needs vary; this is not a rule.') + '</p>',
+      'Water by week, last 12 weeks. Use the arrow keys to read each week.',
+      tableHtml('Water by week, newest first', ['Week', wu + ' a day', 'Days logged'], weekRows(i => wk[i].water ? '<td>' + esc(nf(waV[i])) + '</td><td>' + esc(wk[i].water.days) + '</td>' : '<td colspan="2">Nothing logged</td>')),
+      waV.every(v => v === null) ? 'No water logged in the last 12 weeks. <a href="#move">Log water</a>.' : '');
+    if (withWeight) {
+      const start = weeks[0].start, last = WEEKS * 7 - 1, ch = trend && trend.changeKg !== null ? R(weightIn(Math.abs(trend.changeKg)), 1) : null;
+      charts.weight = { n: pts.length, tip: i => [weight(pts[i].kg), niceDate(pts[i].date)],
+        draw: (width, fontPx, height) => HC.line({ width, height, fontPx, points: pts.map(x => ({ x: dayIndex(start, x.date), value: weightIn(x.kg) })), xMax: last, xTicks: [0, 28, 56, last].map(d => ({ x: d, label: md(addDays(start, d)) })), minSpan: metric() ? 5 : 10, tick: v => nf(v), valueLabel: v => nf(v, 1) + ' ' + (metric() ? 'kg' : 'lb') }) };
+      const summary = trend ? 'Latest: ' + esc(weight(trend.last.kg)) + ' on ' + esc(niceDate(trend.last.date)) + '. ' + (ch === null ? 'Log more weigh-ins to see the change over time.' : 'Since ' + esc(niceDate(trend.first.date)) + ': ' + (ch === 0 ? 'no change' : (trend.changeKg < 0 ? 'down ' : 'up ') + esc(weight(Math.abs(trend.changeKg)))) + '.') : '';
+      // Loss faster than about 2 lb a week gets a calm note; the engine needs 3 or more weigh-ins over 2 weeks or more.
+      const fast = trend && trend.fastLoss ? '<p class="mh-warn">Your weigh-ins show a loss of about ' + esc(weight(-trend.ratePerWeekKg)) + ' a week. That is faster than the 1 to 2 lb' + (metric() ? ' (about 0.5 to 0.9 kg)' : '') + ' a week that the <a href="https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html" target="_blank" rel="noopener noreferrer">CDC</a> describes as gradual, steady loss. Losing weight this fast can be hard on your body, so please talk with a doctor, especially if you are not trying to lose weight or you feel unwell.</p>' : '';
+      html += chartSection('weight', 'Weight over 12 weeks', summary, fast + '<p class="mh-sub">Weight goes up and down from day to day with water, salt and meals, so look at the trend over weeks.' + (p.considerations.pregnant || p.considerations.breastfeeding ? ' Weight changes are expected during pregnancy and breastfeeding; your care team can tell you what is healthy for you.' : '') + '</p>',
+        'Weight over the last 12 weeks: ' + plural(pts.length, 'weigh-in', 'weigh-ins') + '. Use the arrow keys to read each one.',
+        tableHtml('Weigh-ins, newest first', ['Date', 'Weight'], pts.slice().reverse().map(x => '<tr><th scope="row">' + esc(niceDate(x.date)) + '</th><td>' + esc(weight(x.kg)) + '</td></tr>')),
+        pts.length ? '' : 'No weigh-ins in the last 12 weeks. <a href="#move">Log your weight</a>.');
+    }
+    return html + '<p class="mh-sub">These charts are drawn in your browser from your own entries. Nothing is sent anywhere.</p>';
   };
 
   VIEWS.profile = () => {
@@ -487,8 +583,70 @@
     document.querySelectorAll('#mhTabs a').forEach(a => { if (a.getAttribute('href') === '#' + r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const h2 = view.querySelector('h2'); document.title = (h2 ? h2.textContent + ' · ' : '') + 'My Health | Habesha Hub';
     if (focus && h2) { h2.setAttribute('tabindex', '-1'); h2.focus(); }
-    applyDisplay();
+    applyDisplay(); drawCharts(true);
   }
+
+  // ---------------------------------------------------------------- charts: drawing, and reading values by pointer, touch or keyboard
+  // Each chart is drawn at the width it gets, with labels sized to the text, and drawn again when either changes.
+  // Positions are geometry in the SVG; the tooltip is placed through the CSSOM, which the page's policy allows.
+  function drawCharts(force) {
+    const plots = view.querySelectorAll('.mh-plot[data-chart]'); if (!plots.length) return;
+    const px = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) * 0.75, height = Math.round(px * 15);
+    plots.forEach(el => {
+      const c = charts[el.dataset.chart], w = el.clientWidth, key = w + ':' + px;
+      if (!c || !w || (!force && el.dataset.drawn === key)) return;
+      hidePoint(el); el.dataset.drawn = key; el.innerHTML = c.draw(w, px, height);
+    });
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(() => drawCharts(false))).observe(view);
+  const hitOf = t => t && t.closest ? t.closest('.mh-hit') : null;
+  const plotOf = t => t && t.closest ? t.closest('.mh-plot[data-chart]') : null;
+  const isPlot = t => !!(t && t.matches && t.matches('.mh-plot[data-chart]'));
+  const tipOf = plot => plot.parentNode.querySelector('.mh-tip');
+  function showPoint(plot, i, speak) {
+    const c = charts[plot.dataset.chart], svg = plot.querySelector('svg'); if (!c || !c.n || !svg) return;
+    i = clamp(i, 0, c.n - 1);
+    const hit = svg.querySelector('.mh-hit[data-i="' + i + '"]'), tip = tipOf(plot); if (!hit || !tip) return;
+    const x = Number(hit.getAttribute('data-x')), y = Number(hit.getAttribute('data-y')), lines = c.tip(i);
+    plot.dataset.on = String(i); plot.classList.add('is-reading');
+    svg.querySelectorAll('.is-on').forEach(m => m.classList.remove('is-on'));
+    svg.querySelectorAll('[data-mark="' + i + '"]').forEach(m => m.classList.add('is-on'));
+    svg.querySelectorAll('.mh-band').forEach(m => { m.setAttribute('x', hit.getAttribute('x')); m.setAttribute('width', hit.getAttribute('width')); m.setAttribute('visibility', 'visible'); });
+    svg.querySelectorAll('.mh-cross').forEach(m => { m.setAttribute('x1', x); m.setAttribute('x2', x); m.setAttribute('visibility', 'visible'); });
+    svg.querySelectorAll('.mh-spot').forEach(m => { m.setAttribute('cx', x); m.setAttribute('cy', y); m.setAttribute('visibility', 'visible'); });
+    tip.replaceChildren(...lines.map((s, k) => { const el = document.createElement(k ? 'span' : 'strong'); el.textContent = s; return el; }));
+    tip.hidden = false;
+    // Above the point when there is room, otherwise below it, and never past either side of the chart.
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.round(clamp(x - w / 2, 0, Math.max(0, plot.clientWidth - w))) + 'px';
+    tip.style.top = Math.round(y - h - 12 >= 0 ? y - h - 12 : y + 12) + 'px';
+    if (speak) { const live = document.getElementById('mhChartLive'); if (live) live.textContent = lines.join(', '); }
+  }
+  function hidePoint(plot) {
+    delete plot.dataset.on; plot.classList.remove('is-reading');
+    plot.querySelectorAll('.is-on').forEach(m => m.classList.remove('is-on'));
+    plot.querySelectorAll('.mh-band, .mh-cross, .mh-spot').forEach(m => m.setAttribute('visibility', 'hidden'));
+    const tip = tipOf(plot); if (tip) { tip.hidden = true; tip.replaceChildren(); tip.removeAttribute('style'); }
+  }
+  view.addEventListener('pointermove', e => { const hit = hitOf(e.target), plot = plotOf(hit); if (plot && plot.dataset.on !== hit.getAttribute('data-i')) showPoint(plot, Number(hit.getAttribute('data-i')), false); });
+  view.addEventListener('pointerdown', e => { const hit = hitOf(e.target), plot = plotOf(hit); if (plot) showPoint(plot, Number(hit.getAttribute('data-i')), false); });
+  // A mouse leaving the chart hides its tooltip; a touch ends without leaving, so a tap elsewhere hides it instead.
+  view.addEventListener('pointerout', e => { const plot = plotOf(hitOf(e.target)); if (plot && e.pointerType === 'mouse' && !plot.contains(e.relatedTarget) && plot !== document.activeElement) hidePoint(plot); });
+  document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.mh-plotwrap'))) view.querySelectorAll('.mh-plot[data-chart]').forEach(pl => { if (pl !== document.activeElement) hidePoint(pl); }); });
+  // Keyboard: Tab reaches each chart once; the newest value is read first, arrows move, Home and End jump.
+  view.addEventListener('focusin', e => { if (!isPlot(e.target)) return; const c = charts[e.target.dataset.chart]; if (c) showPoint(e.target, e.target.dataset.on !== undefined ? Number(e.target.dataset.on) : c.n - 1, true); });
+  view.addEventListener('focusout', e => { if (isPlot(e.target)) hidePoint(e.target); });
+  view.addEventListener('keydown', e => {
+    const plot = isPlot(e.target) ? e.target : null, c = plot && charts[plot.dataset.chart]; if (!c || !c.n) return;
+    const tip = tipOf(plot), shown = !!tip && !tip.hidden;
+    const cur = plot.dataset.on !== undefined ? Number(plot.dataset.on) : c.n - 1;
+    const next = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, Home: 0, End: c.n - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault(); showPoint(plot, shown || e.key === 'Home' || e.key === 'End' ? next : cur, true);
+  });
+  // Escape closes any open chart reading, whether the keyboard or the pointer opened it, without moving either
+  // (WCAG 1.4.13).
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const open = view.querySelectorAll('.mh-plot[data-on]'); open.forEach(hidePoint); if (open.length) e.preventDefault(); });
   window.addEventListener('hashchange', () => { if (window.speechSynthesis) speechSynthesis.cancel(); render(true); });
   // The skip link moves focus to the main content itself. The address after "#" picks the view, so following the
   // link to #mh-main would switch to Today and drop anything typed.

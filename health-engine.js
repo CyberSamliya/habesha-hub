@@ -422,7 +422,61 @@
     let mins = w - b; if (mins <= 0) mins += 24 * 60; return round(mins / 60, 2);
   }
 
+  // ------------------------------------------------------------------ progress over time
+  // Dates are the person's own calendar days as 'YYYY-MM-DD'. The day math runs on UTC dates, so daylight
+  // saving and time zones cannot shift a day. A day with nothing logged is unknown: averages count only the
+  // days, nights or weigh-ins that were logged, and nothing missing is ever counted as zero.
+  const DAY_MS = 864e5;
+  const dayNum = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null; const t = Date.parse(iso + 'T00:00:00Z'); return Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== iso ? null : Math.round(t / DAY_MS); };
+  const dayIso = n => new Date(n * DAY_MS).toISOString().slice(0, 10);
+  const mean = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  // `count` windows of `size` days, oldest first; the last one ends on `end` (both ends included).
+  function dayWindows(end, count, size) {
+    const e = dayNum(end); if (e === null) return [];
+    return Array.from({ length: count }, (_, i) => { const last = e - (count - 1 - i) * size; return { start: dayIso(last - size + 1), end: dayIso(last) }; });
+  }
+  // One period's summary from the records the page keeps: diary { date: [entries] }, activity [entries],
+  // sleep { date: { bed, wake } }, water { date: ml } and weights [{ date, kg }]. Food averages are per day with
+  // food logged; a nutrient that no food reports on a day is left out of that day, and `partial` says so.
+  function periodSummary(w, records, keys = ['kcal', 'fiber', 'sodium']) {
+    const r = records || {}, s = dayNum(w && w.start), e = dayNum(w && w.end), inside = d => { const n = dayNum(d); return n !== null && n >= s && n <= e; };
+    const days = s === null || e === null ? 0 : e - s + 1, dated = o => o && typeof o === 'object' ? Object.keys(o).filter(inside).sort() : [];
+    const acts = (Array.isArray(r.activity) ? r.activity : []).filter(a => a && inside(a.date)), wk = weeklyActivity(acts);
+    const steps = acts.map(a => num(a.steps)).filter(x => x !== null && x > 0);
+    const nights = dated(r.sleep).map(d => r.sleep[d] ? sleepHours(r.sleep[d].bed, r.sleep[d].wake) : null).filter(h => h !== null);
+    const drinks = dated(r.water).map(d => num(r.water[d])).filter(x => x !== null && x > 0);
+    const totals = dated(r.diary).filter(d => Array.isArray(r.diary[d]) && r.diary[d].length).map(d => sum(r.diary[d].map(x => x && x.nutrients)));
+    const food = { days: totals.length, avg: {}, partial: {} };
+    for (const k of keys) { food.avg[k] = mean(totals.map(t => t.total[k]).filter(x => x !== null)); food.partial[k] = totals.some(t => t.coverage[k].partial || t.coverage[k].unknown); }
+    const wts = (Array.isArray(r.weights) ? r.weights : []).filter(x => x && inside(x.date) && num(x.kg) !== null).sort((a, b) => dayNum(a.date) - dayNum(b.date));
+    return { start: w.start, end: w.end, days,
+      activity: acts.length ? { minutes: wk.moderateEquivalentMin, perWeek: wk.moderateEquivalentMin * 7 / days, strengthDays: wk.strengthDays, entries: acts.length, steps: steps.length ? steps.reduce((a, b) => a + b, 0) : null } : null,
+      sleep: nights.length ? { avgHours: mean(nights), nights: nights.length } : null,
+      water: drinks.length ? { avgMl: mean(drinks), days: drinks.length } : null,
+      food,
+      weight: wts.length ? { count: wts.length, avgKg: mean(wts.map(x => x.kg)), first: wts[0], last: wts[wts.length - 1] } : null };
+  }
+  // Weigh-ins in a window, with the change from the first to the last. The weekly rate is the least-squares
+  // slope of all of them, given only for 3 or more weigh-ins at least 14 days apart, so one heavy or light day
+  // cannot set it. `fastLoss` marks loss faster than about 2 lb (0.9 kg) a week, the top of the 1 to 2 lb a week
+  // that the CDC describes as gradual, steady loss.
+  const FAST_LOSS_KG_WEEK = 2 / LB_PER_KG;
+  function weightTrend(weights, w) {
+    const s = dayNum(w && w.start), e = dayNum(w && w.end);
+    const points = (Array.isArray(weights) ? weights : []).filter(x => { const n = x && dayNum(x.date); return n !== null && n >= s && n <= e && num(x.kg) !== null; })
+      .map(x => ({ date: x.date, kg: x.kg })).sort((a, b) => dayNum(a.date) - dayNum(b.date));
+    if (!points.length) return null;
+    const first = points[0], last = points[points.length - 1], spanDays = dayNum(last.date) - dayNum(first.date);
+    let ratePerWeekKg = null;
+    if (points.length >= 3 && spanDays >= 14) {
+      const xs = points.map(p => dayNum(p.date)), mx = mean(xs), my = mean(points.map(p => p.kg));
+      let sxy = 0, sxx = 0; points.forEach((p, i) => { sxy += (xs[i] - mx) * (p.kg - my); sxx += (xs[i] - mx) ** 2; });
+      ratePerWeekKg = sxy / sxx * 7;
+    }
+    return { points, first, last, changeKg: points.length > 1 ? last.kg - first.kg : null, spanDays, ratePerWeekKg, fastLoss: ratePerWeekKg !== null && ratePerWeekKg < -FAST_LOSS_KG_WEEK };
+  }
+
   return { units, validateProfile, SPECIAL, bmi, bmrMifflin, ACTIVITY, tdee, energyGoal, goalTimeline, FLOOR, MAX_DEFICIT, MAX_LOSS_KG_WEEK,
     targets, NUTRIENT_KEYS, scale, sum, recipe, buildDishes, MAJOR_ALLERGENS, ALLERGEN_LABEL, screen, screenText, PATTERNS, mealPlan, groceryList, insights,
-    MET, kcalFromMet, weeklyActivity, sleepHours, round };
+    MET, kcalFromMet, weeklyActivity, sleepHours, round, dayWindows, periodSummary, weightTrend, FAST_LOSS_KG_WEEK };
 });

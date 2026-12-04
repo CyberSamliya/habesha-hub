@@ -30,8 +30,8 @@ All personal fields are optional. "Device" means the person's browser storage, w
 | Goals and diet patterns, including Ethiopian Orthodox fasting | Meal plans and tips | Device | No one | Fasting can reveal religious belief, which several state laws treat as sensitive |
 | Allergies, other allergies, intolerances | Allergen screening | Device | No one | Health |
 | Health considerations: pregnancy, breastfeeding, eating disorder, kidney disease, diabetes medicines, fluid restriction | Safety rules (switching targets or goals off) | Device | No one | **Highly sensitive**, including reproductive and mental health |
-| Food diary, water, activity, steps, sleep, weight | Personal tracking | Device | No one | Health |
-| Mood scores, mood notes, gratitude notes | Personal wellbeing | Device; never included in reports | No one | **Highly sensitive** (mental health) |
+| Food diary, water, activity, steps, sleep, weight | Personal tracking, and the summaries and charts on My progress, which are worked out in the browser each time and not stored | Device | No one | Health |
+| Mood scores, mood notes, gratitude notes | Personal wellbeing | Device; never included in reports or on My progress | No one | **Highly sensitive** (mental health) |
 | Custom foods, saved recipes, meal plans, reminders, display settings | Convenience | Device | No one | Low to health |
 | Barcode number | Product lookup, only when the person asks | Sent to Open Food Facts | Open Food Facts receives the number and, as with any request, the IP address | Low |
 | Consent time and policy date | Record of the choice | Device | No one | Low |
@@ -45,6 +45,8 @@ records (blood pressure, glucose, labs), and anything about children.
 See [ARCHITECTURE.md](ARCHITECTURE.md) section 1. In short: page files come from Netlify; entries stay in the
 browser; a barcode number goes to Open Food Facts on request; font files come from Google. The page's Content
 Security Policy blocks every other destination, and the browser test checks that no other site is contacted.
+My progress (added on 2026-12-04) reads the same entries and draws its charts in the browser: no new data, no
+new storage and no requests.
 
 ## 4. Consent and transparency
 

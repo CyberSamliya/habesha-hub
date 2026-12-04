@@ -96,7 +96,7 @@ security and consent checks, is ready for that decision and passes 55 isolation 
 | Functional testing | Automated suites pass ([TEST-RESULTS.md](TEST-RESULTS.md)). |
 | Security testing | Automated checks for code injection, outside requests, the Content Security Policy and cross-account isolation pass. No independent test yet. |
 | Nutrition calculation verification | Engine tests check formulas against hand-worked values. A dietitian has not verified them yet. |
-| Accessibility testing | 30 automated scans and keyboard checks pass. Screen-reader testing with real users is not done. |
+| Accessibility testing | 34 automated scans and keyboard checks pass. Screen-reader testing with real users is not done. |
 | Mobile testing | Emulated phone sizes in Chromium pass. Real iPhone and Android testing is not done. |
 | Cross-browser testing | Only Chromium is automated. Firefox, Safari and Edge are not tested yet. |
 | Performance | Measured: about 100 KB on a first visit; a 30-day plan builds in under 1 ms. |

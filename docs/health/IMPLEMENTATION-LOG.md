@@ -10,8 +10,10 @@ to be merged into `main`, which publishes it (entries for 2026-12-04 below).
 dashboard, food diary, food search, traditional foods, recipe calculator, meal planner with grocery lists,
 allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
 deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
+On 2026-12-04, at the owner's request: a My progress page with charts, on the branch for a preview (not merged).
 
-**Pending:** a look at the live site's response headers in a browser, now that the `netlify.toml` rules are
+**Pending:** the owner's look at the My progress preview and the decision to merge it; a look at the live
+site's response headers in a browser, now that the `netlify.toml` rules are
 published (Netlify's records do not show headers); the remaining decisions in
 [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
 cross-browser and screen-reader testing; translations; account sync and later phases.
@@ -47,6 +49,8 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 17:21 | The owner asked for a pull request; opened #15. Its Netlify preview reported 22 redirect rules and 2 header rules, where every deploy checked before reported 4 and 1, so Netlify reads `netlify.toml`. | Pull request #15 |
 | 2026-12-04, 17:34 to 17:44 | The owner opened `/docs/health/README.md` on the preview: the 404 page showed, but without its styles or menu. Cause: the page used relative addresses, which point inside the missing folder at nested addresses (already the case on the live site for any nested missing address). The page build now writes root addresses on the 404 page only, with a new check (61 in the Netlify suite) that fails without the fix. Also changed, as recommended to the owner: HSTS now covers habeshahubusa.com without its subdomains, and Permissions-Policy no longer lists the retired `interest-cohort`. Reran every suite: all pass. Not merged: the owner decides. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
 | 2026-12-04, 17:53 | The owner checked the preview again (the 404 page now had its styles and menu) and approved the merge. Pull request #15 merged into `main` (merge commit `f981fac`) after every check passed on it. Netlify published it at 17:53, and the production deploy reported 22 redirect rules and 2 header rules; both GitHub workflows passed on `main`. The branch was restarted from `main`. | Pull request #15; Netlify deploy log |
+| 2026-12-04, 18:02 to 18:08 | The owner asked how a person can follow their own health progress each time they come back. Recommended a My progress page with simple charts, built only from what the page already keeps on the device, so it needs no new data, costs nothing and keeps working once sign-in is added, and asked whether to build it on the branch for a preview first. The owner said yes. | This conversation |
+| 2026-12-04, 18:08 to 22:01 | Built My progress: three progress functions in `health-engine.js`, a new chart file `health-charts.js` (SVG, no library), the view, styles for light, dark, high contrast and print, and the tests (56 engine checks; 59 page checks and 4 axe scans). Each check was written before its code and seen failing. Screenshot reviews at 320 px, 390 px and desktop, in light and dark, found four problems, and an accessibility review found that Escape did not close a tooltip opened by hovering; all are fixed (section 3 of the test results). Comparing Today with the new page found that Today counted days with no water logged as 0 in its week, month and year averages; fixed. The work paused for a while when the session hit its usage limit. Every suite was run again: all pass. Pushed for a preview pull request; not merged: the owner decides. | [TEST-RESULTS.md](TEST-RESULTS.md), sections 1 and 3 |
 
 ## 2. Decisions made during the work
 
@@ -76,6 +80,13 @@ All are reversible. Decisions the brief reserves for the owner were not made; th
 | HSTS for habeshahubusa.com without `includeSubDomains` (2026-12-04) | Browsers keep the rule for a year, so with subdomains included, a future subdomain without https would stay unreachable that long. It can be added once every subdomain uses https. Recommended to the owner; the merge is their decision. |
 | `interest-cohort=()` left out of Permissions-Policy | Browsers dropped that feature, and Chrome logs an error for it on every page. |
 | Root addresses on the 404 page only | Netlify shows that page at any address. Other pages are served only at their own address, so their relative addresses work. A `<base href="/">` was not used: it would send the skip link (`#main`) to the homepage. |
+| My progress compares the last 30 days with the 30 days before, and charts 12 weeks of 7 days ending today (2026-12-04) | Calendar months differ in length, and early in a month the current one has only a few days, so comparisons would be unfair. Rolling periods always compare the same number of days. |
+| Averages over the days, nights and weigh-ins logged; activity as a weekly total | The brief forbids treating missing values as zero. Activity minutes add up, so the 30-day total is shown per week (times 7, divided by 30) to match the World Health Organization's 150 to 300 minutes a week. |
+| A notice for weight loss faster than 2 lb (about 0.9 kg) a week | The CDC describes 1 to 2 lb a week as gradual, steady loss. The rate is the trend line through all weigh-ins of the 12 weeks, only with 3 or more weigh-ins at least 14 days apart, so one unusual day cannot set it off. The notice suggests a doctor; it sets no goal and gives no advice on eating. |
+| No weight or calorie figures on My progress when an eating disorder is noted, no weight with weight tracking off, no general water reference with a fluid limit | The same rules as the rest of My Health. |
+| Mood and gratitude notes left out of My progress | A chart of mood scores could read as a judgment of the person's mental health, which the brief rules out. Mood stays private in Mind & mood. |
+| Charts drawn as SVG by a small file written for the project, not a chart library | No outside code, nothing loaded from another site, and it works with the page's strict Content Security Policy (no inline styles). Each chart has a keyboard reading, a spoken summary and a table view. |
+| Today's water average over the days with water logged | The same rule as everywhere else: a day with no water logged is not a day with no water. |
 
 ## 3. Evidence
 

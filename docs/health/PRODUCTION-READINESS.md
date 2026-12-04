@@ -25,7 +25,7 @@ site-wide security fixes.
 | Allergy features | Never says "safe"; incomplete data warns; emergency steps shown first | Tests in both suites | Clinician and dietitian review of the wording |
 | Privacy | Nothing stored without consent; nothing leaves the device except a barcode number on request; no analytics or ads | [PRIVACY-IMPACT.md](PRIVACY-IMPACT.md) | Counsel review; privacy policy update |
 | Security of the page | Strict Content Security Policy on My Health; no outside requests; injection tests pass | [THREAT-MODEL.md](THREAT-MODEL.md) | Site-wide fixes in section 2 |
-| Accessibility | 30 automated scans and keyboard checks pass | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Screen-reader testing |
+| Accessibility | 34 automated scans and keyboard checks pass | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Screen-reader testing |
 | Browsers and devices | Chromium, including emulated phones | [TEST-RESULTS.md](TEST-RESULTS.md) | Safari, Firefox, Edge, real iPhone and Android |
 | Content | 10 articles with sources, each marked "Not yet reviewed" | `health-content.js`, [CONTENT-SOP.md](CONTENT-SOP.md) | Reviews, then update the status labels |
 | Culture and language | 24 dishes and drinks with culture notes; Amharic names marked as drafts; Tigrinya hidden; English only; no photos | [CONTENT-SOP.md](CONTENT-SOP.md) | Cultural review; translations can follow launch |

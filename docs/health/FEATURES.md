@@ -1,6 +1,6 @@
 # Prioritized feature requirements
 
-Status as of 2026-12-03 on the branch `feature/health-wellness-center`.
+Status as of 2026-12-04 on the branch `feature/health-wellness-center`.
 
 **Priority:** P0 = needed for the preview, P1 = needed before public launch, P2 = later phase, P3 = only after
 specialist review. **Status:** Built (works in the preview, tested with synthetic data), Designed (written
@@ -30,6 +30,7 @@ in that browser.
 | 15 | Reminders | P1 | Time-based reminders shown while the page is open. | No push notifications or email (nothing leaves the device). |
 | 16 | Accessibility and themes | P0 | WCAG 2.2 AA target: keyboard use, skip link, focus outlines, 24 px minimum targets, light and dark themes with measured contrast. | See [ACCESSIBILITY.md](ACCESSIBILITY.md). |
 | 17 | Healthcare directory link | P1 | Links to the existing directory's Healthcare category. | Searches there never use My Health entries; no endorsement or license checks are implied. |
+| 18 | My progress | P1 | The last 30 days next to the 30 days before (days with food logged, calories, fiber, sodium, activity, sleep, water, weight), and charts of the last 12 weeks for activity, sleep, water and weight, drawn in the browser from the person's own entries. Each chart can be read by mouse, touch or keyboard and has a table view. Built on request of the owner on 2026-12-04. | Averages count only what was logged; nothing unlogged is treated as zero. No weight or calorie figures when an eating disorder is noted, no weight with weight tracking off, no general water reference with a fluid limit, mood and gratitude notes never shown. A notice to talk with a doctor when weigh-ins show a loss faster than 2 lb a week. Sets no goals or targets. |
 
 ## 2. Designed or planned, not available to visitors
 

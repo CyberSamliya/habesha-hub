@@ -47,7 +47,8 @@ Also: [IMPLEMENTATION-LOG.md](IMPLEMENTATION-LOG.md) (work done, decisions, evid
 | File | What it is |
 |---|---|
 | `my-health.html`, `my-health.css`, `my-health.js` | The page, its styles (light and dark) and its logic. Browser only. |
-| `health-engine.js` | Pure calculation functions (units, BMI, energy, targets, recipes, allergen screening, meal plans). |
+| `health-engine.js` | Pure calculation functions (units, BMI, energy, targets, recipes, allergen screening, meal plans, progress over time). |
+| `health-charts.js` | Draws the My progress charts as SVG from numbers the page passes in. No data of its own. |
 | `health-foods-data.js` | 76 foods generated from USDA FoodData Central by `tools/health/build-foods.js`. Do not edit by hand. |
 | `health-recipes.js` | 33 dishes (24 Ethiopian and Eritrean, 9 everyday) with assumptions, culture notes and steps. |
 | `health-content.js` | 10 education articles, allergy guidance and crisis resources, each with sources. |
