@@ -6,8 +6,15 @@
 The page stays out of search results for now
 (`noindex`, not in the sitemap). Nothing in it has been reviewed by a physician, registered dietitian, lawyer, cultural
 reviewer or translator yet. The repository is public, so everything in this folder is public on GitHub.
-The live site does not serve this folder (`_redirects` returns 404 for `/docs/health/*`, and
-`docs/_config.yml` keeps GitHub Pages from publishing it).
+
+**Correction, 2026-12-04:** the live site does serve this folder for now. The 404 rule for `/docs/health/*` in
+`_redirects` was never applied, because the build set in the Netlify dashboard publishes its own `_redirects`;
+the security headers in `_headers` were not applied either. The rules now live in `netlify.toml` on the branch
+`feature/health-wellness-center`. The Netlify preview of pull request #15 showed the 404 page for this
+folder; the live site changes only after the owner approves the merge
+([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md#1-how-the-site-is-deployed-today)). Nothing
+private was exposed: these files hold no personal data. `docs/_config.yml` keeps GitHub Pages from publishing
+this folder.
 
 ## The 18 requested deliverables
 
@@ -24,7 +31,7 @@ The live site does not serve this folder (`_redirects` returns 404 for `/docs/he
 | 9 | Cost and scalability analysis | [COSTS.md](COSTS.md) |
 | 10 | Responsive UI/UX designs | [DESIGN.md](DESIGN.md) and the working page `my-health.html` |
 | 11 | Functional staging application | `my-health.html` on the feature branch; how to open it: [DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md#2-staging) |
-| 12 | Automated testing suite | `tools/test-health-engine.mjs`, `tools/test-health-db.mjs`, `tools/test-my-health.mjs` (`npm run test:health`, also in CI) |
+| 12 | Automated testing suite | `tools/test-health-engine.mjs`, `tools/test-health-db.mjs`, `tools/test-my-health.mjs` (`npm run test:health`, also in CI); the site's Netlify rules: `tools/test-netlify-config.mjs` |
 | 13 | Test results and unresolved issues | [TEST-RESULTS.md](TEST-RESULTS.md) |
 | 14 | Administrative user guide | [ADMIN-GUIDE.md](ADMIN-GUIDE.md) |
 | 15 | End-user guide | [USER-GUIDE.md](USER-GUIDE.md) |

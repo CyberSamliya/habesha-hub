@@ -56,9 +56,11 @@ pricing page and in the owner's account, which already serves the rest of the si
 | 10,000 | 1.76 million | 2 GB | About 392 | Above the free allowance by itself; a paid plan or credit packs |
 | 100,000 | 17.6 million | 20 GB | About 3,920 | About $26 a month at credit-pack prices, or a plan with more credits |
 
-Requests, not bandwidth, drive the cost. Moving the health scripts under `/assets/` (cached for 30 days by
-`_headers`) with versioned file names would cut repeat-visit requests by about two thirds. That is a small,
-reversible change for later.
+Requests, not bandwidth, drive the cost. Serving the health scripts with versioned file names and a long cache
+rule in `netlify.toml` would cut repeat-visit requests by about two thirds. That is a small, reversible change
+for later. (A 30-day cache rule for `/assets/*` was written in `_headers` but never took effect, and it was left
+out of `netlify.toml`: images there keep their names when they are replaced, so visitors could see an old
+image for a month.)
 
 ## 3. Account sync (designed, not built)
 

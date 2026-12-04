@@ -126,13 +126,13 @@ stateDiagram-v2
 | Control | Where | Protects against |
 |---|---|---|
 | Content Security Policy: `default-src 'self'`, `script-src 'self'`, `connect-src 'self' https://world.openfoodfacts.org`, `img-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` | `my-health.html` meta tag | Injected scripts, data sent to other hosts |
-| `X-Frame-Options: DENY`, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy (camera, microphone, location off) | `_headers` (site-wide) | Clickjacking, downgrade, MIME confusion, device access |
+| `X-Frame-Options: DENY`, HSTS (habeshahubusa.com, not its subdomains), `nosniff`, Referrer-Policy, Permissions-Policy (camera, microphone, location, payments and USB off), `Cross-Origin-Opener-Policy: same-origin` | `netlify.toml` (site-wide). **Not in effect yet:** the same headers in `_headers` were never applied, and the fix (pull request #15) waits for the owner's approval ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1) | Clickjacking, downgrade, MIME confusion, device access, other windows reaching this one |
 | Every value from storage, backups, the food list or Open Food Facts is escaped (`esc()`) before it is placed in the page | `my-health.js` | Cross-site scripting from data |
 | `sanitize()` on load and restore; lookup tables created with `Object.create(null)` | `my-health.js` | Malformed or hostile backups, prototype pollution (`__proto__` keys) |
 | CSV cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading apostrophe | Diary CSV export | Formula injection when the file is opened in a spreadsheet |
 | Open Food Facts requests: digits only (8 to 14), no cookies, no referrer, 12 second timeout | Barcode lookup | Leaking more than the barcode; hanging requests |
 | `robots: noindex, nofollow`, referrer `no-referrer` | `my-health.html` | Search indexing, leaking the page address |
-| `_redirects` returns 404 for `/docs/health/*` and `/supabase/health-phase1.sql` | Netlify | Serving maintainer files as web pages |
+| The 404 page for `/docs/health/*`, `/supabase/health-phase1.sql` and `/tools/*` | `netlify.toml`. **Not in effect yet:** the same rules in `_redirects` were never applied, and the site served `/docs/health/README.md` on 2026-12-04 | Serving maintainer files as web pages |
 | No analytics, advertising or third-party scripts | Whole site | Tracking of health activity |
 
 ## 5. Account sync design (not built, not applied)

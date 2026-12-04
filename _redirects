@@ -1,21 +1,3 @@
-# Defense in depth: retired administration surfaces must stay unavailable.
-/admin /404.html 404!
-/admin/* /404.html 404!
-/admin.html /404.html 404!
-/admin-login.html /404.html 404!
-/soc-lab.html /404.html 404!
-/soc-lab/* /404.html 404!
-/tools/* /404.html 404!
-/workflows/* /404.html 404!
-# My Health planning documents and the (not yet applied) database schema are for maintainers, not visitors.
-/docs/health/* /404.html 404!
-/supabase/health-phase1.sql /404.html 404!
-/ISSUE_TEMPLATE/* /404.html 404!
-/2026-09-28-phase5-ca-ny-nj.json /404.html 404!
-/2026-09-28-phase6-metros.json /404.html 404!
-/2026-09-28-phase7-states.json /404.html 404!
-/2026-09-28-phase8-audit.json /404.html 404!
-/2026-09-28-phase8-links.json /404.html 404!
-# Old client-rendered profile URLs -> static profile pages
-/listing.html id=:id /places/:id 301!
-/listing id=:id /places/:id 301!
+# This file holds no rules on purpose. The Netlify build for this site publishes its own output, with its own
+# _redirects file, so rules written here were never applied. The redirect and 404 rules now live in
+# netlify.toml, which Netlify reads at the start of every build.

@@ -8,12 +8,15 @@
     "test:quality": "node tools/test-quality.js",
     "test:resume": "node tools/test-resume.js",
     "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs",
-    "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs"
+    "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs",
+    "test:netlify": "node tools/test-netlify-config.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",
     "axe-core": "4.14.0",
     "@electric-sql/pglite": "0.6.1",
-    "playwright-core": "1.62.1"
+    "playwright-core": "1.62.1",
+    "@netlify/redirect-parser": "16.1.1",
+    "@netlify/headers-parser": "10.1.1"
   }
 }

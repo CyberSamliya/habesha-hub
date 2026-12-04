@@ -57,7 +57,10 @@ Everything here should be done, or knowingly accepted in writing by the owner, b
 - [ ] Activity MET values re-checked against the 2024 Compendium tables.
 
 **Site and security**
-- [ ] The Netlify deploy log check for redirect and header rules ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1).
+- [ ] The redirect, 404 and header rules in `netlify.toml` confirmed on a Netlify preview (done on
+      2026-12-04 for pull request #15: 22 redirect rules, 2 header rules, the 404 page shown), then merged and
+      checked on the live site. The copies in `_redirects` and `_headers` were never applied
+      ([DEPLOYMENT-ROLLBACK.md](DEPLOYMENT-ROLLBACK.md), section 1).
 - [ ] A Content Security Policy on the 18 pages that lack one, or My Health on its own subdomain.
 - [ ] Fonts self-hosted, or the privacy text mentions Google Fonts.
 - [ ] Branch protection on `main` that requires the checks to pass, and two-step sign-in on the GitHub and
@@ -86,10 +89,17 @@ section 9.
 - **Daily Life Tools buttons had low contrast while hovered (fixed on this branch).** The shared site styles made
   their text too light for that page's hover color (4.29:1, under the 4.5:1 minimum). This is on the live site
   today, and it made the site checks fail at random. The fix is one rule in `daily-tools.css`, with a new test.
-- **The `security/` folder is not blocked by `_redirects`.** It holds an October release-risk note and a
-  read-only database inventory script. Both are already public on GitHub, so serving them on the website adds
-  little exposure, but a `/security/* /404.html 404!` rule would match how `/tools/*` is handled. This is
-  outside My Health and was left unchanged.
+- **None of the site's 404 rules or security headers were in effect (found 2026-12-04).** The build set in
+  the Netlify dashboard publishes its own `_redirects` and `_headers`, so the repository's copies were ignored
+  for the whole site, not only My Health. Maintainer files could be downloaded from the website, old
+  `/listing?id=` links moved only through the browser script in `places.js`, and the security headers were
+  probably missing. Nothing private was exposed: those files hold no personal data and are public on GitHub.
+  The fix on the branch moves the same rules to `netlify.toml`, with a check on every push. Its Netlify
+  preview (pull request #15) showed the rules in effect; it needs the owner's approval to merge.
+- **The `security/` folder has no 404 rule.** It holds an October release-risk note and a read-only database
+  inventory script. Both are already public on GitHub, so serving them on the website adds little exposure,
+  but a `[[redirects]]` block for `/security/*` in `netlify.toml` would match how `/tools/*` is handled. This
+  is outside My Health and was left unchanged.
 
 ## Owner decisions
 

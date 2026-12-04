@@ -2,7 +2,9 @@
 //  1. puts the shared header, web fonts and shell.css on every page except the homepage
 //  2. writes one static, crawlable profile per listing to places/<id>.html
 //  3. fills the homepage counters so they are right before JavaScript runs
-// Links stay relative (works on Netlify and under the GitHub Pages /habesha-hub/ path).
+// Links stay relative (works on Netlify and under the GitHub Pages /habesha-hub/ path), except on 404.html:
+// Netlify shows it at any address, such as /places/<unknown> or /docs/health/..., so its links start at the
+// site root. GitHub Pages does not publish it (only docs/).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadData } = require('./lib');
@@ -33,22 +35,23 @@ function header(here, up) {
 }
 
 function applyShell(file, html) {
-  if (/<header[\s>][\s\S]*?<\/header>/.test(html)) html = html.replace(/<header[\s>][\s\S]*?<\/header>/, header(file, ''));
-  else html = html.replace(/(<body[^>]*>(?:\s*<a class="skip"[^>]*>[^<]*<\/a>)?)/, '$1' + header(file, ''));
+  const up = file === '404.html' ? '/' : '';
+  if (/<header[\s>][\s\S]*?<\/header>/.test(html)) html = html.replace(/<header[\s>][\s\S]*?<\/header>/, header(file, up));
+  else html = html.replace(/(<body[^>]*>(?:\s*<a class="skip"[^>]*>[^<]*<\/a>)?)/, '$1' + header(file, up));
   html = html.replace(/<body([^>]*)>/, (m, a) => /hh-shell/.test(a) ? m : /class="/.test(a) ? '<body' + a.replace(/class="/, 'class="hh-shell ') + '>' : '<body class="hh-shell"' + a + '>');
   html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.g[^>]*>/g, '')
     .replace(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>/g, '')
     .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/g, '')
-    .replace(/<link rel="stylesheet" href="shell\.css[^"]*">/g, '')
-    .replace(/<\/head>/, FONTS + '<link rel="stylesheet" href="shell.css?v=' + V + '"></head>');
+    .replace(/<link rel="stylesheet" href="\/?shell\.css[^"]*">/g, '')
+    .replace(/<\/head>/, FONTS + '<link rel="stylesheet" href="' + up + 'shell.css?v=' + V + '"></head>');
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)"/, (m, a, c) => {
     if (!/fonts\.googleapis\.com/.test(c)) c = c.replace(/style-src ([^;]*)/, 'style-src $1 https://fonts.googleapis.com');
     if (!/font-src/.test(c)) c += '; font-src https://fonts.gstatic.com';
     else if (!/fonts\.gstatic\.com/.test(c)) c = c.replace(/font-src ([^;]*)/, 'font-src $1 https://fonts.gstatic.com');
     return a + c + '"';
   });
-  if (/site-shell\.js/.test(html)) html = html.replace(/src="site-shell\.js(\?v=[^"]*)?"/, 'src="site-shell.js?v=' + V + '"');
-  else html = html.replace(/<\/body>/, '<script src="site-shell.js?v=' + V + '" defer></script></body>');
+  if (/site-shell\.js/.test(html)) html = html.replace(/src="\/?site-shell\.js(\?v=[^"]*)?"/, 'src="' + up + 'site-shell.js?v=' + V + '"');
+  else html = html.replace(/<\/body>/, '<script src="' + up + 'site-shell.js?v=' + V + '" defer></script></body>');
   return html
     .replace(/src="places\.js(\?v=[^"]*)?"/, 'src="places.js?v=' + V + '"')
     .replace(/(['"])listing(?:\.html)?\?id=([a-z0-9-]+)\1/g, '$1places/$2.html$1');
