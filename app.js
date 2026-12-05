@@ -192,6 +192,8 @@
   // Paid Featured placement: shown only between featuredFrom and featuredUntil (inclusive, local date). Never changes status or order.
   function localToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function isFeatured(x) { var d = localToday(); return !!(x.featuredFrom && x.featuredUntil && x.featuredFrom <= d && d <= x.featuredUntil); }
+  // "Needs recheck" (recheck.js): the card's "Last checked" date (verifiedDate) is 12 or more months old today.
+  function needsRecheck(x) { var R = window.HHRecheck; return !!(R && R.appliesTo(x.status) && R.isDue(x.verifiedDate, localToday())); }
 
   // ---------- filter state ----------
   var el = {q:$("q"), state:$("dirState"), city:$("dirCity"), cat:$("dirCategory"), denom:$("dirDenomination"), denomWrap:$("denomWrap"), verified:$("verifiedOnly"), grid:$("listingGrid"), meta:$("resultMeta"), more:$("showMore")};
@@ -260,7 +262,7 @@
       (x.phone && !limited ? '<p><a href="' + esc(tel) + '">' + esc(x.phone) + "</a></p>" : "") +
       (featured && x.featuredDetails ? '<p class="featured-details">' + esc(x.featuredDetails) + "</p>" : "") +
       (x.publicNote ? '<p class="note">' + esc(x.publicNote) + "</p>" : "") +
-      '<div><span class="badge s-' + esc(x.status) + '">' + esc(statusLabel(x.status)) + "</span>" + (featured ? ' <span class="badge s-featured">' + esc(t("featured_label")) + "</span>" : "") + "</div>" +
+      '<div><span class="badge s-' + esc(x.status) + '">' + esc(statusLabel(x.status)) + "</span>" + (needsRecheck(x) ? ' <span class="badge s-recheck">' + esc(t("h_recheck")) + "</span>" : "") + (featured ? ' <span class="badge s-featured">' + esc(t("featured_label")) + "</span>" : "") + "</div>" +
       '<span class="meta-line">' + checked + srcLinks + "</span>" +
       '<div class="listing-actions">' + actions.join("") + "</div>" +
       '<div class="listing-actions">' + minor + "</div>" +
@@ -446,12 +448,14 @@
   function markSelectedState(state) {
     ["tileMap", "topStates"].forEach(function (id) { var box = $(id); if (box) box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-state") === state ? "true" : "false"); }); });
   }
-  // Hero: the most recently verified listings, one per category, as a live preview of the directory.
+  // Hero: the most recently verified listings, one per category, as a live preview of the directory. A listing that
+  // needs a recheck is never "recently verified"; if every one does, the panel is hidden rather than misleading.
   function renderHeroPicks() {
     var box = $("heroPicks"); if (!box) return;
-    var seen = {}, picks = LISTINGS.filter(function (x) { return x.status === "verified" && x.privacy !== "limited" && x.verifiedDate; })
+    var seen = {}, picks = LISTINGS.filter(function (x) { return x.status === "verified" && x.privacy !== "limited" && x.verifiedDate && !needsRecheck(x); })
       .sort(function (a, b) { return b.verifiedDate.localeCompare(a.verifiedDate) || a.name.localeCompare(b.name); })
       .filter(function (x) { if (seen[x.category]) return false; seen[x.category] = 1; return true; }).slice(0, 3);
+    var panel = box.closest(".hero-visual"); if (panel) panel.hidden = !picks.length;
     box.innerHTML = picks.map(function (x) {
       return '<a class="hero-pick" href="places/' + encodeURIComponent(x.id) + '.html"><span class="ini" aria-hidden="true">' + esc(x.name.replace(/^The /, "").charAt(0)) + '</span><span class="txt"><b>' + esc(x.name) + "</b><small>" + esc(catLabel(x.category) + " · " + cityLine(x)) + "</small><small>" + esc(t("last_checked") + " " + fmtDate(x.verifiedDate)) + '</small></span><span class="chk">' + esc(statusLabel("verified")) + "</span></a>";
     }).join("");

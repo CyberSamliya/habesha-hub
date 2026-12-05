@@ -10,10 +10,9 @@ to be merged into `main`, which publishes it (entries for 2026-12-04 below).
 dashboard, food diary, food search, traditional foods, recipe calculator, meal planner with grocery lists,
 allergy center, barcode lookup by number, activity, water, sleep, mood, education, reports, backup and
 deletion; the account sync database design (not applied); automated tests; all 18 requested deliverables.
-On 2026-12-04, at the owner's request: a My progress page with charts, on the branch for a preview (not merged).
+On 2026-12-04, at the owner's request: a My progress page with charts, published with pull request #16.
 
-**Pending:** the owner's look at the My progress preview and the decision to merge it; a look at the live
-site's response headers in a browser, now that the `netlify.toml` rules are
+**Pending:** a look at the live site's response headers in a browser, now that the `netlify.toml` rules are
 published (Netlify's records do not show headers); the remaining decisions in
 [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md#owner-decisions); professional reviews; real-device,
 cross-browser and screen-reader testing; translations; account sync and later phases.
@@ -53,6 +52,7 @@ cross-browser and screen-reader testing; translations; account sync and later ph
 | 2026-12-04, 18:08 to 22:01 | Built My progress: three progress functions in `health-engine.js`, a new chart file `health-charts.js` (SVG, no library), the view, styles for light, dark, high contrast and print, and the tests (56 engine checks; 59 page checks and 4 axe scans). Each check was written before its code and seen failing. Screenshot reviews at 320 px, 390 px and desktop, in light and dark, found four problems, and an accessibility review found that Escape did not close a tooltip opened by hovering; all are fixed (section 3 of the test results). Comparing Today with the new page found that Today counted days with no water logged as 0 in its week, month and year averages; fixed. The work paused for a while when the session hit its usage limit. Every suite was run again: all pass. Pushed for a preview pull request; not merged: the owner decides. | [TEST-RESULTS.md](TEST-RESULTS.md), sections 1 and 3 |
 | 2026-12-04, 22:02 to 22:04 | Pull request #16 opened for the preview. Both GitHub workflows passed on it, and Netlify's preview deploy was ready with 22 redirect rules and 2 header rules. | Pull request #16 |
 | 2026-12-04, 22:27 to 22:31 | The owner agreed to fix the remaining water display: the 7-day line on Move, water & sleep and the water part of reports showed "0 fl oz" for days with nothing logged. They now say "not logged" or list only the days logged. Three new page checks, each seen failing first. Every suite was run again: all pass. | [TEST-RESULTS.md](TEST-RESULTS.md), section 3 |
+| 2026-12-04, 22:38 to 22:41 | The owner approved the merge. Pull request #16 merged into `main` (merge commit `6465c5a`) after every check passed on it. Netlify published it at 22:39: the production deploy used the same files as the preview, reported 22 redirect rules and 2 header rules, and its secret scan found nothing. Every GitHub workflow passed on `main`. The branch was restarted from `main`. | Pull request #16; Netlify deploy log |
 
 ## 2. Decisions made during the work
 

@@ -31,6 +31,8 @@ body.lang-am{font-family:"Noto Sans Ethiopic",Inter,Arial,sans-serif}body.lang-a
 .badge.s-community{background:#eef1f7;color:#2d4775}
 .badge.s-needs-review{background:#fff3db;color:#7a5410}
 .badge.s-temporarily-closed{background:#fde9e4;color:#8b3528}
+.badge.s-recheck{background:#fff3db;color:#7a5410}
+.recheck-note{background:#fff8e7;color:#5c4108;border-left:3px solid #c58a1d;border-radius:6px;padding:8px 10px}
 .listing-actions{flex-wrap:wrap;gap:8px 12px}
 .listing-actions a{display:inline-flex;align-items:center;min-height:32px}
 .listing-actions a.pri{background:var(--green);color:#fff;border-radius:8px;padding:4px 10px;text-decoration:none}

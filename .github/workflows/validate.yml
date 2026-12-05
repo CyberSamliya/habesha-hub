@@ -27,6 +27,8 @@ jobs:
       - run: node tools/test-improvements.js
         env:
           HH_OUTPUT_DIR: test-results
+      - name: Needs recheck label and the data check's recheck warning
+        run: node tools/test-recheck.js
       - run: node tools/test-resume.js
       - name: My Health tests (calculations, database isolation, browser and accessibility)
         run: |
