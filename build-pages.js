@@ -6,6 +6,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const { loadData } = require("./tools/lib.js");
+const RECHECK = require("./recheck.js");
 const ROOT = __dirname;
 const SITE = "https://cybersamliya.github.io/habesha-hub/";
 const HIDDEN = new Set(["closed", "duplicate"]);
@@ -57,7 +58,8 @@ function card(x) {
     `<h3><a href="places/${encodeURIComponent(x.id)}.html">${esc(x.name)}</a></h3><address>${addr}</address>` +
     (x.phone && !limited ? `<p><a href="${esc(tel)}">${esc(x.phone)}</a></p>` : "") +
     (x.publicNote ? `<p class="note">${esc(x.publicNote)}</p>` : "") +
-    `<div><span class="badge s-${esc(x.status)}">${esc(STATUS[x.status] || x.status)}</span></div>` +
+    // recheck.js adds "Needs recheck" in the visitor's browser once this date is 12 months old (never baked in here).
+    `<div><span class="badge s-${esc(x.status)}"${RECHECK.appliesTo(x.status) && RECHECK.isValid(x.verifiedDate) ? ` data-checked="${esc(x.verifiedDate)}"` : ""}>${esc(STATUS[x.status] || x.status)}</span></div>` +
     `<span class="meta-line">${meta}</span>` +
     (acts.length ? `<div class="listing-actions">${acts.join("")}</div>` : "") + `</article>`;
 }
@@ -130,7 +132,7 @@ function page(state, rows, allStates, updated) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261022-quality">
+<link rel="stylesheet" href="styles.css?v=20261205-recheck">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="state-page">
@@ -153,7 +155,7 @@ ${body}
  <div class="state-links" role="navigation" aria-labelledby="otherStates"><h2 id="otherStates">Ethiopian community in other states</h2><ul>${others}</ul></div>
  <p class="foot-note">© Habesha Hub, a community project. Directory data updated ${esc(updated)}. <a href="./">Back to the full directory</a></p>
 </div></footer>
-<script src="i18n.js?v=20261022-quality" defer></script><script src="site-shell.js?v=20261027-resume" defer></script><script src="quality-i18n.js?v=20261027-resume" defer></script><script src="bilingual.js?v=20261022-quality" defer></script></body>
+<script src="i18n.js?v=20261022-quality" defer></script><script src="recheck.js" defer></script><script src="site-shell.js?v=20261027-resume" defer></script><script src="quality-i18n.js?v=20261205-recheck" defer></script><script src="bilingual.js?v=20261022-quality" defer></script></body>
 </html>
 `;
 }

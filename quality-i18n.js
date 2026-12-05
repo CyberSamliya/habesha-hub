@@ -18,6 +18,7 @@ window.HH_EXTRA_TRANSLATIONS={
   "Verified": "የተረጋገጠ",
   "Community listed": "በማህበረሰብ የተዘረዘረ",
   "Needs verification": "ማረጋገጫ ያስፈልገዋል",
+  "Needs recheck": "እንደገና መረጋገጥ ያስፈልገዋል",
   "Temporarily closed": "ለጊዜው ተዘግቷል",
   "Plan your visit": "ጉብኝትዎን ያቅዱ",
   "Hours": "የሥራ ሰዓት",

@@ -100,6 +100,7 @@ body.rd .listing h3 a:hover{color:var(--emerald)}
 body.rd .badge.s-verified{background:var(--emerald-tint);color:var(--emerald-dark)}
 body.rd .badge.s-community{background:#e6f0fb;color:#1d4e89}
 body.rd .badge.s-needs-review{background:var(--gold-tint);color:var(--gold-ink)}
+body.rd .badge.s-recheck{background:var(--gold-tint);color:var(--gold-ink)}
 body.rd .listing-actions a.pri{background:var(--emerald)}
 body.rd .btn.primary,body.rd .primary{background:var(--emerald);color:#fff}
 body.rd .btn.secondary{border-color:var(--line-2);color:var(--ink)}
