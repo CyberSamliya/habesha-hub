@@ -11,6 +11,22 @@ async function run(){
  try{
  const p=await browser.newPage({viewport:{width:1280,height:850}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url);
+ await p.fill('#welcomeWhere','Columbus, OH');
+ await p.fill('#welcomeQuery','restaurants');
+ await p.locator('#welcomeSearch button').click();
+ const welcomeRows=await p.evaluate(()=>window.HabeshaHub.rows().map(x=>[x.metro||x.city,x.state]));
+ ok(welcomeRows.length>0 && welcomeRows.every(([city,state])=>city==='Columbus' && state==='Ohio'),'Welcome search combines a city and state with a keyword');
+ await p.reload();
+ ok(await p.inputValue('#welcomeWhere')==='Columbus, OH' && await p.inputValue('#welcomeQuery')==='restaurants','Welcome search survives a reload');
+ for(const category of ['Restaurant','Grocery','Church','Community']){
+   await p.goto(url);
+   await p.click('#featuredCategories [data-category="'+category+'"]');
+   await p.waitForURL('**/?category='+category+'#directory');
+   await p.waitForFunction(()=>Boolean(window.HabeshaHub));
+   const categories=await p.evaluate(()=>window.HabeshaHub.rows().map(x=>x.category));
+   ok(categories.length>0 && categories.every(value=>value===category),'Featured card opens '+category+' listings');
+ }
+ await p.goto(url);
  await p.click('#searchResults');ok((await p.textContent('#resultMeta')).startsWith(visible.length+' '),'Search without filters browses all listings');
  await p.click('#clearFilters');await p.selectOption('#dirState','Ohio');
  ok((await p.textContent('#resultMeta')).startsWith(ohioCount+' '),'Ohio directory has 37 records');

@@ -41,7 +41,16 @@
   // ---------- extra interface text ----------
   var EXTRA = {
     featured_label:{en:"Featured",am:"ተለይቶ የሚታይ"},
-    hero_h1b:{en:"The home of the Habesha community <span>in America.</span>",am:"በአሜሪካ ያለው የሐበሻ ማህበረሰብ <span>ማዕከል።</span>"},
+    hero_h1b:{en:"Find your<br>Habesha<br>community",am:"የሐበሻ<br>ማህበረሰብዎን ያግኙ"},
+    nav_explore:{en:"Explore",am:"ያስሱ"},
+    nav_welcome_community:{en:"Community",am:"ማህበረሰብ"},
+    welcome_where:{en:"City or state",am:"ከተማ ወይም ግዛት"},
+    welcome_what:{en:"What are you looking for?",am:"ምን ይፈልጋሉ?"},
+    welcome_search:{en:"Search",am:"ፈልግ"},
+    welcome_restaurants:{en:"Restaurants",am:"ምግብ ቤቶች"},
+    welcome_markets:{en:"Markets",am:"ገበያዎች"},
+    welcome_churches:{en:"Churches",am:"አብያተ ክርስቲያናት"},
+    welcome_community:{en:"Community",am:"ማህበረሰብ"},
     hero_p3:{en:"Find trusted restaurants, churches, groceries, professionals and newcomer resources — every listing sourced, dated and community-reviewed.",am:"የታመኑ ምግብ ቤቶችን፣ አብያተ ክርስቲያናትን፣ ግሮሰሪዎችን፣ ባለሙያዎችን እና ለአዲስ መጤዎች የሚሆኑ መረጃዎችን ያግኙ — እያንዳንዱ ዝርዝር ምንጭ፣ ቀን እና የማህበረሰብ ግምገማ አለው።"},
     nav_housing:{en:"Housing",am:"መኖሪያ ቤት"},
     hero_card_p2:{en:"Every listing shows where the information came from and when it was last checked. Nothing is invented to make a state look complete.",am:"እያንዳንዱ ዝርዝር መረጃው ከየት እንደመጣ እና መቼ እንደተረጋገጠ ያሳያል። አንድን ግዛት ሙሉ ለማስመሰል ምንም ነገር አይፈጠርም።"},
@@ -163,6 +172,7 @@
   var STOP = {"in":1,"near":1,"the":1,"and":1,"of":1,"me":1,"a":1,"an":1,"for":1,"at":1,"around":1};
   LISTINGS.forEach(function (x) {
     var c = CAT_BY_ID[x.category], d = DENOMS[x.denomination];
+    x._location = " " + norm([x.city, x.metro, x.state, ABBR[x.state]].join(" ")) + " ";
     x._hay = " " + norm([x.name, x.metro, (x.altNames || []).join(" "), x.category, c ? c.words + " " + I18N[c.key].en : "", x.subcategory, d ? d.words + " " + I18N[d.key].en : "", x.city, x.state, ABBR[x.state], x.zip, x.address, (x.keywords || []).join(" "), "ethiopian habesha abyssinian"].join(" ")) + " ";
   });
 
@@ -218,9 +228,18 @@
   function tokens(term) {
     return norm(term).split(" ").filter(function (w) { return w && !STOP[w]; }).map(stem);
   }
+  var where = $("dirWhere");
+  var welcomeWhere = $("welcomeWhere"), welcomeQuery = $("welcomeQuery");
+  function syncWelcomeSearch() {
+    welcomeWhere.value = where.value;
+    welcomeQuery.value = el.q.value;
+  }
+
   function currentRows() {
     var toks = tokens(el.q.value), state = el.state.value, city = el.city.value, cat = el.cat.value, denom = el.denom.value, vOnly = el.verified.checked;
+    var locationWords = norm(where.value).split(" ").filter(Boolean);
     return LISTINGS.filter(function (x) {
+      if (!locationWords.every(function (word) { return x._location.includes(" " + word + " "); })) return false;
       if (state && x.state !== state) return false;
       if (city && area(x) !== city) return false;
       if (cat && x.category !== cat) return false;
@@ -273,7 +292,7 @@
   function renderListings(resetPaging) {
     if (resetPaging) shown = PAGE_SIZE;
     var state = el.state.value, city = el.city.value, cat = el.cat.value, denom = el.denom.value;
-    var hasFilter = browseAll || !!(el.q.value.trim() || state || city || cat || denom || el.verified.checked);
+    var hasFilter = browseAll || !!(el.q.value.trim() || where.value.trim() || state || city || cat || denom || el.verified.checked);
     if (!hasFilter) {
       $("searchCount").textContent = "";
       el.meta.textContent = t("search_hint");
@@ -285,6 +304,7 @@
     }
     var rows = currentRows();
     var parts = [];
+    if (where.value.trim()) parts.push(where.value.trim());
     if (city) parts.push(city); if (state) parts.push(state);
     var desc = rows.length + " " + (rows.length === 1 ? t("listing_shown_singular") : t("listing_shown_plural")) +
       (parts.length ? " " + t("in_word") + " " + parts.join(", ") : "") + (cat ? " · " + catLabel(cat) : "") + (denom ? " · " + denomLabel(denom) : "") + ".";
@@ -292,7 +312,7 @@
     el.meta.textContent = desc + (rows.length > 1 ? " " + t("sort_note") : "");
     if (!rows.length) {
       var s = state ? state : "";
-      el.grid.innerHTML = '<div class="empty"><strong>' + esc(el.q.value.trim() ? t("empty_search") : state && !LISTINGS.some(function (x) { return x.state === state; }) ? t("no_listings_state") : t("empty_title")) + "</strong><br>" + esc(t(el.q.value.trim() ? "empty_search_help" : "empty_filter_help")) + '<br><button type="button" class="btn secondary" id="resetResults">' + esc(t("clear_btn")) + '</button>' + '<br><br><a href="#contribute">' + esc(t("add_listing_btn")) + (s ? " · " + esc(s) : "") + "</a></div>";
+      el.grid.innerHTML = '<div class="empty"><strong>' + esc((el.q.value.trim() || where.value.trim()) ? t("empty_search") : state && !LISTINGS.some(function (x) { return x.state === state; }) ? t("no_listings_state") : t("empty_title")) + "</strong><br>" + esc(t((el.q.value.trim() || where.value.trim()) ? "empty_search_help" : "empty_filter_help")) + '<br><button type="button" class="btn secondary" id="resetResults">' + esc(t("clear_btn")) + '</button>' + '<br><br><a href="#contribute">' + esc(t("add_listing_btn")) + (s ? " · " + esc(s) : "") + "</a></div>";
       el.more.classList.add("hidden");
       $("resetResults").addEventListener("click",function(){$("clearFilters").click();});
     } else {
@@ -352,6 +372,7 @@
   function updateUrlAndTitle() {
     var p = new URLSearchParams();
     if (el.q.value.trim()) p.set("q", el.q.value.trim());
+    if (where.value.trim()) p.set("where", where.value.trim());
     if (el.state.value) p.set("state", el.state.value);
     if (el.city.value) p.set("city", el.city.value);
     if (el.cat.value) p.set("category", el.cat.value);
@@ -361,13 +382,15 @@
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) { /* file:// in some browsers */ }
     if (!qs) { document.title = BASE_TITLE; return; }
     var what = el.denom.value ? I18N[DENOMS[el.denom.value].key].en + " churches" : el.cat.value ? "Ethiopian " + I18N[CAT_BY_ID[el.cat.value].key].en : "Ethiopian & Habesha listings";
-    var where = [el.city.value, el.state.value].filter(Boolean).join(", ");
-    document.title = what + (where ? " in " + where : "") + " | Habesha Hub";
+    var titleLocation = [el.city.value, el.state.value, where.value.trim()].filter(Boolean).join(", ");
+    document.title = what + (titleLocation ? " in " + titleLocation : "") + " | Habesha Hub";
   }
   function readUrl() {
     var p;
     try { p = new URLSearchParams(location.search); } catch (e) { return; }
     if (p.get("q")) el.q.value = p.get("q");
+    where.value = p.get("where") || "";
+    syncWelcomeSearch();
     var st = p.get("state"); if (st && STATES.indexOf(st) > -1) el.state.value = st;
     fillCities();
     var ct = p.get("city"); if (ct) { el.city.value = ct; if (el.city.value !== ct) el.city.value = ""; }
@@ -415,7 +438,7 @@
     html += '<div class="quicklinks">' + (rows.length ? '<a href="' + stateSlug(state) + '.html">' + esc(t("state_page_link")) + " " + esc(state) + "</a>" : "") + '<a href="#directory" id="seeState">' + esc(t("view_directory")) + '</a><a href="submission.html?type=add&state=' + encodeURIComponent(state) + '">' + esc(t("add_state_listing")) + " " + esc(state) + '</a><a href="https://www.fns.usda.gov/snap/state-directory" target="_blank" rel="noopener">' + esc(t("official_snap")) + '</a><a href="https://www.hud.gov/states" target="_blank" rel="noopener">' + esc(t("hud_resources")) + "</a></div>";
     box.innerHTML = html;
     function go(city, cat) {
-      el.state.value = state; fillCities(); el.city.value = city || ""; el.cat.value = cat || ""; syncDenomVisibility(); el.q.value = "";
+      el.state.value = state; fillCities(); el.city.value = city || ""; el.cat.value = cat || ""; syncDenomVisibility(); el.q.value = ""; where.value = ""; syncWelcomeSearch();
       renderListings(true); $("directory").scrollIntoView();
     }
     $("seeState").addEventListener("click", function () { go("", ""); });
@@ -551,7 +574,7 @@
     document.querySelectorAll("[data-i18n]").forEach(function (n) { var k = n.getAttribute("data-i18n"); if (I18N[k]) n.textContent = t(k); });
     document.querySelectorAll("[data-i18n-html]").forEach(function (n) { var k = n.getAttribute("data-i18n-html"); if (I18N[k]) n.innerHTML = t(k); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (n) { var k = n.getAttribute("data-i18n-placeholder"); if (I18N[k]) n.placeholder = t(k); });
-    var lb = $("langBtn"); lb.textContent = LANG === "am" ? "Switch to English" : "Switch to አማርኛ"; lb.lang = LANG === "am" ? "en" : "am";
+    var lb = $("langBtn"); lb.textContent = LANG === "am" ? "English" : "አማርኛ"; lb.lang = LANG === "am" ? "en" : "am";
     lb.setAttribute("aria-label", LANG === "am" ? "Switch to English" : "Switch to Amharic");
     fillCities(); renderContrib(); renderCoverage(); renderTileMap(); renderHeroPicks(); renderListings(false); renderState(); renderCategoryCounts();
   }
@@ -569,28 +592,55 @@
   }
 
   // ---------- events ----------
-  el.q.addEventListener("input", function () { renderListings(true); });
+  [el.q, where].forEach(function (input) {
+    input.addEventListener("input", function () { syncWelcomeSearch(); renderListings(true); });
+  });
   el.state.addEventListener("change", function () { fillCities(); renderListings(true); if (el.state.value) { $("stateExplorer").value = el.state.value; renderState(); } });
   el.city.addEventListener("change", function () { renderListings(true); });
   el.cat.addEventListener("change", function () { syncDenomVisibility(); renderListings(true); });
   el.denom.addEventListener("change", function () { renderListings(true); });
   el.verified.addEventListener("change", function () { renderListings(true); });
-  $("filterForm").addEventListener("submit", function (e) { e.preventDefault(); browseAll = true; renderListings(true); $("directory").scrollIntoView({block:"start"}); $("directory").focus({preventScroll:true}); });
+  function showDirectoryResults() {
+    browseAll = true;
+    renderListings(true);
+    $("directory").scrollIntoView({block:"start"});
+    $("directory").focus({preventScroll:true});
+  }
+  function resetDirectoryFilters() {
+    browseAll = false;
+    el.q.value = ""; where.value = ""; el.state.value = ""; el.cat.value = ""; el.denom.value = ""; el.verified.checked = false;
+    fillCities();
+    syncDenomVisibility();
+  }
+  $("filterForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    showDirectoryResults();
+  });
+  $("welcomeSearch").addEventListener("submit", function (e) {
+    e.preventDefault();
+    resetDirectoryFilters();
+    where.value = welcomeWhere.value.trim();
+    el.q.value = welcomeQuery.value.trim();
+    syncWelcomeSearch();
+    showDirectoryResults();
+  });
   el.more.addEventListener("click", function () { shown += PAGE_SIZE; renderListings(false); });
   $("showExpired").addEventListener("change", renderHousing);
   $("clearFilters").addEventListener("click", function () {
-    browseAll = false; el.q.value = ""; el.state.value = ""; el.cat.value = ""; el.denom.value = ""; el.verified.checked = false;
-    fillCities(); syncDenomVisibility(); renderListings(true); el.q.focus();
+    resetDirectoryFilters();
+    syncWelcomeSearch();
+    renderListings(true);
+    el.q.focus();
   });
   document.querySelectorAll("#categoryGrid [data-category]").forEach(function (a) {
     a.addEventListener("click", function () {
       var c = a.getAttribute("data-category"); if (c === "Housing") return;
-      el.cat.value = c; el.q.value = ""; syncDenomVisibility(); renderListings(true);
+      el.cat.value = c; el.q.value = ""; syncWelcomeSearch(); syncDenomVisibility(); renderListings(true);
     });
   });
   $("shareLink").addEventListener("click", function (e) {
     e.preventDefault();
-    var url = SITE_URL + location.search + "#directory", a = this;
+    var url = "https://habeshahubusa.com/" + location.search + "#directory", a = this;
     function done() { a.textContent = t("link_copied"); setTimeout(function () { a.textContent = t("copy_link"); }, 2000); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this link:", url); });
     else window.prompt("Copy this link:", url);
