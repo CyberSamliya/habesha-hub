@@ -11,6 +11,7 @@ const { loadData } = require('./lib');
 const RECHECK = require('../recheck.js');
 
 const V = '20261205-recheck';
+const HOME_APP_VERSION = 'warm-welcome';
 // Production origin for canonical/OG/schema on places/ pages. The Netlify build only rewrites
 // the GitHub Pages URL in top-level files, so these pages must name the real domain directly.
 const PROD = 'https://habeshahubusa.com/';
@@ -132,7 +133,7 @@ module.exports = function buildShell({ root, site }) {
   let idx = read('index.html');
   const nums = { statListings: live.length, statVerified: live.filter(x => x.status === 'verified').length, statStates: new Set(live.map(x => x.state)).size, statCities: new Set(live.map(x => (x.metro || x.city) + '|' + x.state)).size };
   for (const [id, n] of Object.entries(nums)) idx = idx.replace(new RegExp('(<strong id="' + id + '"[^>]*>)[^<]*'), '$1' + n);
-  write('index.html', idx.replace(/src="app\.js(\?v=[^"]*)?"/, 'src="app.js?v=' + V + '"').replace(/src="recheck\.js(\?v=[^"]*)?"/, 'src="recheck.js?v=' + V + '"'));
+  write('index.html', idx.replace(/src="app\.js(\?v=[^"]*)?"/, 'src="app.js?v=' + HOME_APP_VERSION + '"').replace(/src="recheck\.js(\?v=[^"]*)?"/, 'src="recheck.js?v=' + V + '"'));
 
   const csp = read('listing.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
   const dir = path.join(root, 'places'), want = new Set(live.map(x => x.id + '.html'));

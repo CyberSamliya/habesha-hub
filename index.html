@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Habesha Hub | Ethiopian Community Directory USA: Businesses, Churches & Resources</title>
 <meta name="description" content="Find Ethiopian and Habesha restaurants, groceries, churches (Orthodox, Protestant/Evangelical, Catholic), services and community organizations by state and city across the United States. Every listing shows its source and last-checked date.">
-<meta name="theme-color" content="#0e1a2b">
+<meta name="theme-color" content="#faf4e9">
 <link rel="canonical" href="https://cybersamliya.github.io/habesha-hub/">
 <meta property="og:site_name" content="Habesha Hub">
 <meta property="og:title" content="Habesha Hub | Ethiopian Community Directory USA">
@@ -22,9 +22,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='10' height='30' fill='%231f6a45'/%3E%3Crect x='10' width='10' height='30' fill='%23e1b53e'/%3E%3Crect x='20' width='10' height='30' fill='%23a83d2c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261205-recheck">
 <link rel="stylesheet" href="redesign.css?v=20261205-recheck">
+<link rel="stylesheet" href="welcome.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebSite","@id":"https://cybersamliya.github.io/habesha-hub/#website","url":"https://cybersamliya.github.io/habesha-hub/","name":"Habesha Hub","inLanguage":["en","am"],"description":"Community directory of Ethiopian and Habesha businesses, churches and organizations in the United States.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://cybersamliya.github.io/habesha-hub/?q={search_term_string}#directory"},"query-input":"required name=search_term_string"}},
@@ -34,53 +35,76 @@
 <meta property="og:image" content="https://cybersamliya.github.io/habesha-hub/assets/social-preview.png"><meta property="og:image:alt" content="Habesha Hub — Ethiopian and Habesha community resources"><meta name="twitter:image" content="https://cybersamliya.github.io/habesha-hub/assets/social-preview.png"></head>
 <body class="rd">
 <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
-<div class="topbar">
- <div class="wrap topbar-in">
-  <span>Free, volunteer-run directory for Ethiopian &amp; Habesha communities in the U.S.</span>
-  <span class="topbar-links"><a class="topbar-ad" href="advertise.html">Advertise with us</a><a href="submission.html?type=correction">Report a correction</a></span>
- </div>
-</div>
 <header>
  <div class="wrap nav">
-  <a class="brand" href="#top"><span class="mark" aria-hidden="true">ሀ</span>Habesha Hub</a>
+  <a class="brand" href="#top"><img src="assets/welcome/brand.webp" width="76" height="64" alt=""><span>Habesha Hub</span></a>
   <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" data-i18n="menu_btn">Menu</button>
   <nav id="mainNav" aria-label="Main navigation">
-   <details class="nav-group"><summary>Explore</summary><div class="nav-panel">
+   <details class="nav-group"><summary data-i18n="nav_explore">Explore</summary><div class="nav-panel">
     <a href="#directory" data-i18n="nav_directory">Directory</a>
     <a href="#states" data-i18n="nav_states">Explore States</a>
     <a href="#housing" data-i18n="nav_housing">Housing</a>
-    <a href="#resources" data-i18n="nav_resources">Resources</a>
     <a href="#about" data-i18n="nav_about">About</a>
    </div></details>
-   <details class="nav-group"><summary>Community</summary><div class="nav-panel">
+   <details class="nav-group"><summary data-i18n="nav_welcome_community">Community</summary><div class="nav-panel">
     <a href="family-hub.html">Family Hub</a>
     <a href="community.html" target="_blank" rel="noopener">Community connections</a>
     <a href="events.html">Events</a><a href="saved.html">Saved places</a><a href="contact.html">Contact</a>
    </div></details>
-   <details class="nav-group"><summary>Get Involved</summary><div class="nav-panel">
+   <details class="nav-group"><summary data-i18n="nav_resources">Resources</summary><div class="nav-panel">
+    <a href="#resources" data-i18n="resources_h2">Help &amp; newcomer resources</a>
     <a href="join.html" target="_blank" rel="noopener">Join the community</a>
     <a href="advertise.html" target="_blank" rel="noopener">Advertise &amp; business services</a>
-    <a href="#contribute" data-i18n="nav_cta">+ Add to the Hub</a>
-   </div></details>
+    <a href="submission.html?type=correction">Report a correction</a>
    <a class="nav-link" href="embassy.html" data-i18n="nav_embassy">Ethiopian Embassy</a>
    <a class="nav-link" href="daily-tools.html">Daily Life Tools</a>
    <a class="nav-link" href="my-health.html">My Health</a>
    <a class="nav-link nav-resume" href="resume.html">Free Resume Builder</a>
    <a class="nav-link" href="app/">Get the app</a>
+   </div></details>
   </nav>
-  <button class="lang" id="langBtn" type="button" lang="am">Switch to አማርኛ</button>
-  <a class="nav-add" href="#contribute">Add a listing</a>
+  <button class="lang" id="langBtn" type="button" lang="am" aria-label="Switch to Amharic">አማርኛ</button>
+  <a class="nav-add" href="#contribute" data-i18n="add_listing_btn">Add a listing</a>
  </div>
 </header>
 <main id="main">
-<section class="hero" id="top">
- <div class="wrap hero-grid">
-  <div class="hero-copy">
-   <p class="hero-welcome"><span class="am" lang="am">እንኳን ደህና መጡ</span><span class="dot" aria-hidden="true"></span><span>Welcome to the community</span></p>
-   <h1 data-i18n-html="hero_h1b">The home of the Habesha community in America.</h1>
-   <p class="hero-lede" data-i18n="hero_p3">Find trusted restaurants, churches, groceries, professionals and newcomer resources — every listing sourced, dated and community-reviewed.</p>
+<section class="welcome-hero" id="top">
+ <div class="welcome-hero-inner">
+  <h1 data-i18n-html="hero_h1b">Find your<br>Habesha<br>community</h1>
+  <div class="welcome-swash" aria-hidden="true"></div>
+  <form class="welcome-search" id="welcomeSearch" action="#directory" role="search" aria-label="Quick directory search">
+   <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="welcome-sr" data-i18n="welcome_where">City or state</span><input id="welcomeWhere" name="where" type="search" placeholder="City or state" data-i18n-placeholder="welcome_where"></label>
+   <label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span class="welcome-sr" data-i18n="welcome_what">What are you looking for?</span><input id="welcomeQuery" name="q" type="search" placeholder="What are you looking for?" data-i18n-placeholder="welcome_what"></label>
+   <button type="submit" data-i18n="welcome_search">Search</button>
+  </form>
+ </div>
+</section>
+<div class="welcome-weave" aria-hidden="true"></div>
+<section class="welcome-categories" id="featuredCategories" aria-label="Popular directory categories">
+  <a class="welcome-card" href="?category=Restaurant#directory" data-category="Restaurant">
+   <img src="assets/welcome/restaurants.webp" width="720" height="480" decoding="async" alt="">
+   <span class="welcome-card-caption"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><strong data-i18n="welcome_restaurants">Restaurants</strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></span>
+  </a>
+  <a class="welcome-card" href="?category=Grocery#directory" data-category="Grocery">
+   <img src="assets/welcome/markets.webp" width="720" height="480" decoding="async" alt="">
+   <span class="welcome-card-caption"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h3l3.5 12h11l3-9H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="19" cy="20" r="1.2"/></svg><strong data-i18n="welcome_markets">Markets</strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></span>
+  </a>
+  <a class="welcome-card" href="?category=Church#directory" data-category="Church">
+   <img src="assets/welcome/churches.webp" width="720" height="480" decoding="async" alt="">
+   <span class="welcome-card-caption"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1v6M9 3h6M6 22V11l6-4 6 4v11M10 22v-6h4v6M2 22V15l4-2m12 0 4 2v7ZM2 22h20"/></svg><strong data-i18n="welcome_churches">Churches</strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></span>
+  </a>
+  <a class="welcome-card" href="?category=Community#directory" data-category="Community">
+   <img src="assets/welcome/community.webp" width="720" height="480" decoding="async" alt="">
+   <span class="welcome-card-caption"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 22v-2a7 7 0 0 1 14 0v2M5 6a3 3 0 0 0 0 6m14-6a3 3 0 0 1 0 6M1 20v-1a5 5 0 0 1 3-4m19 5v-1a5 5 0 0 0-3-4"/></svg><strong data-i18n="welcome_community">Community</strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></span>
+  </a>
+</section>
+
+<section class="soft" id="directory" tabindex="-1" aria-label="Directory results">
+ <div class="wrap">
+  <h2 class="directory-heading" data-i18n="nav_directory">Directory</h2>
    <form class="filters" id="filterForm" role="search" aria-label="Directory filters">
    <label class="f" for="q"><span data-i18n="f_what">What</span><input id="q" name="q" type="search" placeholder="Name, service, city or ZIP" data-i18n-placeholder="dir_search_placeholder2" autocomplete="off"></label>
+   <label class="f" for="dirWhere"><span data-i18n="welcome_where">City or state</span><input type="search" id="dirWhere" name="where"></label>
    <label class="f" for="dirState"><span data-i18n="f_state">State</span><select id="dirState" name="state"><option value="" data-i18n="select_state_opt">Select one</option><option value="Alabama">Alabama</option><option value="Alaska">Alaska</option><option value="Arizona">Arizona</option><option value="Arkansas">Arkansas</option><option value="California">California</option><option value="Colorado">Colorado</option><option value="Connecticut">Connecticut</option><option value="Delaware">Delaware</option><option value="District of Columbia">District of Columbia</option><option value="Florida">Florida</option><option value="Georgia">Georgia</option><option value="Hawaii">Hawaii</option><option value="Idaho">Idaho</option><option value="Illinois">Illinois</option><option value="Indiana">Indiana</option><option value="Iowa">Iowa</option><option value="Kansas">Kansas</option><option value="Kentucky">Kentucky</option><option value="Louisiana">Louisiana</option><option value="Maine">Maine</option><option value="Maryland">Maryland</option><option value="Massachusetts">Massachusetts</option><option value="Michigan">Michigan</option><option value="Minnesota">Minnesota</option><option value="Mississippi">Mississippi</option><option value="Missouri">Missouri</option><option value="Montana">Montana</option><option value="Nebraska">Nebraska</option><option value="Nevada">Nevada</option><option value="New Hampshire">New Hampshire</option><option value="New Jersey">New Jersey</option><option value="New Mexico">New Mexico</option><option value="New York">New York</option><option value="North Carolina">North Carolina</option><option value="North Dakota">North Dakota</option><option value="Ohio">Ohio</option><option value="Oklahoma">Oklahoma</option><option value="Oregon">Oregon</option><option value="Pennsylvania">Pennsylvania</option><option value="Rhode Island">Rhode Island</option><option value="South Carolina">South Carolina</option><option value="South Dakota">South Dakota</option><option value="Tennessee">Tennessee</option><option value="Texas">Texas</option><option value="Utah">Utah</option><option value="Vermont">Vermont</option><option value="Virginia">Virginia</option><option value="Washington">Washington</option><option value="West Virginia">West Virginia</option><option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option></select></label>
    <label class="f" for="dirCity"><span data-i18n="f_city">City / metro</span><select id="dirCity" name="city" disabled><option value="" data-i18n="select_city_opt">Select one</option></select></label>
    <label class="f" for="dirCategory"><span data-i18n="f_category">Category</span><select id="dirCategory" name="category"><option value="" data-i18n="select_category_opt">Select one</option><option value="Restaurant" data-i18n="cat1_t">Restaurants & Cafés</option><option value="Grocery" data-i18n="cat2_t">Groceries & Markets</option><option value="Shopping" data-i18n="cat_shop_t">Clothing & Shopping</option><option value="Church" data-i18n="cat3_t">Churches & Faith</option><option value="Beauty" data-i18n="cat4_t">Barbers & Beauty</option><option value="Auto" data-i18n="cat5_t">Auto & Mechanics</option><option value="Home" data-i18n="cat6_t">Home Services</option><option value="Professional" data-i18n="cat7_t">Professional Services</option><option value="Healthcare" data-i18n="cat_health_t">Healthcare</option><option value="Childcare" data-i18n="cat_child_t">Children & Family</option><option value="Community" data-i18n="cat_comm_t">Community & Culture</option></select></label>
@@ -88,29 +112,25 @@
    <div class="clear-wrap"><button id="searchResults" class="primary" type="submit" ><span data-i18n="show_results">Show results</span><span id="searchCount" aria-hidden="true"></span></button><button id="clearFilters" type="button" data-i18n="clear_btn">Clear</button></div>
   </form>
   <div class="filter-extra"><label><input type="checkbox" id="verifiedOnly"> <span data-i18n="verified_only">Show verified listings only</span></label><a href="#" id="shareLink" data-i18n="copy_link">Copy link to these results</a></div>
+  <div class="result-meta" id="resultMeta" role="status" aria-live="polite"></div>
+  <div class="grid listings" id="listingGrid"></div>
+  <div class="more-wrap"><button class="btn secondary hidden" id="showMore" type="button" data-i18n="show_more">Show more</button></div>
+ </div>
+</section>
+
+<div class="wrap welcome-directory-summary">
    <div class="hero-stats" aria-label="Directory summary">
     <div class="stat"><strong id="statListings">335</strong><span data-i18n="stat2_label">community listings</span></div>
     <div class="stat"><strong id="statVerified" class="gold">284</strong><span data-i18n="stat_verified_label">verified with sources</span></div>
     <div class="stat"><strong id="statStates">40</strong><span data-i18n="stat_states_label">states with listings</span></div>
     <div class="stat"><strong id="statCities">75</strong><span data-i18n="stat_cities_label">cities and metros</span></div>
    </div>
-  </div>
   <aside class="hero-visual" aria-label="Recently verified listings">
    <svg class="hero-pattern" aria-hidden="true" focusable="false"><defs><pattern id="heroTibeb" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#13233a"/><path d="M28 6 50 28 28 50 6 28Z" fill="none" stroke="#e9b949" stroke-opacity=".35" stroke-width="1.5"/><path d="M28 18 38 28 28 38 18 28Z" fill="#0e7c57" fill-opacity=".55"/><circle cx="28" cy="28" r="3" fill="#e9b949" fill-opacity=".7"/><circle cx="0" cy="0" r="3" fill="#c2452d" fill-opacity=".6"/><circle cx="56" cy="56" r="3" fill="#c2452d" fill-opacity=".6"/></pattern></defs><rect width="100%" height="100%" rx="28" fill="url(#heroTibeb)"/></svg>
    <p class="hero-visual-label">Recently verified</p>
    <div class="hero-picks" id="heroPicks"></div>
   </aside>
- </div>
-</section>
-<div class="tricolor" aria-hidden="true"><span></span><span></span><span></span></div>
-
-<section class="soft" id="directory" tabindex="-1" aria-label="Directory results">
- <div class="wrap">
-  <div class="result-meta" id="resultMeta" role="status" aria-live="polite"></div>
-  <div class="grid listings" id="listingGrid"></div>
-  <div class="more-wrap"><button class="btn secondary hidden" id="showMore" type="button" data-i18n="show_more">Show more</button></div>
- </div>
-</section>
+</div>
 
 <div class="hh-mid">
 <section id="community">
@@ -297,6 +317,6 @@
 <script src="i18n.js?v=20261023-redesign"></script>
 <script src="directory-data.js?v=20261023-redesign"></script>
 <script src="recheck.js?v=20261205-recheck"></script>
-<script src="app.js?v=20261205-recheck"></script>
+<script src="app.js?v=warm-welcome"></script>
 <script src="quality-i18n.js?v=20261027-resume" defer></script><script src="bilingual.js?v=20261023-redesign" defer></script></body>
 </html>

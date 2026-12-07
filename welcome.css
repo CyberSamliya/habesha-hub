@@ -1,0 +1,275 @@
+/* Homepage masthead, welcome search and featured directory categories. */
+body.rd {
+  --welcome-cream: #faf4e9;
+  --welcome-ink: #122516;
+  --welcome-green: #1b4228;
+  --welcome-gold: #efbe52;
+  --welcome-serif: "Fraunces", Georgia, serif;
+}
+
+body.rd header {
+  background: var(--welcome-cream);
+  color: var(--welcome-ink);
+  border-bottom: 1px solid #e9dfcc;
+}
+
+body.rd header .nav {
+  width: min(100% - 5vw, 1600px);
+  min-height: clamp(68px, 5.2vw, 86px);
+  gap: clamp(10px, 3vw, 48px);
+}
+
+body.rd header .brand {
+  color: var(--welcome-ink);
+  font: 800 clamp(1.45rem, 2.85vw, 2.85rem)/1 var(--welcome-serif);
+  gap: .32em;
+}
+
+body.rd .brand img { width: clamp(43px, 5vw, 76px); height: auto; }
+body.rd .brand span { position: relative; padding-bottom: .18em; }
+body.rd .brand span::after {
+  position: absolute;
+  content: "";
+  width: 62%;
+  height: .25em;
+  left: 6%;
+  bottom: -.14em;
+  background: #b7810c;
+  clip-path: polygon(0 99%, 11% 51%, 28% 18%, 46% 16%, 64% 40%, 83% 52%, 100% 26%, 92% 63%, 78% 90%, 62% 88%, 44% 64%, 27% 57%, 12% 74%);
+}
+
+body.rd header #mainNav {
+  background: var(--welcome-cream);
+  border-color: #d8cbb1;
+}
+
+body.rd header .nav-group summary,
+body.rd header .lang {
+  color: var(--welcome-ink);
+  font-size: clamp(1rem, 1.55vw, 1.5rem);
+  font-weight: 700;
+}
+
+body.rd header .nav-group summary::after { display: none; }
+body.rd header .nav-group summary:hover,
+body.rd header .nav-group[open] summary { color: #2a6540; }
+body.rd header .nav-panel { border-color: #e4d8c2; box-shadow: 0 10px 30px #18241723; }
+body.rd header #mainNav .nav-panel a { background: transparent; color: var(--welcome-ink); padding: 9px 12px; }
+body.rd header #mainNav .nav-panel a:hover { background: #f1e9db; }
+body.rd header .lang { border: 0; padding: 8px 2px; cursor: pointer; }
+body.rd header .menu { border-color: #c8bda7; color: var(--welcome-ink); }
+body.rd header .nav-add {
+  display: inline-flex;
+  justify-content: center;
+  background: var(--welcome-green);
+  color: white;
+  font-size: clamp(.95rem, 1.5vw, 1.45rem);
+  padding-inline: clamp(12px, 2.15vw, 34px);
+  min-height: clamp(42px, 3.35vw, 54px);
+  border-radius: 13px;
+}
+body.rd header .nav-add:hover, .welcome-search button:hover { background: #285838; }
+
+@media (min-width: 1140px) {
+  body.rd header .nav { padding-left: 1.65vw; }
+  body.rd header #mainNav {
+    padding-left: 2vw;
+    border-left: 1px solid #af9d76;
+    justify-content: space-around;
+    gap: 16px;
+    margin-left: clamp(12px, 2vw, 32px);
+  }
+}
+
+body.rd .welcome-hero {
+  background: #f6ead3;
+  color: var(--welcome-ink);
+  background-image: linear-gradient(90deg, #faf2e4 0%, #faf2e4c9 31%, #faf2e400 57%), url("assets/welcome/coffee.webp");
+  background-position: center, right center;
+  background-size: cover;
+  padding: clamp(42px, 3.65vw, 66px) 0 clamp(42px, 5.15vw, 84px);
+}
+
+.welcome-hero-inner { width: min(100% - 6.2vw, 1570px); margin-inline: auto; }
+body.rd .welcome-hero h1 {
+  margin: 0;
+  max-width: 11ch;
+  color: var(--welcome-ink);
+  font: 800 clamp(3.35rem, 5.95vw, 6.1rem)/.94 var(--welcome-serif);
+  letter-spacing: -.04em;
+}
+
+body.rd.lang-am .welcome-hero h1 {
+  max-width: 14ch;
+  font-family: "Noto Sans Ethiopic", sans-serif;
+  line-height: 1.15;
+  letter-spacing: 0;
+  font-size: clamp(2.3rem, 4.4vw, 4.6rem);
+}
+
+.welcome-swash {
+  width: clamp(140px, 21vw, 328px);
+  height: clamp(12px, 1.85vw, 28px);
+  margin: 5px 0 clamp(19px, 1.7vw, 28px) 2.7%;
+  background: #b98310;
+  clip-path: polygon(0 99%, 6% 57%, 16% 27%, 27% 9%, 38% 9%, 50% 17%, 64% 34%, 78% 43%, 90% 38%, 100% 23%, 96% 43%, 89% 61%, 79% 73%, 68% 75%, 46% 54%, 31% 48%, 21% 53%, 10% 69%);
+}
+
+.welcome-search {
+  width: min(100%, max(470px, 50.3%), 790px);
+  display: grid;
+  grid-template-columns: minmax(0, .77fr) minmax(0, 1fr) auto;
+  align-items: center;
+  background: #fffcf6f5;
+  border: 1px solid #bdad8c;
+  border-radius: 17px;
+  padding: 2px;
+}
+
+.welcome-search label {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+  min-width: 0;
+  padding-inline: clamp(10px, 1.1vw, 18px);
+  color: var(--welcome-green);
+}
+
+.welcome-search label + label { border-left: 1px solid #c4b698; }
+.welcome-search svg, .welcome-card svg {
+  width: clamp(20px, 1.65vw, 26px);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.welcome-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  font-size: clamp(.9rem, 1.28vw, 1.26rem);
+  color: var(--welcome-ink);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.welcome-search input::placeholder { color: #343734; opacity: 1; }
+.welcome-search button {
+  border: 0;
+  border-radius: 14px;
+  background: var(--welcome-green);
+  color: white;
+  cursor: pointer;
+  font-size: clamp(1rem, 1.48vw, 1.45rem);
+  font-weight: 800;
+  min-height: clamp(45px, 3.65vw, 57px);
+  padding-inline: clamp(16px, 2.05vw, 34px);
+}
+
+.welcome-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.welcome-weave {
+  height: clamp(15px, 1.8vw, 28px);
+  background: #214329 url("assets/welcome/weave.webp") repeat-x center / auto 100%;
+  border-block: 1px solid #d7a736;
+}
+
+body.rd .welcome-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 16px);
+  background: var(--welcome-cream);
+  padding: clamp(23px, 3vw, 48px) max(1.4vw, calc((100vw - 1680px) / 2)) clamp(28px, 3.3vw, 54px);
+}
+
+body.rd .welcome-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: clamp(13px, 1.45vw, 23px);
+  overflow: hidden;
+  background: var(--welcome-green);
+  color: #fffaf0;
+  text-decoration: none;
+}
+
+body.rd .welcome-card:hover { background: #285838; color: white; }
+.welcome-card img { width: 100%; height: auto; aspect-ratio: 1.52; object-fit: cover; display: block; }
+.welcome-card-caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(7px, 1vw, 16px);
+  min-height: clamp(48px, 4.45vw, 70px);
+  padding: 7px clamp(10px, 1.62vw, 25px);
+}
+.welcome-card strong { font: 700 clamp(1.22rem, 2.15vw, 2.12rem)/1.08 var(--welcome-serif); }
+.lang-am .welcome-card strong { font-family: "Noto Sans Ethiopic", sans-serif; font-size: clamp(.98rem, 1.75vw, 1.75rem); }
+.welcome-card svg:first-child { color: var(--welcome-gold); width: clamp(21px, 2.5vw, 38px); stroke-width: 1.65; }
+.welcome-card svg:last-child { margin-left: auto; width: clamp(14px, 1.5vw, 22px); }
+.welcome-card:focus-visible, .welcome-search :focus-visible, body.rd header :focus-visible { outline: 3px solid #a25f0d; outline-offset: 3px; }
+
+body.rd #directory { padding-block: clamp(25px, 4vw, 58px); }
+.directory-heading { margin: 0 0 16px; color: var(--welcome-ink); font: 700 2rem/1.15 var(--welcome-serif); }
+body.rd #directory .filters {
+  background: #fff;
+  border: 1px solid #e2d8c5;
+  border-radius: 16px;
+  padding: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+body.rd #directory .clear-wrap { grid-column: 1/-1; }
+body.rd .welcome-directory-summary { display: grid; gap: 24px; margin-block: 35px; }
+body.rd .welcome-directory-summary .hero-stats { margin: 0; }
+body.rd .welcome-directory-summary .hero-stats strong { color: var(--welcome-green); }
+body.rd .welcome-directory-summary .hero-stats span { color: var(--ink); }
+body.rd .welcome-directory-summary .hero-visual { min-height: 0; }
+body.rd .welcome-directory-summary .hero-visual[hidden] { display: none; }
+
+@media (max-width: 1139px) {
+  body.rd header #mainNav { top: 100%; }
+  body.rd header .nav .lang { margin-left: 0; }
+}
+@media (max-width: 800px) {
+  body.rd .welcome-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 16px; }
+}
+@media (max-width: 620px) {
+  body.rd header .nav { width: calc(100% - 24px); gap: 9px; flex-wrap: wrap; padding-block: 5px; }
+  body.rd header .nav .lang { flex-basis: auto; order: 0; }
+  body.rd header .brand { flex: 1; font-size: clamp(1.2rem, 5.25vw, 1.65rem); }
+  body.rd header .brand img { width: 34px; }
+  body.rd header .menu { padding-inline: 7px; }
+  body.rd header .nav-add { padding-inline: 7px; font-size: .76rem; min-height: 36px; }
+  body.rd .welcome-hero {
+    background-image: linear-gradient(0deg, #faf2e4 0%, #faf2e4 48%, #faf2e400 82%), url("assets/welcome/coffee.webp");
+    background-position: center, 59% top;
+    background-repeat: no-repeat;
+    background-size: cover, auto 310px;
+    padding: clamp(165px, 44vw, 240px) 0 26px;
+  }
+  .welcome-hero-inner { width: calc(100% - 32px); }
+  body.rd .welcome-hero h1 { font-size: clamp(3rem, 11vw, 4.25rem); }
+  .welcome-search { width: 100%; grid-template-columns: 1fr; }
+  .welcome-search label { padding: 3px 12px; }
+  .welcome-search label + label { border-left: 0; border-top: 1px solid #decfb3; }
+  .welcome-search button { margin: 2px; }
+  body.rd #directory { scroll-margin-top: 105px; }
+}
+@media (max-width: 360px) {
+  body.rd header .nav { gap: 6px; }
+  body.rd header .menu { margin-left: 0; }
+  body.rd header .brand { font-size: 1.06rem; }
+  body.rd header .brand img { width: 27px; }
+  body.rd header .lang { font-size: .82rem; }
+  .welcome-card strong { font-size: 1rem; }
+}
