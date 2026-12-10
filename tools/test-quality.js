@@ -17,14 +17,14 @@ const root=path.resolve(__dirname,'..'),out=process.env.HH_OUTPUT_DIR||path.reso
  await p.getByRole('button',{name:'Save place',exact:true}).click();await p.goto(url+'/saved.html');ok((await p.textContent('#savedPlaces')).includes('Eshetu Obole'),'Saved place persists on separate page');
  await p.goto(url+'/listing.html?id=oh-columbus-eshetu-obole');await p.getByRole('button',{name:'Remove saved place',exact:true}).click();await p.goto(url+'/saved.html');ok((await p.textContent('#savedPlaces')).includes('No saved places'),'Removal persists');
  await p.goto(url+'/listing.html?id=%3Cscript%3Ealert(1)%3C/script%3E');ok((await p.textContent('h1'))==='Listing not found','Invalid profile IDs fail safely');
- // Submission draft is local; known fields are prefilled only into the explicit continuation URL.
+ // Report form: the listing's details arrive filled in and nothing typed here has to be copied into Google Forms.
+ // tools/test-add-listing.js follows the Continue button to the prefilled Google Form address.
  await p.goto(url+'/submission.html?type=correction&id=test-id&name=Test%20Business&city=Columbus&state=Ohio');
  ok(await p.inputValue('#intakeType')==='correction','Correction type prefilled');ok(await p.inputValue('#intakeState')==='Ohio','State prefilled');
  ok(await p.locator('iframe').count()===0,'No embedded third-party form loads automatically');
- await p.fill('#intakeDetails','A public correction for review.');await p.getByRole('button',{name:'Review request',exact:true}).click();
- ok((await p.inputValue('#intakeSummary')).includes('A public correction'),'Draft preview contains entered details');
- const href=await p.getAttribute('#openPrivateForm','href');ok(href.includes('entry.1798896994=test-id')&&!href.includes('public+correction'),'Continuation includes listing ID but excludes private draft details');
- await p.locator('[data-language-toggle]').click();await p.waitForFunction(()=>document.documentElement.lang==='am');ok((await p.textContent('h1')).includes('መረጃ'),'Submission heading translated: '+await p.textContent('h1')+' errors: '+errors.join(';'));await axe('Amharic submission');
+ ok(await p.locator('#intakeDetails').isHidden()&&await p.locator('#copyIntake').isHidden(),'No details box and no copy step');
+ const href=await p.getAttribute('#directForm','href');ok(href.includes('entry.1798896994=test-id'),'The direct form link keeps the listing ID');
+ await p.locator('[data-language-toggle]').click();await p.waitForFunction(()=>document.documentElement.lang==='am');ok((await p.textContent('h1')).includes('ችግር'),'Submission heading translated: '+await p.textContent('h1')+' errors: '+errors.join(';'));await axe('Amharic submission');
  await p.setViewportSize({width:320,height:900});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Amharic submission fits 320px');
  await p.setViewportSize({width:1280,height:900});
  await p.goto(url+'/listing.html?id=oh-columbus-eshetu-obole');await p.waitForFunction(()=>document.documentElement.lang==='am');ok((await p.locator('[data-am]').first().textContent()).includes('የOhio'),'Bilingual profile description follows language');

@@ -28,7 +28,7 @@ if(btn&&nav){
 }
 const footer=document.querySelector('footer');if(footer&&!document.getElementById('stateLinksH')&&!footer.querySelector('.support-footer')){
  const links=document.createElement('nav');links.className='wrap support-footer';links.setAttribute('aria-label','Helpful links');
- for(const [text,url] of [['info@habeshahubusa.com','mailto:info@habeshahubusa.com'],['Contact',up+'contact.html'],['Privacy',up+'privacy.html'],['Terms',up+'terms.html'],['Listing Policy',up+'listing-policy.html'],['Accessibility',up+'accessibility.html']]){const a=document.createElement('a');a.textContent=text;a.href=url;links.append(a);}footer.append(links);
+ for(const [text,url] of [['info@habeshahubusa.com','mailto:info@habeshahubusa.com'],['Contact',up+'contact.html'],['Report a problem',up+'submission.html?type=correction'],['Privacy',up+'privacy.html'],['Terms',up+'terms.html'],['Listing Policy',up+'listing-policy.html'],['Accessibility',up+'accessibility.html']]){const a=document.createElement('a');a.textContent=text;a.href=url;links.append(a);}footer.append(links);
 }
 if(!document.querySelector('.skip')&&document.querySelector('main')){const a=document.createElement('a');a.className='skip';a.href='#'+(document.querySelector('main').id||'main');document.querySelector('main').id ||= 'main';a.textContent='Skip to main content';body.prepend(a);}
 })();

@@ -11,7 +11,7 @@ const { loadData } = require('./lib');
 const RECHECK = require('../recheck.js');
 
 const V = '20261205-recheck';
-const HOME_APP_VERSION = 'warm-welcome';
+const HOME_APP_VERSION = '20261210-add-listing';
 // Production origin for canonical/OG/schema on places/ pages. The Netlify build only rewrites
 // the GitHub Pages URL in top-level files, so these pages must name the real domain directly.
 const PROD = 'https://habeshahubusa.com/';

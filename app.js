@@ -8,7 +8,6 @@
 
   // ---------- configuration ----------
   var SITE_URL = "https://cybersamliya.github.io/habesha-hub/";
-  var GITHUB_ISSUES = "https://github.com/CyberSamliya/habesha-hub/issues/new/choose";
   var PAGE_SIZE = 48;
   var HOUSING_RECHECK_DAYS = 14, HOUSING_EXPIRE_DAYS = 45;
 
@@ -114,18 +113,16 @@
     safety_strong:{en:"Safety:",am:"ደህንነት፦"},
     housing_safety:{en:"Habesha Hub never publishes a private home address. Contact details appear only when the poster asked for them to be public. Never send a deposit before seeing a place and meeting the landlord or roommate.",am:"ሐበሻ ማዕከል የግል የቤት አድራሻ አያወጣም። የመገናኛ ዝርዝሮች የሚታዩት ለጣፊው ይፋ እንዲሆኑ ሲፈልግ ብቻ ነው። ቤቱን ሳያዩ እና አከራዩን ሳያገኙ ቅድመ ክፍያ አይላኩ።"},
     rent_word:{en:"Rent",am:"ኪራይ"},posted_word:{en:"Posted",am:"የተለጠፈው"},contact_word:{en:"Contact",am:"መገናኛ"},
-    review_note:{en:"Every submission is reviewed first. New listings appear as \"Needs verification\" or \"Community listed\" and only become \"Verified\" after the details are confirmed against a public source.",am:"እያንዳንዱ ማመልከቻ መጀመሪያ ይገመገማል። አዲስ ዝርዝሮች በምንጭ ከተረጋገጡ በኋላ ብቻ \"የተረጋገጠ\" ይሆናሉ።"},
     about3_p:{en:"Verified: confirmed against a current official or reliable public source. Community listed: publicly listed but not yet independently confirmed. Needs verification: details incomplete or conflicting. Closed and duplicate records are kept for auditing but hidden from search.",am:"የተረጋገጠ፦ ከአሁኑ ኦፊሴላዊ ወይም አስተማማኝ ምንጭ ጋር የተረጋገጠ። በማህበረሰብ የተዘረዘረ፦ በይፋ የተዘረዘረ ግን ገና ያልተረጋገጠ። ማረጋገጫ ያስፈልገዋል፦ ያልተሟላ ወይም የሚጋጭ መረጃ።"},
     data_updated:{en:"Directory data updated",am:"የማውጫ መረጃ የተሻሻለው"},
-    github_alt:{en:"Have a GitHub account? You can also open a review request on GitHub.",am:"የGitHub መለያ ካለዎት በGitHub ላይም ማስገባት ይችላሉ።"},
-    c_bus_t:{en:"Add a business",am:"ንግድ ጨምር"},c_bus_d:{en:"Restaurant, grocery, salon, mechanic, contractor or other business.",am:"ምግብ ቤት፣ ገበያ፣ የውበት ሳሎን፣ መካኒክ ወይም ሌላ ንግድ።"},
-    c_church_t:{en:"Add a church",am:"ቤተ ክርስቲያን ጨምር"},c_church_d:{en:"Include the tradition: Orthodox, Protestant/Evangelical or Catholic.",am:"ትውፊቱን ያካትቱ፦ ኦርቶዶክስ፣ ፕሮቴስታንት/ወንጌላዊ ወይም ካቶሊክ።"},
-    c_pro_t:{en:"Add a professional",am:"ባለሙያ ጨምር"},c_pro_d:{en:"Lawyer, doctor, accountant, realtor or other licensed professional.",am:"ጠበቃ፣ ሐኪም፣ የሂሳብ ባለሙያ ወይም ሌላ ፈቃድ ያለው ባለሙያ።"},
-    c_org_t:{en:"Add an organization",am:"ድርጅት ጨምር"},c_org_d:{en:"Association, nonprofit, youth group, soccer club or school program.",am:"ማህበር፣ በጎ አድራጎት፣ የወጣቶች ቡድን ወይም የእግር ኳስ ክለብ።"},
-    c_house_t:{en:"Add housing",am:"መኖሪያ ቤት ጨምር"},c_house_d:{en:"Room, roommate or rental. General area only, no home address.",am:"ክፍል፣ አብሮ ተከራይ ወይም ኪራይ። አጠቃላይ አካባቢ ብቻ።"},
-    c_fix_t:{en:"Report incorrect information",am:"የተሳሳተ መረጃ ያሳውቁ"},c_fix_d:{en:"Closed, moved, wrong phone or wrong category.",am:"የተዘጋ፣ የተዛወረ፣ የተሳሳተ ስልክ ወይም ምድብ።"},
-    c_claim_t:{en:"Claim this business",am:"ንግድዎን ይጠይቁ"},c_claim_d:{en:"Owners can confirm and update their own listing.",am:"ባለቤቶች የራሳቸውን ዝርዝር ማረጋገጥ እና ማዘመን ይችላሉ።"},
-    c_event_t:{en:"Submit an event",am:"ዝግጅት ያስገቡ"},c_event_d:{en:"Community, cultural, church or family events.",am:"የማህበረሰብ፣ የባህል፣ የቤተክርስቲያን ወይም የቤተሰብ ዝግጅቶች።"},
+    c_bus_t:{en:"Business or service",am:"ንግድ ወይም አገልግሎት"},c_bus_d:{en:"Restaurant, shop, salon, mechanic, lawyer, doctor or any other business.",am:"ምግብ ቤት፣ ሱቅ፣ የውበት ሳሎን፣ መካኒክ፣ ጠበቃ፣ ሐኪም ወይም ሌላ ማንኛውም ንግድ።"},
+    c_church_t:{en:"Church or organization",am:"ቤተ ክርስቲያን ወይም ድርጅት"},c_church_d:{en:"Church, association, nonprofit, youth group, club or school program.",am:"ቤተ ክርስቲያን፣ ማህበር፣ በጎ አድራጎት ድርጅት፣ የወጣቶች ቡድን፣ ክለብ ወይም የትምህርት ፕሮግራም።"},
+    c_house_t:{en:"Room or rental",am:"ክፍል ወይም ኪራይ"},c_house_d:{en:"Room, roommate or rental. General area only, never a home address.",am:"ክፍል፣ አብሮ ተከራይ ወይም ኪራይ። አጠቃላይ አካባቢውን ብቻ ይጻፉ፤ የቤት አድራሻ አይጻፉ።"},
+    c_event_t:{en:"Event",am:"ዝግጅት"},c_event_d:{en:"Community, cultural, church or family event.",am:"የማህበረሰብ፣ የባህል፣ የቤተ ክርስቲያን ወይም የቤተሰብ ዝግጅት።"},
+    next_h:{en:"What happens next",am:"ቀጥሎ ምን ይሆናል"},
+    next_1:{en:"We review every new listing within 7 days. Nothing is published before review.",am:"እያንዳንዱን አዲስ ዝርዝር በ7 ቀናት ውስጥ እንገመግማለን። ከግምገማ በፊት ምንም ነገር አይታተምም።"},
+    next_2:{en:"New businesses, churches and organizations first appear as \"Needs verification\". They are marked \"Verified\" after we confirm the details with a public source.",am:"አዲስ ንግዶች፣ አብያተ ክርስቲያናት እና ድርጅቶች መጀመሪያ «ማረጋገጫ ያስፈልገዋል» ተብለው ይታያሉ። መረጃው በይፋዊ ምንጭ ከተረጋገጠ በኋላ «የተረጋገጠ» ይባላሉ።"},
+    report_problem:{en:"Report a problem",am:"ችግር ያሳውቁ"},
     shown_of:{en:"of",am:"ከ"},
     sort_note:{en:"Verified listings are shown first in each city.",am:"የተረጋገጡ ዝርዝሮች በእያንዳንዱ ከተማ መጀመሪያ ይታያሉ።"}
   };
@@ -522,22 +519,17 @@
     }).join("") : '<div class="empty">' + esc(t("housing_empty")) + "</div>";
   }
 
-  // ---------- contribution links ----------
-  var LISTING_FORM = "Name:\nCategory (restaurant, grocery, salon, mechanic, lawyer, doctor, childcare, etc.):\nStreet address (businesses only):\nCity:\nState:\nZIP:\nPhone (business line only):\nWebsite or official social page:\nHow is it Ethiopian/Habesha-owned or community-serving? (link if possible):\nYour relationship (owner, customer, member):\n";
+  // ---------- Add a listing: four choices, each opens its own form ----------
   var CONTRIB = [
-    {k:"c_bus", subj:"Add a Business", body: LISTING_FORM},
-    {k:"c_church", subj:"Add a Church", body:"Church name:\nTradition (Ethiopian Orthodox Tewahedo / Protestant or Evangelical / Catholic):\nHow do you know the tradition? (church website, diocese or fellowship listing):\nStreet address:\nCity:\nState:\nZIP:\nChurch phone:\nWebsite or official social page:\n"},
-    {k:"c_pro", subj:"Add a Professional", body:"Name and business name:\nProfession (lawyer, doctor, accountant, realtor...):\nLicense number or licensing board link (if licensed):\nOffice address:\nCity:\nState:\nOffice phone:\nWebsite:\nLanguages (Amharic, Tigrinya, Afaan Oromo...):\nPermission: I am this professional or have their permission to list them (yes/no):\n"},
-    {k:"c_org", subj:"Add a Community Organization", body:"Organization name:\nType (association, nonprofit, youth, student, professional, soccer club, festival):\nCity:\nState:\nWebsite or official social page:\nPublic contact email or phone:\n"},
-    {k:"c_house", subj:"Add Housing", body:"Type (room for rent / roommate wanted / room to share / apartment / house):\nCity:\nState:\nGeneral area or neighborhood (NO street address):\nMonthly rent:\nPrivate or shared room:\nDate available:\nDate posted:\nContact method you want PUBLIC (e.g., 'message on WhatsApp group X' or a business phone):\nOriginal post link (if any):\nI am the person offering this housing or have their permission (yes/no):\n"},
-    {k:"c_fix", subj:"Correction", body:"Listing name:\nCity and state:\nWhat is incorrect? (closed, moved, phone, website, category, church tradition, duplicate):\nCorrect information:\nSource link:\n"},
-    {k:"c_claim", subj:"Claim a Business", body:"Business name:\nCity and state:\nYour name and role:\nBusiness phone or email we can use to confirm:\nUpdates:\n"},
-    {k:"c_event", subj:"Submit an Event", body:"Event name:\nDate and time:\nVenue and city:\nOrganizer:\nPublic link:\n"}
+    {k:"c_bus", type:"add"},
+    {k:"c_church", type:"church"},
+    {k:"c_house", type:"housing"},
+    {k:"c_event", type:"event"}
   ];
   function renderContrib() {
     $("contribGrid").innerHTML = CONTRIB.map(function (c) {
-      var types={c_biz:"add",c_church:"church",c_pro:"professional",c_org:"add",c_house:"housing",c_fix:"correction",c_claim:"claim",c_event:"event"}; return '<a class="contrib" href="submission.html?type=' + (types[c.k]||"add") + '"><strong>' + esc(t(c.k + "_t")) + "</strong><span>" + esc(t(c.k + "_d")) + "</span></a>";
-    }).join("") + '<a class="contrib" href="' + GITHUB_ISSUES + '" target="_blank" rel="noopener"><strong>GitHub</strong><span>' + esc(t("github_alt")) + "</span></a>";
+      return '<a class="contrib" href="submission.html?type=' + c.type + '"><strong>' + esc(t(c.k + "_t")) + "</strong><span>" + esc(t(c.k + "_d")) + "</span></a>";
+    }).join("");
     $("housingSubmit").href = "submission.html?type=housing";
     $("footerContact").href = "contact.html";
   }

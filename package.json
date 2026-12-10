@@ -9,7 +9,8 @@
     "test:resume": "node tools/test-resume.js",
     "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs",
     "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs",
-    "test:netlify": "node tools/test-netlify-config.mjs"
+    "test:netlify": "node tools/test-netlify-config.mjs",
+    "test:add": "node tools/test-add-listing.js"
   },
   "devDependencies": {
     "playwright": "1.62.1",

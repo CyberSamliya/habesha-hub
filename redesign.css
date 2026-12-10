@@ -196,7 +196,8 @@ body.rd .dark-band .notice{background:var(--midnight-2);color:var(--on-dark)}
 /* ---- contribute ---- */
 body.rd .contribute{background:var(--mist);color:var(--ink);border-top:1px solid var(--line)}
 body.rd .contribute h2{color:var(--ink)}
-body.rd .contribute p,body.rd .review-note{color:var(--slate)}
+body.rd .contribute p,body.rd .next-steps{color:var(--slate)}
+body.rd .next-steps h3{color:var(--ink)}
 body.rd .contribute .eyebrow{color:var(--emerald)}
 body.rd .contrib{background:#fff;border:1px solid var(--line);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 body.rd .contrib span{color:var(--slate)}

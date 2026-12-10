@@ -50,10 +50,14 @@ try:
   page.goto(base+'/submission.html?type=correction&id=test&state=Ohio&city=Columbus')
   assert page.locator('#intakeCity').input_value()=='Columbus'
   assert page.locator('#businessFields').is_hidden()
-  page.locator('#intakeDetails').fill('Correction')
-  page.locator('button[type=submit]').click()
-  assert 'entry.1798896994=test' in page.locator('#openPrivateForm').get_attribute('href')
-  assert page.locator('#emailInquiry').is_hidden()
+  assert page.locator('#intakeDetails').is_hidden()
+  assert 'entry.1798896994=test' in page.locator('#directForm').get_attribute('href')
+  # Continue opens the prefilled Google Form; answer it locally instead of contacting Google.
+  page.route('https://docs.google.com/**', lambda route: route.fulfill(status=200, content_type='text/html', body='<title>Form stand-in</title>'))
+  with page.expect_navigation(url='https://docs.google.com/**'):
+   page.locator('button[type=submit]').click()
+  assert 'entry.1798896994=test' in page.url
+  assert page.locator('#emailInquiry').count()==0
   assert not errors, errors
   browser.close()
   print('PASS: dedicated and legacy routes, dependent cities, custom cities, validation, category requirements, email contents, stale-review protection, responsive widths, general submission regression, no JS errors')
