@@ -7,6 +7,7 @@
     "build": "node build-pages.js",
     "test:quality": "node tools/test-quality.js",
     "test:resume": "node tools/test-resume.js",
+    "test:newsletter": "node tools/test-newsletter.js",
     "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs",
     "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs",
     "test:netlify": "node tools/test-netlify-config.mjs"

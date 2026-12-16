@@ -23,6 +23,8 @@ Live site: https://cybersamliya.github.io/habesha-hub/
 | `tools/apply-updates.js` | Applies a research batch file to `directory-data.js` |
 | `tools/research/*.json` | Research batches: every change with its sources, kept as an audit trail |
 | `test-site.js` | Browser tests (Playwright) for search, filters, deep links, mobile |
+| `newsletter.html`, `newsletter.js`, `newsletter.css`, `newsletter-config.js` | Newsletter signup. The form posts straight to Brevo, which sends the confirmation email and stores the address; nothing is stored on this site. Closed ("Signup opens soon") until `newsletter-config.js` names the Brevo form. See "Newsletter setup" |
+| `tools/test-newsletter.js` | Browser tests for the newsletter signup: closed state, Brevo address check, validation, what is sent, Amharic, accessibility |
 | `resume.html`, `resume.css`, `resume.js` | Free Resume Builder: template gallery, 8-step questionnaire, drafts, writing helpers and downloads |
 | `resume-engine.js` | Turns the answers into one document and renders it as the HTML preview, PDF, Word (.docx) and plain text |
 | `vendor/` | Self-hosted jsPDF and docx libraries (MIT), loaded only when a visitor downloads a resume; see `vendor/README.md` |
@@ -185,3 +187,16 @@ Filters are reflected in the URL, so results can be shared or bookmarked, for ex
 Business inquiries are reviewed locally, then passed to the visitor’s email application for sending to `advertise@habeshahubusa.com`. Copy-summary fallback is provided. No email delivery or successful submission is claimed by the website. The existing Google Forms flow remains for community requests. To support direct website submission later, configure a private server-side intake service with delivery/error handling; never publish credentials in this static repository.
 
 Run `python tools/test-inquiries.py` with Python Playwright and system Chromium to check dedicated/legacy routes, state/city dependencies, form validation, summary/email contents, responsive widths and general submission regression.
+
+## Newsletter setup
+
+The signup page (`newsletter.html`) stays closed until it is connected to a Brevo form. To open it:
+
+1. In Brevo, create a contact list, for example "Habesha Hub newsletter".
+2. Go to Contacts > Forms and create a subscription form for that list. Keep the **Email** field, and add the **opt-in checkbox** (consent) field.
+3. Turn on **double opt-in** so Brevo sends a confirmation email first. Set the confirmation email's sender to an address on habeshahubusa.com.
+4. In the form's settings, set the page to show after signing up to **Redirect to URL**: `https://habeshahubusa.com/newsletter.html?subscribed=1`
+5. Share > Embed: copy the `action="..."` address from the HTML code. It looks like `https://xxxxxxxx.sibforms.com/serve/...`
+6. Put that address in `newsletter-config.js` as `brevoFormAction`, run `npm run test:newsletter`, and deploy.
+
+The page sends only `EMAIL`, `OPT_IN`, the empty spam-trap field `email_address_check` and `locale` (en). Only an HTTPS address on `sibforms.com` is accepted, and the page's Content-Security-Policy allows posting nowhere else. To send a newsletter, create a campaign in Brevo for the list; every Brevo campaign includes an unsubscribe link. The privacy policy's "Newsletter" section describes this.

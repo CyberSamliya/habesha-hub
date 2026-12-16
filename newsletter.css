@@ -1,0 +1,8 @@
+/* Newsletter signup (newsletter.html). Builds on the .intake form styles in styles.css. */
+.newsletter form{grid-template-columns:1fr}
+.newsletter .consent{display:flex;align-items:flex-start;gap:10px;font-weight:500}
+.newsletter .consent input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;padding:0}
+.newsletter .field-error{color:#9b1c1c;font-weight:600;margin:-10px 0 0}
+.newsletter .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.newsletter .small{font-size:.9rem;color:var(--muted,#4b5563);margin-top:18px}
+.newsletter button[disabled]{opacity:.55;cursor:not-allowed}
