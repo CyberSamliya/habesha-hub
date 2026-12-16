@@ -18,8 +18,8 @@ const BREVO='https://abc123.sibforms.com/serve/TESTFORM';
   }
   async function axe(p,label){const r=await p.evaluate(async()=>{const a=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return a.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});ok(!r.length,'WCAG automated scan: '+label+' '+JSON.stringify(r));}
 
-  // 1. The real config file ships empty: nothing can be collected.
-  {const {p,posts,errors,context}=await open(null);
+  // 1. With no Brevo address the form is closed: nothing can be collected.
+  {const {p,posts,errors,context}=await open('');
    ok(await p.isVisible('#newsletterClosed'),'Empty config shows "Signup opens soon"');
    ok(await p.isDisabled('#newsletterEmail')&&await p.isDisabled('#newsletterSubmit'),'Empty config disables the form');
    ok(!(await p.getAttribute('#newsletterForm','action')),'Empty config sets no form action');
@@ -71,7 +71,12 @@ const BREVO='https://abc123.sibforms.com/serve/TESTFORM';
   for(const [file,label] of [['join.html','Get the newsletter'],['community.html','Subscribe'],['events.html','Get events by email']]){
    const s=fs.readFileSync(path.join(root,file),'utf8');ok(s.includes('href="newsletter.html"')&&s.includes('>'+label+'<'),file+' links to the newsletter');}
   ok(fs.readFileSync(path.join(root,'privacy.html'),'utf8').includes('id="newsletter"'),'Privacy policy has a newsletter section');
-  ok(/brevoFormAction:\s*''/.test(fs.readFileSync(path.join(root,'newsletter-config.js'),'utf8')),'Shipped config is empty until the owner adds the Brevo form');
+  {global.window={};eval(fs.readFileSync(path.join(root,'newsletter-config.js'),'utf8'));const a=global.window.HH_NEWSLETTER.brevoFormAction;delete global.window;
+   ok(a===''||(/^https:\/\/[a-z0-9]+\.sibforms\.com\/serve\/[A-Za-z0-9_\-=]+$/.test(a)),'Shipped config is empty or a Brevo form address: '+(a||'(empty)').slice(0,40));}
+  // The shipped config, as it is, opens the form.
+  {const context=await browser.newContext();const p=await context.newPage();await p.goto(url+'/newsletter.html');const shipped=fs.readFileSync(path.join(root,'newsletter-config.js'),'utf8');
+   if(/brevoFormAction:\s*'https/.test(shipped)){ok(await p.isHidden('#newsletterClosed')&&await p.isEnabled('#newsletterSubmit'),'Shipped config opens the signup form');ok((await p.getAttribute('#newsletterForm','action')).startsWith('https://')&&(await p.getAttribute('#newsletterForm','action')).includes('.sibforms.com/serve/'),'Shipped form posts to Brevo');}
+   await context.close();}
   console.log(count+' newsletter checks passed');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
