@@ -24,7 +24,7 @@ const BREVO='https://abc123.sibforms.com/serve/TESTFORM';
    ok(await p.isDisabled('#newsletterEmail')&&await p.isDisabled('#newsletterSubmit'),'Empty config disables the form');
    ok(!(await p.getAttribute('#newsletterForm','action')),'Empty config sets no form action');
    ok(await p.locator('#newsletterClosed a[href^="mailto:info@habeshahubusa.com"]').count()===1,'Closed notice offers the email fallback');
-   ok((await p.getAttribute('meta[http-equiv="Content-Security-Policy"]','content')).includes('form-action https://*.sibforms.com'),'Page CSP allows posting only to Brevo forms');
+   ok((await p.getAttribute('meta[http-equiv="Content-Security-Policy"]','content')).includes("form-action 'self' https://*.sibforms.com https://habeshahubusa.com https://www.habeshahubusa.com;"),'Page CSP allows posting to Brevo and Brevo\'s redirect back to this site only');
    await axe(p,'closed state');ok(posts.length===0&&errors.length===0,'Closed state: no Brevo request, no JavaScript errors');await context.close();}
 
   // 2. A non-Brevo or non-HTTPS address is refused.
@@ -53,6 +53,17 @@ const BREVO='https://abc123.sibforms.com/serve/TESTFORM';
    ok(body.get('email_address_check')===''&&body.get('locale')==='en','Brevo receives the empty spam trap and locale');
    ok([...body.keys()].sort().join()==='EMAIL,OPT_IN,email_address_check,locale','Nothing else is sent: '+[...body.keys()].join());
    ok(errors.length===0,'Configured state: no JavaScript errors '+errors.join(';'));await context.close();}
+
+  // 3b. Brevo answers a signup with a redirect back to the site. The page's form-action rule must allow it,
+  // or the browser blocks the whole submission (this happened on the live site on 2026-12-16).
+  {const context=await browser.newContext();const errors=[];
+   await context.route('**/newsletter-config.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.HH_NEWSLETTER={brevoFormAction:'+JSON.stringify(BREVO)+'};'}));
+   await context.route('https://**.sibforms.com/**',r=>r.fulfill({status:302,headers:{location:url+'/newsletter.html?subscribed=1'}}));
+   const p=await context.newPage();const csp=[];p.on('console',m=>{if(/Content Security Policy/i.test(m.text()))csp.push(m.text());});p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(url+'/newsletter.html');await p.fill('#newsletterEmail','member@example.com');await p.check('#newsletterConsent');
+   await Promise.all([p.waitForURL(/subscribed=1/,{timeout:10000}).catch(()=>{}),p.click('#newsletterSubmit')]);
+   ok(/subscribed=1/.test(p.url())&&await p.isVisible('#newsletterDone'),'Redirect from Brevo back to the page is allowed and shows "check your inbox" '+csp.join(';'));
+   ok(csp.length===0&&errors.length===0,'No CSP violations during a full signup round trip');await context.close();}
 
   // 4. Brevo sends people back with ?subscribed=1.
   {const {p,context}=await open(BREVO,'?subscribed=1');ok(await p.isVisible('#newsletterDone'),'Return from Brevo shows "check your inbox"');await axe(p,'confirmation notice');await context.close();}
