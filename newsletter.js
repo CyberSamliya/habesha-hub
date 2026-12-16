@@ -52,5 +52,7 @@
       return;
     }
     submit.disabled = true; // prevent double submits; the browser is leaving for Brevo
+    // If the browser stays on this page (blocked or very slow), let the person try again.
+    setTimeout(() => { submit.disabled = false; }, 8000);
   });
 })();
