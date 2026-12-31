@@ -46,3 +46,7 @@ Item 1 above is resolved for the tables and storage listed here, as of this date
 ## Family Hub member list: November 30, 2026
 
 Added `public.family_members` for membership requests from the Family Hub join form (name, family, city, state or region, country, optional parish and email). Rules, tested before release with all changes rolled back: anonymous visitors can only insert a request, always as `pending`, and cannot read, approve or change any row; ordinary signed-in users see nothing and cannot approve; admins (`app_private.is_admin()`) can read, approve, decline and remove. Grants are least privilege (anon: insert; authenticated: insert, select, update, delete, limited by those rules). The privacy page now describes this data. A daily GitHub Actions job (`keep-supabase-awake.yml`) reads the public lesson list with the publishable key so the free project is not paused for inactivity.
+
+# Free Finds database exception: December 31, 2026 (not switched on)
+
+`free-finds-config.js` is the second reviewed exception to the "no public database client" check. It holds only the publishable key and ships with `enabled: false`. The tables in `supabase/free-finds.sql` were installed on the live project on December 31, 2026, with the owner's approval. Their functions, constraints and policies match the tested local copy, and the existing functions, policies and table rights are unchanged. The access checks still have to be repeated on the live project. Details: `docs/free-finds/security-privacy.md`.

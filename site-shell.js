@@ -2,8 +2,8 @@
 // Shared header/footer for every page except the homepage.
 // The header markup is baked into each page by tools/build-shell.js; this script only
 // adds it if a page is missing it, then wires the mobile Menu button.
-const up=/\/places\/[^/]*$/.test(location.pathname)?'../':'';
-const NAV=[['index.html#directory','Directory'],['index.html#states','Explore states'],['family-hub.html','Family Hub'],['my-health.html','My Health'],['events.html','Events'],['daily-tools.html','Daily Life Tools'],['resume.html','Free Resume Builder'],['saved.html','Saved places'],['contact.html','Contact']];
+const up=/\/(places|free-finds)\/[^/]+$/.test(location.pathname)?'../':'';
+const NAV=[['index.html#directory','Directory'],['index.html#states','Explore states'],['free-finds.html','Free Finds'],['family-hub.html','Family Hub'],['my-health.html','My Health'],['events.html','Events'],['daily-tools.html','Daily Life Tools'],['resume.html','Free Resume Builder'],['saved.html','Saved places'],['contact.html','Contact']];
 const body=document.body;body.classList.add('hh-shell');
 let header=document.querySelector('header');
 if(!header){header=document.createElement('header');body.prepend(header);}

@@ -1,0 +1,44 @@
+name: Free Finds checks
+# Daily: end dates, broken or redirected links, pages that say an offer has ended, and new candidates from approved
+# feeds. Monday: the full report. Nothing is published or removed. A report issue is opened or updated only when a
+# person needs to look. Uses only the built-in GitHub token.
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+    inputs:
+      weekly:
+        description: Full weekly report
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  issues: write
+concurrency: free-finds-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: kind
+        env:
+          WEEKLY: ${{ inputs.weekly }}
+        run: if [ "$WEEKLY" = true ] || [ "$(date -u +%u)" = 1 ]; then echo "weekly=--weekly" >> "$GITHUB_OUTPUT"; fi
+      - id: monitor
+        env:
+          WEEKLY: ${{ steps.kind.outputs.weekly }}
+        run: node tools/free-finds/monitor.mjs $WEEKLY --out report.md
+      - run: node tools/free-finds/discover.mjs --out candidates.md
+      - run: cat report.md candidates.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Report what needs a person
+        if: steps.kind.outputs.weekly != '' || steps.monitor.outputs.urgent != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat report.md candidates.md | head -c 60000 > body.md
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Free Finds: offers to check"' --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --body-file body.md; else gh issue create --repo "$GITHUB_REPOSITORY" --title 'Free Finds: offers to check' --body-file body.md; fi
