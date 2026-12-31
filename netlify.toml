@@ -82,6 +82,25 @@
   status = 404
   force = true
 
+# Free Finds planning documents, database design and working data are for maintainers.
+[[redirects]]
+  from = "/docs/free-finds/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/free-finds.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/free-finds-rollback.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # Retired data files from September 2026 (none of these files exist).
 [[redirects]]
   from = "/2026-09-28-phase5-ca-ny-nj.json"

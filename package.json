@@ -10,6 +10,7 @@
     "test:newsletter": "node tools/test-newsletter.js",
     "test:family": "node tools/test-family-hub-db.mjs && node tools/test-live-sessions-db.mjs && node tools/test-family-hub.mjs",
     "test:health": "node tools/test-health-engine.mjs && node tools/test-health-db.mjs && node tools/test-my-health.mjs",
+    "test:free-finds": "node tools/test-free-finds-db.mjs && node tools/test-free-finds.mjs",
     "test:netlify": "node tools/test-netlify-config.mjs"
   },
   "devDependencies": {

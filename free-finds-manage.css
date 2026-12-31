@@ -1,0 +1,24 @@
+/* Free Finds management page */
+body.ffm{--midnight:#0e1a2b;--ink:#121826;--muted:#556070;--line:#d8dde5;--emerald:#0e7c57;--emerald-dark:#0a5e42;--gold-bright:#e9b949;--paper:#fff;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",Inter,Arial,sans-serif}
+body.ffm .wrap{width:min(1280px,calc(100% - 32px));padding:24px 0 60px}
+body.ffm h1{font-size:1.7rem;margin:0}body.ffm section{padding:14px 0}body.ffm h2{font-size:1.3rem}
+body.ffm .btn.primary{background:var(--emerald);color:#fff}
+body.ffm nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;background:none;border:0;box-shadow:none;padding:0;margin:0 0 18px;border-bottom:2px solid var(--line)}
+body.ffm nav a{padding:10px 12px;min-height:44px;font-weight:700;text-decoration:none;color:var(--ink)}
+body.ffm nav a[aria-current]{box-shadow:0 3px 0 var(--emerald);color:var(--emerald-dark)}
+body.ffm nav b:not(:empty){background:#a13522;color:#fff;border-radius:9px;padding:1px 7px;font-size:.8rem}
+.m-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 26px;margin:0}
+.m-nums div{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}
+.m-nums dt{color:var(--muted)}.m-nums dd{margin:0;font-weight:800;font-size:1.2rem}
+.m-scroll{overflow-x:auto}
+body.ffm table{border-collapse:collapse;width:100%;font-size:.94rem}
+body.ffm :is(th,td){text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
+body.ffm td{overflow-wrap:anywhere;min-width:90px}
+.m-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.m-acts{display:flex;flex-wrap:wrap;gap:0 14px}
+body.ffm .m-acts button{min-height:40px;background:none;border:0;padding:4px 0;color:var(--emerald-dark);font-weight:700;text-decoration:underline;cursor:pointer}
+body.ffm :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px;padding:8px 10px;border:1px solid #7b8696;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+.m-item{border-top:1px solid var(--line);padding:14px 0}.m-item h3{margin:0 0 4px}.m-item dl{margin:6px 0}
+.m-warn{color:#8a5a00;font-weight:600}.m-bad{color:#a13522;font-weight:700}
+.m-chart{width:100%;height:auto;max-width:900px}.m-chart rect{fill:var(--emerald)}.m-chart text{font-size:11px;fill:#556070}
+body.ffm .ff-dialog{width:min(880px,calc(100% - 20px))}

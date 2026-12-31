@@ -32,6 +32,10 @@ jobs:
       - run: node tools/test-resume.js
       - name: Newsletter signup (Brevo address check, validation, Amharic, accessibility)
         run: node tools/test-newsletter.js
+      - name: Free Finds (offer rules, database access, browser, accessibility)
+        run: |
+          node tools/test-free-finds-db.mjs
+          node tools/test-free-finds.mjs
       - name: My Health tests (calculations, database isolation, browser and accessibility)
         run: |
           node tools/test-health-engine.mjs

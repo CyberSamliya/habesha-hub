@@ -19,8 +19,8 @@ const STATUS = { verified: 'Verified', community: 'Community listed', 'needs-rev
 const CAT = { Restaurant: 'Restaurants & Cafés', Grocery: 'Groceries & Markets', Shopping: 'Clothing & Shopping', Church: 'Churches & Faith', Beauty: 'Barbers & Beauty', Auto: 'Auto & Mechanics', Home: 'Home Services', Professional: 'Professional Services', Healthcare: 'Healthcare', Childcare: 'Children & Family', Community: 'Community & Culture' };
 const SCHEMA = { Restaurant: 'Restaurant', Grocery: 'GroceryStore', Shopping: 'Store', Church: 'Church', Beauty: 'BeautySalon', Auto: 'AutoRepair', Home: 'HomeAndConstructionBusiness', Professional: 'ProfessionalService', Healthcare: 'MedicalBusiness', Childcare: 'ChildCare', Community: 'Organization' };
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">';
-const NAV = [['index.html#directory', 'Directory'], ['index.html#states', 'Explore states'], ['family-hub.html', 'Family Hub'], ['my-health.html', 'My Health'], ['events.html', 'Events'], ['daily-tools.html', 'Daily Life Tools'], ['resume.html', 'Free Resume Builder'], ['saved.html', 'Saved places'], ['contact.html', 'Contact']];
-const SKIP = new Set(['index.html', 'googlebf1515838fda380e.html']);
+const NAV = [['index.html#directory', 'Directory'], ['index.html#states', 'Explore states'], ['free-finds.html', 'Free Finds'], ['family-hub.html', 'Family Hub'], ['my-health.html', 'My Health'], ['events.html', 'Events'], ['daily-tools.html', 'Daily Life Tools'], ['resume.html', 'Free Resume Builder'], ['saved.html', 'Saved places'], ['contact.html', 'Contact']];
+const SKIP = new Set(['index.html', 'googlebf1515838fda380e.html', 'free-finds-manage.html']);
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const http = u => /^https?:\/\//.test(u || '');
@@ -126,6 +126,10 @@ module.exports = function buildShell({ root, site }) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const write = (f, s) => { const p = path.join(root, f); fs.mkdirSync(path.dirname(p), { recursive: true }); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) fs.writeFileSync(p, s); };
   const live = loadData().listings.filter(x => !['closed', 'duplicate'].includes(x.status));
+
+  // Habesha Free Finds pages (data/free-finds/offers.json). free-finds.html then gets the shared header below.
+  const ff = require('./build-free-finds.js')({ root, header, fonts: FONTS });
+  write('sitemap.xml', read('sitemap.xml').replace('</urlset>', ff.urls.map(u => `  <url><loc>${u}</loc><lastmod>${ff.updated}</lastmod></url>\n`).join('') + '</urlset>'));
 
   const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && !SKIP.has(f));
   for (const f of pages) write(f, applyShell(f, read(f)));
