@@ -5,7 +5,7 @@ Run on the development machine against a local web server and a local copy of th
 | Suite | Result |
 | --- | --- |
 | Free Finds database: access, limits, labels, audit, rollback (`test-free-finds-db.mjs`) | 90 passed, 0 failed |
-| Free Finds rules, monitoring, browser and management page (`test-free-finds.mjs`) | 123 passed, 0 failed |
+| Free Finds rules, monitoring, browser and management page (`test-free-finds.mjs`) | 127 passed, 0 failed |
 | Site quality and accessibility | 991 passed, 43 accessibility scans |
 | Directory improvements, recheck, resume builder, newsletter | 131, 53, 134 and 51 passed |
 | My Health: engine, database, browser | 162, 55 and 313 passed |

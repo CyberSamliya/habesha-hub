@@ -10,6 +10,7 @@ const PROD = 'https://habeshahubusa.com/', V = '20261231-ff';
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yfzydixypuronzoeargv.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">`;
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='10' height='30' fill='%231f6a45'/%3E%3Crect x='10' width='10' height='30' fill='%23e1b53e'/%3E%3Crect x='20' width='10' height='30' fill='%23a83d2c'/%3E%3C/svg%3E">`;
 const MIN = 3; // a category or place page needs this many live offers, so there are no thin pages
+const INDEX = 5; // with fewer than this, the page exists for visitors but search engines are asked to skip it
 
 // Original introductions. A page is built only while MIN offers fit it.
 const LANDING = [
@@ -121,7 +122,7 @@ module.exports = function buildFreeFinds({ root, header, fonts }) {
   }
   for (const l of landing) {
     const u = PROD + 'free-finds/' + l.slug, b = crumbs('../', { t: l.h1 }, u), fr = l.list.filter(C.isFree), paid = l.list.filter(o => !C.isFree(o)), a = l.help ? [] : fr.filter(o => C.kindOf(o) === 'offer'), h = fr.filter(o => C.kindOf(o) === 'help'), grid = x => `<div class="ff-grid">${x.map(o => card(o, '../')).join('')}</div>`;
-    page(l.slug, { title: l.title + ' | Habesha Free Finds', desc: l.intro.slice(0, 300), ld: [b.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: l.h1, numberOfItems: fr.length, itemListElement: fr.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: PROD + 'free-finds/' + o.id, name: o.title })) }] },
+    page(l.slug, { title: l.title + ' | Habesha Free Finds', desc: l.intro.slice(0, 300), noindex: l.list.length < INDEX, ld: [b.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: l.h1, numberOfItems: fr.length, itemListElement: fr.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: PROD + 'free-finds/' + o.id, name: o.title })) }] },
       b.html + `<h1>${esc(l.h1)}</h1><p class="ff-lead">${esc(l.intro)}</p><div data-static>${a.length ? (h.length ? '<h2>Free offers</h2>' : '<h2 class="sr-only">Free offers</h2>') + grid(a) : ''}${h.length ? `<section class="ff-helpbox"><h2>Community assistance</h2><p>For local help with food, rent or bills, <a href="https://www.211.org/" target="_blank" rel="noopener noreferrer">call 211 or visit 211.org</a>.</p>${grid(h)}</section>` : ''}${paid.length ? `<h2>These have a cost or a condition</h2>${grid(paid)}` : ''}</div>${eco('../', [[l.next[0].replace('../', ''), l.next[1], l.next[2]], ['free-finds.html', 'See all free finds', 'resources']])}${NOTE}`, true);
   }
 
@@ -142,5 +143,5 @@ module.exports = function buildFreeFinds({ root, header, fonts }) {
   const dir = path.join(root, 'free-finds'); for (const f of fs.readdirSync(dir)) if (!want.has(f)) fs.rmSync(path.join(dir, f));
   write('free-finds-data.js', '// Generated from data/free-finds/offers.json by tools/build-free-finds.js. Do not edit.\nwindow.HH_FREE_FINDS=' + JSON.stringify(all.map(o => Object.fromEntries(Object.entries(o).filter(([k, v]) => v != null && k !== 'evidence')))).replace(/</g, '\\u003c').replace(/\},\{/g, '},\n{') + ';\n');
   console.log(`Free Finds: ${all.length} offers (${live.length} live, ${free.length} completely free), ${landing.length} topic pages.`);
-  return { updated: now, urls: ['free-finds', 'free-finds/submit', 'free-finds/partner', ...landing.map(l => 'free-finds/' + l.slug), ...live.map(o => 'free-finds/' + o.id)].map(u => PROD + u) };
+  return { updated: now, urls: ['free-finds', 'free-finds/submit', 'free-finds/partner', ...landing.filter(l => l.list.length >= INDEX).map(l => 'free-finds/' + l.slug), ...live.map(o => 'free-finds/' + o.id)].map(u => PROD + u) };
 };
