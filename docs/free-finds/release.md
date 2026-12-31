@@ -1,6 +1,6 @@
 # Free Finds: release and rollback
 
-Nothing here has been done to the live website or database. Each numbered step needs the owner's approval first.
+The live website has not been changed. **Done on December 31, 2026, with the owner's approval:** a copy of the database definitions was saved outside this repository, and step 3 was run. The access checks on the live database, loading the offers and switching on are still to do. Publishing (step 7) needs the owner's separate approval.
 
 ## Release
 

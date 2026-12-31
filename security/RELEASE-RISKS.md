@@ -49,4 +49,4 @@ Added `public.family_members` for membership requests from the Family Hub join f
 
 # Free Finds database exception: December 31, 2026 (not switched on)
 
-`free-finds-config.js` is the second reviewed exception to the "no public database client" check. It holds only the publishable key and ships with `enabled: false`. The tables in `supabase/free-finds.sql` have been tested on a local copy only and are **not installed** on the live project. Installing them needs the owner's approval; afterwards repeat the access checks and the security advisors there. Details: `docs/free-finds/security-privacy.md`.
+`free-finds-config.js` is the second reviewed exception to the "no public database client" check. It holds only the publishable key and ships with `enabled: false`. The tables in `supabase/free-finds.sql` were installed on the live project on December 31, 2026, with the owner's approval. Their functions, constraints and policies match the tested local copy, and the existing functions, policies and table rights are unchanged. The access checks still have to be repeated on the live project. Details: `docs/free-finds/security-privacy.md`.

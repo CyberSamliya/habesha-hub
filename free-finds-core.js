@@ -174,7 +174,7 @@
     return { state: s[2], metro };
   }
   const inPlace = (o, state, metro) => o.scope === 'nationwide' || ((o.states || []).includes(state) && (o.scope === 'state' || !metro || !(o.metro || o.city) || words(o.metro || o.city) === words(metro)));
-  const areaText = o => o.scope === 'nationwide' ? 'Nationwide' : [o.city || o.metro, (o.states || []).length > 3 ? o.states.length + ' states' : (o.states || []).map(s => o.city || o.metro ? s : STATES[s]).join(', ')].filter(Boolean).join(', ');
+  const areaText = o => o.scope === 'nationwide' ? 'Nationwide' : [o.city || o.metro, (o.states || []).length > 3 ? o.states.length + ' states' : (o.states || []).filter(s => !(s === 'DC' && / DC$/.test(o.city || o.metro || ''))).map(s => o.city || o.metro ? s : STATES[s]).join(', ')].filter(Boolean).join(', ');
   // f: q, zip, city, state, nationwide, category, mode, cost ("free" by default, or "all"), noRegistration, noPurchase,
   //    testing, family, endsWithin, newOnly, recent
   function filter(list, f = {}, now) {

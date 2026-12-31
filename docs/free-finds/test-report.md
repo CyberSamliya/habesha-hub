@@ -1,11 +1,11 @@
 # Free Finds: test report, December 31, 2026
 
-Run on the development machine against a local web server and a local copy of the database (PGlite). The live website and database were not touched.
+Run on the development machine against a local web server and a local copy of the database (PGlite). The live website was not touched.
 
 | Suite | Result |
 | --- | --- |
 | Free Finds database: access, limits, labels, audit, rollback (`test-free-finds-db.mjs`) | 90 passed, 0 failed |
-| Free Finds rules, monitoring, browser and management page (`test-free-finds.mjs`) | 127 passed, 0 failed |
+| Free Finds rules, monitoring, browser and management page (`test-free-finds.mjs`) | 128 passed, 0 failed |
 | Site quality and accessibility | 991 passed, 43 accessibility scans |
 | Directory improvements, recheck, resume builder, newsletter | 131, 53, 134 and 51 passed |
 | My Health: engine, database, browser | 162, 55 and 313 passed |
